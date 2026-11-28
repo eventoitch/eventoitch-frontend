@@ -1,0 +1,48 @@
+# eventoitch-frontend
+
+Frontend de EventoITCH. Consume los microservicios a traves del API Gateway (puerto 8080).
+
+## Stack
+
+React 19, TypeScript, Vite, React Router, TanStack Query, Axios, React Hook Form + Zod,
+Tailwind CSS 4, Vitest + Testing Library, ESLint + Prettier.
+
+## Inicio
+
+```bash
+nvm use          # Node 22 (.nvmrc)
+npm install
+cp .env.example .env
+npm run dev      # http://localhost:5173
+```
+
+En desarrollo, Vite redirige `/api` al Gateway (`VITE_GATEWAY_URL`), asi que no hace falta CORS.
+
+## Scripts
+
+| Script           | Uso                                 |
+| ---------------- | ----------------------------------- |
+| `npm run dev`    | Servidor de desarrollo              |
+| `npm run build`  | Compila TypeScript y genera `dist/` |
+| `npm run lint`   | ESLint                              |
+| `npm run format` | Formatea con Prettier               |
+| `npm test`       | Pruebas con Vitest                  |
+
+## Estructura
+
+```
+src/
+  api/http.ts      Cliente Axios hacia /api/v1: JWT en Authorization y refresh automatico ante 401
+  auth/            Access token solo en memoria (ADR-0002)
+  app/             Router y QueryClient
+  test/setup.ts    Configuracion de Testing Library
+```
+
+Contratos de la API y estandares: repo `eventoitch-docs`.
+
+## Sesion
+
+El access token vive solo en memoria (`src/auth/tokenStore.ts`) y el refresh token en una cookie
+`HttpOnly` que pone ms-autenticacion. Nunca guardar tokens en `localStorage` ni `sessionStorage`.
+Al iniciar la app, llamar a `refrescarSesion()` para recuperar la sesion tras una recarga.
+Ver ADR-0002 en `eventoitch-docs/decisiones/`.
