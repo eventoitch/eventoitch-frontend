@@ -8,6 +8,7 @@ import { botonSecundario } from './estilos'
 const ENLACES = [
   { ruta: '/eventos', texto: 'Eventos' },
   { ruta: '/agenda', texto: 'Agenda' },
+  { ruta: '/asistencia', texto: 'Asistencia' },
 ]
 
 export function Layout() {
