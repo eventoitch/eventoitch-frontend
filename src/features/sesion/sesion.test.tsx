@@ -14,6 +14,7 @@ describe('sesion', () => {
   beforeEach(() => {
     api.reset()
     base.reset()
+    api.onGet('/api/evento/buscar').reply(200, [])
     tokenStore.set(null)
   })
 

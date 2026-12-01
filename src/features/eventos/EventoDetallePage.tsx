@@ -1,0 +1,111 @@
+import { useQuery } from '@tanstack/react-query'
+import { useParams } from 'react-router'
+import { EstadoCarga, EstadoError, EstadoVacio } from '../../components/Estados'
+import { botonSecundario } from '../../components/estilos'
+import { hora, rangoFechas } from '../../components/formato'
+import { Tabla } from '../../components/Tabla'
+import { finalizarEvento, marcarEnRiesgo, obtenerEvento, type Evento } from './api'
+import { DecisionForm } from './DecisionForm'
+import { EditarEventoForm } from './EditarEventoForm'
+import { ProgramacionForm } from './ProgramacionForm'
+import { useMutacionEvento } from './useMutacionEvento'
+
+export function EventoDetallePage() {
+  const id = Number(useParams().id)
+  const valido = Number.isInteger(id) && id > 0
+  const consulta = useQuery({
+    queryKey: ['eventos', 'detalle', id],
+    queryFn: () => obtenerEvento(id),
+    enabled: valido,
+  })
+
+  if (!valido) return <EstadoVacio mensaje="Evento no encontrado" />
+  if (consulta.isPending) return <EstadoCarga />
+  if (consulta.isError) return <EstadoError error={consulta.error} />
+  // La key reinicia los formularios al cambiar de evento.
+  return <Detalle key={id} evento={consulta.data} />
+}
+
+function Detalle({ evento }: { evento: Evento }) {
+  const enRiesgo = useMutacionEvento(() => marcarEnRiesgo(evento.idEvento))
+  const finalizar = useMutacionEvento(() => finalizarEvento(evento.idEvento))
+  // El servidor rechaza cambios a eventos cancelados o finalizados.
+  const modificable = evento.estado !== 'CANCELADO' && evento.estado !== 'FINALIZADO'
+  const datos = [
+    ['Estado', evento.estado],
+    ['Ciclo', evento.ciclo ?? '—'],
+    ['Descripción', evento.descripcion || '—'],
+    ['Categoría', evento.categoriaId],
+    ['Organizador', evento.organizadorId],
+    ['Cupo máximo', evento.cupoMaximo],
+    ['Al aire libre', evento.esAlAireLibre ? 'Sí' : 'No'],
+    [
+      'Asistencia mínima',
+      evento.porcentajeAsistenciaMinimo ? `${evento.porcentajeAsistenciaMinimo}%` : 'Automática',
+    ],
+  ]
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold">{evento.titulo}</h1>
+      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+        {datos.map(([nombre, valor]) => (
+          <div key={nombre} className="contents">
+            <dt className="font-medium">{nombre}</dt>
+            <dd>{valor}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <h2 className="text-lg font-semibold">Programaciones</h2>
+      {evento.agendas === null ? (
+        <p role="alert">No se pudo consultar la agenda del evento</p>
+      ) : evento.agendas.length === 0 ? (
+        <EstadoVacio mensaje="Sin programaciones" />
+      ) : (
+        <Tabla
+          etiqueta="Programaciones"
+          filas={evento.agendas}
+          clave={(a) => a.idAgenda}
+          columnas={[
+            { titulo: 'Espacio', celda: (a) => a.nombreEspacio ?? a.espacioId },
+            { titulo: 'Fechas', celda: (a) => rangoFechas(a.fechaInicio, a.fechaFin) },
+            { titulo: 'Horario', celda: (a) => `${hora(a.horaInicio)} - ${hora(a.horaFin)}` },
+          ]}
+        />
+      )}
+
+      {modificable && (
+        <>
+          <div className="flex gap-3">
+            <button
+              type="button"
+              className={botonSecundario}
+              disabled={enRiesgo.isPending || evento.estado === 'EN_RIESGO'}
+              onClick={() => enRiesgo.mutate(undefined)}
+            >
+              Marcar en riesgo
+            </button>
+            <button
+              type="button"
+              className={botonSecundario}
+              disabled={finalizar.isPending}
+              onClick={() => {
+                if (window.confirm('¿Finalizar el evento? Después no se podrá modificar.')) {
+                  finalizar.mutate(undefined)
+                }
+              }}
+            >
+              Finalizar evento
+            </button>
+          </div>
+          {enRiesgo.isError && <EstadoError error={enRiesgo.error} />}
+          {finalizar.isError && <EstadoError error={finalizar.error} />}
+          <EditarEventoForm evento={evento} />
+          <ProgramacionForm idEvento={evento.idEvento} />
+          <DecisionForm evento={evento} />
+        </>
+      )}
+    </>
+  )
+}

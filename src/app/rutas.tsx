@@ -1,6 +1,9 @@
-import type { RouteObject } from 'react-router'
+import { Navigate, type RouteObject } from 'react-router'
 import { Layout } from '../components/Layout'
 import { EstadoVacio } from '../components/Estados'
+import { EventoDetallePage } from '../features/eventos/EventoDetallePage'
+import { EventoNuevoPage } from '../features/eventos/EventoNuevoPage'
+import { EventosPage } from '../features/eventos/EventosPage'
 import { ArranqueSesion } from '../features/sesion/ArranqueSesion'
 import { LoginPage } from '../features/sesion/LoginPage'
 import { RegistroPage } from '../features/sesion/RegistroPage'
@@ -18,7 +21,10 @@ export const rutas: RouteObject[] = [
           {
             element: <Layout />,
             children: [
-              { path: '/', element: <EstadoVacio mensaje="Bienvenido a EventoITCH" /> },
+              { path: '/', element: <Navigate to="/eventos" replace /> },
+              { path: '/eventos', element: <EventosPage /> },
+              { path: '/eventos/nuevo', element: <EventoNuevoPage /> },
+              { path: '/eventos/:id', element: <EventoDetallePage /> },
               { path: '*', element: <EstadoVacio mensaje="Página no encontrada" /> },
             ],
           },
