@@ -1,6 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { Layout } from '../components/Layout'
 import { EstadoVacio } from '../components/Estados'
+import { AgendaPage } from '../features/agenda/AgendaPage'
 import { EventoDetallePage } from '../features/eventos/EventoDetallePage'
 import { EventoNuevoPage } from '../features/eventos/EventoNuevoPage'
 import { EventosPage } from '../features/eventos/EventosPage'
@@ -25,6 +26,7 @@ export const rutas: RouteObject[] = [
               { path: '/eventos', element: <EventosPage /> },
               { path: '/eventos/nuevo', element: <EventoNuevoPage /> },
               { path: '/eventos/:id', element: <EventoDetallePage /> },
+              { path: '/agenda', element: <AgendaPage /> },
               { path: '*', element: <EstadoVacio mensaje="Página no encontrada" /> },
             ],
           },

@@ -5,7 +5,10 @@ import { tokenStore } from '../auth/tokenStore'
 import { EstadoError } from './Estados'
 import { botonSecundario } from './estilos'
 
-const ENLACES = [{ ruta: '/eventos', texto: 'Eventos' }]
+const ENLACES = [
+  { ruta: '/eventos', texto: 'Eventos' },
+  { ruta: '/agenda', texto: 'Agenda' },
+]
 
 export function Layout() {
   const queryClient = useQueryClient()
