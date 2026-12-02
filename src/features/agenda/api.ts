@@ -30,6 +30,7 @@ export interface Agenda {
   fechaFin: string | null
   horaInicio: string
   horaFin: string
+  estatus?: number
 }
 
 export const agendaDeEvento = async (eventoId: number) =>
@@ -45,3 +46,35 @@ export const cambiarTitulo = async (eventoId: number, titulo: string) => {
 export const eliminarAgenda = async (idAgenda: number) => {
   await http.delete(RUTAS_AGENDA.una(idAgenda), SERVICIO)
 }
+
+/** Datos de una programacion: espacio, fechas y horario. Igual que el cuerpo de reservar. */
+export interface Programacion {
+  espacioId: number
+  fechaInicio: string
+  fechaFin?: string
+  horaInicio: string
+  horaFin: string
+}
+
+export const reprogramarAgenda = async (idAgenda: number, datos: Programacion) =>
+  (await http.put<Agenda>(RUTAS_AGENDA.una(idAgenda), datos, SERVICIO)).data
+
+export const buscarAgenda = async (filtros: Record<string, string | number | undefined>) => {
+  const params = Object.fromEntries(
+    Object.entries(filtros).filter(([, v]) => v !== undefined && v !== ''),
+  )
+  return (await http.get<Agenda[]>(`${RAIZ}/buscar`, { ...SERVICIO, params })).data
+}
+
+export interface Disponibilidad {
+  disponible: boolean
+  conflictos: (Agenda & { idAgenda: number })[]
+}
+
+export const consultarDisponibilidad = async (datos: Programacion) =>
+  (
+    await http.get<Disponibilidad>(`${RAIZ}/disponibilidad`, {
+      ...SERVICIO,
+      params: { ...datos, fechaFin: datos.fechaFin || undefined },
+    })
+  ).data

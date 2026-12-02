@@ -55,6 +55,10 @@ export interface Asistencia {
   eventoId: number
   estudianteId: number
   fecha: string
+  fechaHoraEntrada?: string
+  metodoValidacion?: Metodo
+  asistio?: boolean
+  estatus?: number
 }
 
 export const resumenDeEvento = async (eventoId: number) =>
@@ -68,3 +72,14 @@ export const asistenciaDeEstudiante = async (estudianteId: number) =>
 
 export const registrarAsistencia = async (datos: RegistroAsistencia) =>
   (await http.post<Asistencia>(RUTAS_ASISTENCIA.registrar, datos, SERVICIO)).data
+
+export const registrosDeEvento = async (eventoId: number) =>
+  (await http.get<Asistencia[]>(`${RAIZ}/evento/${eventoId}`, SERVICIO)).data
+
+export const corregirAsistencia = async (idAsistencia: number, asistio: boolean) => {
+  await http.put(`${RAIZ}/${idAsistencia}`, undefined, { ...SERVICIO, params: { asistio } })
+}
+
+export const eliminarAsistencia = async (idAsistencia: number) => {
+  await http.delete(`${RAIZ}/${idAsistencia}`, SERVICIO)
+}

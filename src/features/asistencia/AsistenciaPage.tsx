@@ -1,8 +1,12 @@
 import { useSearchParams } from 'react-router'
+import { ClipboardCheck } from 'lucide-react'
+import { Bloque, EncabezadoPagina } from '../../components/Diseno'
 import { ConsultaPorId } from '../../components/ConsultaPorId'
 import { leerId } from '../../components/leerId'
+import { Button } from '@/components/ui/button'
 import { AsistenciaDeEstudiante } from './AsistenciaDeEstudiante'
 import { AsistenciaDeEvento } from './AsistenciaDeEvento'
+import { RegistrosDeEvento } from './RegistrosDeEvento'
 import { RegistroAsistenciaForm } from './RegistroAsistenciaForm'
 
 export function AsistenciaPage() {
@@ -17,20 +21,53 @@ export function AsistenciaPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Asistencia</h1>
-      <ConsultaPorId
-        etiqueta="Consultar evento (id)"
-        valor={eventoId}
-        onConsultar={(id) => consultar('evento', id)}
-      />
-      {eventoId && <AsistenciaDeEvento eventoId={eventoId} />}
-      <ConsultaPorId
-        etiqueta="Consultar estudiante (id)"
-        valor={estudianteId}
-        onConsultar={(id) => consultar('estudiante', id)}
-      />
-      {estudianteId && <AsistenciaDeEstudiante estudianteId={estudianteId} />}
-      <RegistroAsistenciaForm key={eventoId} eventoId={eventoId} />
+      <EncabezadoPagina
+        titulo="Asistencia"
+        descripcion="Registro y control de asistentes por evento."
+      >
+        <Button
+          onClick={() =>
+            document.getElementById('registro-asistencia')?.scrollIntoView({ behavior: 'smooth' })
+          }
+        >
+          <ClipboardCheck />
+          Registrar asistencia
+        </Button>
+      </EncabezadoPagina>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="flex flex-col gap-6">
+          <Bloque titulo="Por evento" descripcion="Asistentes e inscritos de un evento.">
+            <ConsultaPorId
+              etiqueta="Consultar evento (id)"
+              valor={eventoId}
+              onConsultar={(id) => consultar('evento', id)}
+            />
+          </Bloque>
+          {eventoId && (
+            <>
+              <RegistrosDeEvento eventoId={eventoId} />
+              <AsistenciaDeEvento eventoId={eventoId} />
+            </>
+          )}
+        </div>
+        <div className="flex flex-col gap-6">
+          <Bloque titulo="Por estudiante" descripcion="Avance de un estudiante en sus eventos.">
+            <ConsultaPorId
+              etiqueta="Consultar estudiante (id)"
+              valor={estudianteId}
+              onConsultar={(id) => consultar('estudiante', id)}
+            />
+          </Bloque>
+          {estudianteId && <AsistenciaDeEstudiante estudianteId={estudianteId} />}
+        </div>
+      </div>
+
+      <div id="registro-asistencia">
+        <Bloque>
+          <RegistroAsistenciaForm key={eventoId} eventoId={eventoId} />
+        </Bloque>
+      </div>
     </>
   )
 }

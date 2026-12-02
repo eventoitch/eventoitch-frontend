@@ -86,3 +86,7 @@ export const decidirEvento = async (id: number, datos: Decision) =>
 
 export const finalizarEvento = async (id: number) =>
   (await http.put<Evento>(RUTAS_EVENTOS.finalizar(id), undefined, SERVICIO)).data
+
+export const eliminarEvento = async (id: number) => {
+  await http.delete(RUTAS_EVENTOS.uno(id), SERVICIO)
+}

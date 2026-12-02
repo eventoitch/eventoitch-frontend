@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
+import { EncabezadoPagina, EstadoBadge } from '../../components/Diseno'
 import { EstadoCarga, EstadoError, EstadoVacio } from '../../components/Estados'
 import { botonSecundario } from '../../components/estilos'
 import { hora, rangoFechas } from '../../components/formato'
@@ -32,9 +33,8 @@ function Detalle({ evento }: { evento: Evento }) {
   // El servidor rechaza cambios a eventos cancelados o finalizados.
   const modificable = evento.estado !== 'CANCELADO' && evento.estado !== 'FINALIZADO'
   const datos = [
-    ['Estado', evento.estado],
+    ['ID', evento.idEvento],
     ['Ciclo', evento.ciclo ?? '—'],
-    ['Descripción', evento.descripcion || '—'],
     ['Categoría', evento.categoriaId],
     ['Organizador', evento.organizadorId],
     ['Cupo máximo', evento.cupoMaximo],
@@ -47,17 +47,20 @@ function Detalle({ evento }: { evento: Evento }) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{evento.titulo}</h1>
-      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+      <EncabezadoPagina titulo={evento.titulo} descripcion={evento.descripcion || undefined}>
+        <span className="text-sm font-medium text-muted-foreground">ID {evento.idEvento}</span>
+        <EstadoBadge estado={evento.estado} />
+      </EncabezadoPagina>
+      <dl className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {datos.map(([nombre, valor]) => (
-          <div key={nombre} className="contents">
-            <dt className="font-medium">{nombre}</dt>
-            <dd>{valor}</dd>
+          <div key={nombre} className="rounded-lg border bg-card p-4">
+            <dt className="text-xs text-muted-foreground">{nombre}</dt>
+            <dd className="font-medium">{valor}</dd>
           </div>
         ))}
       </dl>
 
-      <h2 className="text-lg font-semibold">Programaciones</h2>
+      <h2 className="mb-3 text-lg font-semibold">Programaciones</h2>
       {evento.agendas === null ? (
         <p role="alert">No se pudo consultar la agenda del evento</p>
       ) : evento.agendas.length === 0 ? (
