@@ -1,17 +1,20 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, ClipboardCheck, LogOut, Ticket } from 'lucide-react'
+import { CalendarDays, ClipboardCheck, FlaskConical, LogOut, Ticket } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { cerrarSesion } from '../features/sesion/api'
 import { tokenStore } from '../auth/tokenStore'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
+import { MODO_LECTURA } from '../dev/lectura'
+import { TokenLectura } from '../dev/TokenLectura'
 import { EstadoError } from './Estados'
 
 const ENLACES = [
   { ruta: '/eventos', texto: 'Eventos', icono: Ticket },
   { ruta: '/agenda', texto: 'Agenda', icono: CalendarDays },
   { ruta: '/asistencia', texto: 'Asistencia', icono: ClipboardCheck },
+  ...(MODO_LECTURA ? [{ ruta: '/pruebas', texto: 'Pruebas API', icono: FlaskConical }] : []),
 ]
 
 export function Layout() {
@@ -50,16 +53,25 @@ export function Layout() {
             </NavLink>
           ))}
           <Separator orientation="vertical" className="mx-2 hidden h-6 sm:block" />
-          <Button
-            variant="outline"
-            size="sm"
-            className="ml-auto"
-            disabled={salir.isPending}
-            onClick={() => salir.mutate()}
-          >
-            <LogOut className="size-4" aria-hidden />
-            Cerrar sesión
-          </Button>
+          {MODO_LECTURA ? (
+            <>
+              <TokenLectura />
+              <span className="rounded-md bg-muted px-3 py-1.5 text-sm font-medium">
+                Producción · solo lectura (GET)
+              </span>
+            </>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              className="ml-auto"
+              disabled={salir.isPending}
+              onClick={() => salir.mutate()}
+            >
+              <LogOut className="size-4" aria-hidden />
+              Cerrar sesión
+            </Button>
+          )}
         </nav>
       </header>
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">

@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "dev:prueba": "vite --mode datos-prueba"
+    "dev:prueba": "vite --mode datos-prueba",
+    "dev:lectura": "vite --mode lectura"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

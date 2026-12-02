@@ -158,7 +158,5 @@ export function instalarDatosPrueba() {
   mock.onGet(/\/api\/asistencia\/estudiante\/\d+$/).reply(200, POR_ESTUDIANTE)
   mock.onGet(/\/api\/asistencia\/asistencias/).reply(200, ASISTENCIAS)
 
-  mock
-    .onAny()
-    .reply(404, { mensaje: 'Modo datos de prueba: esta acción no está simulada' })
+  mock.onAny().reply(404, { mensaje: 'Modo datos de prueba: esta acción no está simulada' })
 }
