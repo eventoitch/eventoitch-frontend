@@ -44,7 +44,7 @@ export function RegistroAsistenciaForm({ eventoId }: { eventoId?: number }) {
       onSubmit={handleSubmit((d) => registrar.mutate(d))}
     >
       <h2 className="text-lg font-semibold">Registrar asistencia</h2>
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-muted-foreground">
         Indica la inscripción, o bien el evento y el estudiante. Solo se registra el día en curso.
       </p>
       <div className="grid gap-3 sm:grid-cols-3">

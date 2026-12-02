@@ -1,4 +1,6 @@
-export const boton =
-  'rounded bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50'
-export const botonSecundario =
-  'rounded border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-100 disabled:opacity-50'
+import { buttonVariants } from '@/components/ui/button'
+
+/** Clases de boton shadcn para enlaces o elementos que no son <Button>. */
+export const boton = buttonVariants()
+export const botonSecundario = buttonVariants({ variant: 'outline' })
+export const enlace = 'font-medium text-primary underline-offset-4 hover:underline'

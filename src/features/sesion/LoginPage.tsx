@@ -47,13 +47,13 @@ export function LoginPage() {
           {...register('password')}
         />
         {entrar.isError && <EstadoError error={entrar.error} />}
-        <button type="submit" className={boton} disabled={entrar.isPending}>
+        <button type="submit" className={`${boton} w-full`} disabled={entrar.isPending}>
           {entrar.isPending ? 'Entrando…' : 'Entrar'}
         </button>
       </form>
       <p className="text-sm">
         ¿No tienes cuenta?{' '}
-        <Link to="/registro" state={state} className="text-blue-700 underline">
+        <Link to="/registro" state={state} className="font-medium text-primary underline-offset-4 hover:underline">
           Regístrate
         </Link>
       </p>

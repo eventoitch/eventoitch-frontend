@@ -76,13 +76,13 @@ export function RegistroPage() {
           {...register('password')}
         />
         {crear.isError && <EstadoError error={crear.error} />}
-        <button type="submit" className={boton} disabled={crear.isPending}>
+        <button type="submit" className={`${boton} w-full`} disabled={crear.isPending}>
           {crear.isPending ? 'Creando…' : 'Crear cuenta'}
         </button>
       </form>
       <p className="text-sm">
         ¿Ya tienes cuenta?{' '}
-        <Link to="/login" state={state} className="text-blue-700 underline">
+        <Link to="/login" state={state} className="font-medium text-primary underline-offset-4 hover:underline">
           Inicia sesión
         </Link>
       </p>

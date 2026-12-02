@@ -17,7 +17,7 @@ export function AgendaPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Agenda</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Agenda</h1>
       <ConsultaPorId
         etiqueta="Ver agenda del evento (id)"
         valor={eventoId}
@@ -31,7 +31,7 @@ export function AgendaPage() {
       <ReservaForm key={`reserva-${eventoId}`} eventoId={eventoId} />
       <section aria-label="Agenda de una persona">
         <h2 className="text-lg font-semibold">Agenda de una persona</h2>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted-foreground">
           Pendiente: el servicio de Agenda todavía no permite consultar por persona.
         </p>
       </section>

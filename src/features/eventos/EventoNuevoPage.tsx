@@ -49,7 +49,7 @@ export function EventoNuevoPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Nuevo evento</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Nuevo evento</h1>
       <form noValidate className="space-y-3" onSubmit={handleSubmit((d) => crear.mutate(d))}>
         <Campo etiqueta="Título" error={errors.titulo?.message} {...register('titulo')} />
         <Campo
@@ -95,7 +95,7 @@ export function EventoNuevoPage() {
         </div>
 
         {programaciones.fields.map((campo, i) => (
-          <fieldset key={campo.id} className="space-y-2 rounded border border-slate-200 p-3">
+          <fieldset key={campo.id} className="space-y-2 rounded-lg border border p-3">
             <legend className="px-1 text-sm font-semibold">Programación {i + 1}</legend>
             <CamposProgramacion
               register={register}

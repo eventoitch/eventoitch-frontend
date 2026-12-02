@@ -1,4 +1,5 @@
 import type { Key, ReactNode } from 'react'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 export interface Columna<T> {
   titulo: string
@@ -14,29 +15,27 @@ interface Props<T> {
 
 export function Tabla<T>({ etiqueta, columnas, filas, clave }: Props<T>) {
   return (
-    <div className="overflow-x-auto rounded border border-slate-200">
-      <table aria-label={etiqueta} className="w-full text-left text-sm">
-        <thead className="bg-slate-100">
-          <tr>
+    <div className="overflow-hidden rounded-lg border bg-card">
+      <Table aria-label={etiqueta}>
+        <TableHeader className="bg-muted/50">
+          <TableRow>
             {columnas.map((columna) => (
-              <th key={columna.titulo} scope="col" className="px-3 py-2 font-semibold">
+              <TableHead key={columna.titulo} scope="col">
                 {columna.titulo}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {filas.map((fila) => (
-            <tr key={clave(fila)} className="border-t border-slate-200">
+            <TableRow key={clave(fila)}>
               {columnas.map((columna) => (
-                <td key={columna.titulo} className="px-3 py-2">
-                  {columna.celda(fila)}
-                </td>
+                <TableCell key={columna.titulo}>{columna.celda(fila)}</TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   )
 }

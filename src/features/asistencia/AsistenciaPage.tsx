@@ -17,7 +17,7 @@ export function AsistenciaPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Asistencia</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Asistencia</h1>
       <ConsultaPorId
         etiqueta="Consultar evento (id)"
         valor={eventoId}

@@ -1,16 +1,20 @@
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Skeleton } from '@/components/ui/skeleton'
 import { aApiError } from '../api/errores'
 
 export function EstadoCarga({ mensaje = 'Cargando…' }: { mensaje?: string }) {
   return (
-    <p role="status" className="py-6 text-center text-slate-500">
-      {mensaje}
-    </p>
+    <div role="status" className="grid gap-3 py-6">
+      <Skeleton className="h-8 w-full" />
+      <Skeleton className="h-8 w-full" />
+      <span className="sr-only">{mensaje}</span>
+    </div>
   )
 }
 
 export function EstadoVacio({ mensaje }: { mensaje: string }) {
   return (
-    <p className="rounded border border-dashed border-slate-300 py-6 text-center text-slate-500">
+    <p className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">
       {mensaje}
     </p>
   )
@@ -20,15 +24,17 @@ export function EstadoVacio({ mensaje }: { mensaje: string }) {
 export function EstadoError({ error }: { error: unknown }) {
   const { mensaje, detalles } = aApiError(error)
   return (
-    <div role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
-      <p>{mensaje}</p>
+    <Alert variant="destructive" role="alert">
+      <AlertTitle>{mensaje}</AlertTitle>
       {detalles.length > 0 && (
-        <ul className="mt-1 list-disc pl-5 text-sm">
-          {detalles.map((d, i) => (
-            <li key={i}>{d.campo ? `${d.campo}: ${d.mensaje}` : d.mensaje}</li>
-          ))}
-        </ul>
+        <AlertDescription>
+          <ul className="list-disc pl-5">
+            {detalles.map((d, i) => (
+              <li key={i}>{d.campo ? `${d.campo}: ${d.mensaje}` : d.mensaje}</li>
+            ))}
+          </ul>
+        </AlertDescription>
       )}
-    </div>
+    </Alert>
   )
 }

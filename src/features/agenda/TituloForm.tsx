@@ -27,7 +27,7 @@ export function TituloForm({ eventoId }: { eventoId: number }) {
       onSubmit={handleSubmit((d) => cambiar.mutate(d.titulo))}
     >
       <h2 className="text-lg font-semibold">Cambiar título en la agenda</h2>
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-muted-foreground">
         Solo cambia la copia que guarda Agenda; el título del evento se edita en Eventos.
       </p>
       <Campo etiqueta="Nuevo título" error={errors.titulo?.message} {...register('titulo')} />

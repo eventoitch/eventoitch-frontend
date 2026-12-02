@@ -47,7 +47,7 @@ function Detalle({ evento }: { evento: Evento }) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{evento.titulo}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{evento.titulo}</h1>
       <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
         {datos.map(([nombre, valor]) => (
           <div key={nombre} className="contents">

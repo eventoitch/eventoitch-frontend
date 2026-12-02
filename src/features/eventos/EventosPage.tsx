@@ -27,7 +27,7 @@ export function EventosPage() {
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Eventos</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Eventos</h1>
         <Link to="/eventos/nuevo" className={boton}>
           Nuevo evento
         </Link>
@@ -89,7 +89,7 @@ export function EventosPage() {
               {
                 titulo: 'Título',
                 celda: (e) => (
-                  <Link to={`/eventos/${e.idEvento}`} className="text-blue-700 underline">
+                  <Link to={`/eventos/${e.idEvento}`} className="font-medium text-primary underline-offset-4 hover:underline">
                     {e.titulo}
                   </Link>
                 ),
