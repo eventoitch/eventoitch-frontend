@@ -5,6 +5,7 @@ import { Campo, CampoSeleccion } from '../../components/Campo'
 import { EstadoError } from '../../components/Estados'
 import { boton } from '../../components/estilos'
 import { useCategorias } from '../categorias/api'
+import { PERIODOS, anioDeFecha, cicloDe, nombrePeriodo } from './ciclos'
 import { editarEvento, type Evento } from './api'
 import { eventoEdicionSchema, type EventoEdicion } from './schema'
 import { useMutacionEvento } from './useMutacionEvento'
@@ -27,6 +28,11 @@ export function EditarEventoForm({ evento }: { evento: Evento }) {
   })
   const guardar = useMutacionEvento((datos: EventoEdicion) => editarEvento(evento.idEvento, datos))
   const categorias = useCategorias()
+  // Año del ciclo: el que ya tiene, o el de la primera fecha del evento.
+  const anio =
+    evento.ciclo?.slice(0, 4) ??
+    anioDeFecha(evento.agendas?.[0]?.fechaInicio) ??
+    String(new Date().getFullYear())
 
   return (
     <form
@@ -43,7 +49,14 @@ export function EditarEventoForm({ evento }: { evento: Evento }) {
         {...register('descripcion')}
       />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Campo etiqueta="Ciclo" error={errors.ciclo?.message} {...register('ciclo')} />
+        <CampoSeleccion etiqueta="Ciclo" error={errors.ciclo?.message} {...register('ciclo')}>
+          {!evento.ciclo && <option value="">Sin cambio</option>}
+          {PERIODOS.map((p) => (
+            <option key={p.valor} value={cicloDe(anio, p.valor)}>
+              {nombrePeriodo(p.valor, anio)}
+            </option>
+          ))}
+        </CampoSeleccion>
         <CampoSeleccion
           etiqueta="Categoría"
           error={errors.categoriaId?.message}

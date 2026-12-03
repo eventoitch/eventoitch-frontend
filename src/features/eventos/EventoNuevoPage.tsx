@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useFieldArray, useForm } from 'react-hook-form'
+import { useEffect } from 'react'
+import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import type { z } from 'zod'
 import { Campo, CampoSeleccion } from '../../components/Campo'
@@ -9,6 +10,7 @@ import { boton, botonSecundario } from '../../components/estilos'
 import { useCategorias } from '../categorias/api'
 import { crearEvento } from './api'
 import { CamposProgramacion } from './CamposProgramacion'
+import { PERIODOS, anioDeFecha, nombrePeriodo, periodoDeFecha, periodoDeMes } from './ciclos'
 import { eventoNuevoSchema, type EventoNuevo } from './schema'
 import { PROGRAMACION_VACIA } from './valoresIniciales'
 
@@ -22,13 +24,14 @@ export function EventoNuevoPage() {
     register,
     control,
     handleSubmit,
-    formState: { errors },
+    setValue,
+    formState: { errors, dirtyFields },
   } = useForm<Formulario, unknown, EventoNuevo>({
     resolver: zodResolver(eventoNuevoSchema),
     defaultValues: {
       titulo: '',
       descripcion: '',
-      ciclo: '',
+      periodo: periodoDeMes(new Date().getMonth() + 1),
       categoriaId: '',
       organizadorId: '',
       cupoMaximo: '',
@@ -37,6 +40,13 @@ export function EventoNuevoPage() {
       programaciones: [PROGRAMACION_VACIA],
     },
   })
+  // Ciclo por defecto: el de la fecha de inicio. Si la persona ya eligio otro, se respeta.
+  const primeraFecha = useWatch({ control, name: 'programaciones.0.fechaInicio' })
+  const anio = anioDeFecha(primeraFecha) ?? String(new Date().getFullYear())
+  useEffect(() => {
+    const sugerido = periodoDeFecha(primeraFecha)
+    if (sugerido && !dirtyFields.periodo) setValue('periodo', sugerido)
+  }, [primeraFecha, dirtyFields.periodo, setValue])
   const programaciones = useFieldArray({ control, name: 'programaciones' })
   const crear = useMutation({
     mutationFn: crearEvento,
@@ -60,12 +70,13 @@ export function EventoNuevoPage() {
           {...register('descripcion')}
         />
         <div className="grid gap-3 sm:grid-cols-3">
-          <Campo
-            etiqueta="Ciclo"
-            placeholder="2027-1"
-            error={errors.ciclo?.message}
-            {...register('ciclo')}
-          />
+          <CampoSeleccion etiqueta="Ciclo" error={errors.periodo?.message} {...register('periodo')}>
+            {PERIODOS.map((p) => (
+              <option key={p.valor} value={p.valor}>
+                {nombrePeriodo(p.valor, anio)}
+              </option>
+            ))}
+          </CampoSeleccion>
           <CampoSeleccion
             etiqueta="Categoría"
             error={errors.categoriaId?.message}

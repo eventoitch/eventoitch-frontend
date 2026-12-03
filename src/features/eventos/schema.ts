@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { anioDeFecha, cicloDe } from './ciclos'
 import {
   enteroPositivo,
   enteroPositivoOpcional,
@@ -60,17 +61,22 @@ const datosEvento = {
   porcentajeAsistenciaMinimo: porcentaje,
 }
 
-const CICLO = /^\d{4}-[12]$/
 const MENSAJE_CICLO = 'Usa AAAA-1 o AAAA-2, por ejemplo 2027-1'
 
-export const eventoNuevoSchema = z.object({
-  ...datosEvento,
-  descripcion: descripcion.transform((v) => v || undefined),
-  ciclo: z.string().trim().regex(CICLO, MENSAJE_CICLO),
-  organizadorId: enteroPositivo,
-  esAlAireLibre: z.boolean(),
-  programaciones: z.array(programacionSchema).min(1, 'Agrega al menos una programación'),
-})
+/** El ciclo se arma con el periodo elegido y el año de la primera fecha de inicio. */
+export const eventoNuevoSchema = z
+  .object({
+    ...datosEvento,
+    descripcion: descripcion.transform((v) => v || undefined),
+    periodo: z.enum(['1', '2'], 'Elige el ciclo'),
+    organizadorId: enteroPositivo,
+    esAlAireLibre: z.boolean(),
+    programaciones: z.array(programacionSchema).min(1, 'Agrega al menos una programación'),
+  })
+  .transform(({ periodo, ...datos }) => ({
+    ...datos,
+    ciclo: cicloDe(anioDeFecha(datos.programaciones[0].fechaInicio)!, periodo),
+  }))
 
 /** En la edicion la descripcion vacia si se envia, para poder borrarla. */
 export const eventoEdicionSchema = z.object({

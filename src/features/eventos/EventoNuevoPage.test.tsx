@@ -24,7 +24,6 @@ async function llenar(usuario: UserEvent) {
   const escribir = (etiqueta: string, valor: string) =>
     usuario.type(screen.getByLabelText(etiqueta), valor)
   await escribir('Título', 'Feria')
-  await escribir('Ciclo', '2027-1')
   await screen.findByRole('option', { name: 'Académico' })
   await usuario.selectOptions(screen.getByLabelText('Categoría'), '2')
   await escribir('Id del organizador', '3')
@@ -44,11 +43,9 @@ describe('EventoNuevoPage', () => {
   it('valida los campos sin enviar', async () => {
     const { usuario } = montar()
 
-    await usuario.type(screen.getByLabelText('Ciclo'), '2027-3')
     await usuario.click(screen.getByRole('button', { name: 'Crear evento' }))
 
     expect(await screen.findByText('Escribe el título')).toBeInTheDocument()
-    expect(screen.getByText('Usa AAAA-1 o AAAA-2, por ejemplo 2027-1')).toBeInTheDocument()
     expect(api.history.post).toHaveLength(0)
   })
 
@@ -72,6 +69,21 @@ describe('EventoNuevoPage', () => {
         { espacioId: 4, fechaInicio: '2027-03-01', horaInicio: '09:00', horaFin: '11:00' },
       ],
     })
+  })
+
+  it('sugiere el ciclo por la fecha y manda AAAA-periodo; respeta la eleccion manual', async () => {
+    const { usuario } = montar()
+    const ciclo = () => screen.getByLabelText('Ciclo') as HTMLSelectElement
+    const fecha = screen.getByLabelText('Fecha de inicio')
+
+    await usuario.type(fecha, '2027-09-10')
+    expect(ciclo().value).toBe('2')
+    expect(screen.getByRole('option', { name: 'Agosto – Diciembre 2027' })).toBeInTheDocument()
+
+    await usuario.selectOptions(ciclo(), '1')
+    await usuario.clear(fecha)
+    await usuario.type(fecha, '2027-10-10')
+    expect(ciclo().value).toBe('1')
   })
 
   it('muestra el mensaje del servidor si hay traslape', async () => {
