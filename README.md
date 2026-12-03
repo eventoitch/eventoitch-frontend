@@ -16,7 +16,15 @@ cp .env.example .env
 npm run dev      # http://localhost:5173
 ```
 
-En desarrollo, Vite redirige `/api` al Gateway (`VITE_GATEWAY_URL`), asi que no hace falta CORS.
+En desarrollo, Vite redirige `/api` al gateway desplegado, asi que no hace falta levantar ningun
+microservicio. Para usar un backend local, poner `VITE_GATEWAY_URL=http://localhost:8080` en `.env`.
+
+## Despliegue (Netlify)
+
+`netlify.toml` define el build y reenvia `/api/*` al gateway
+(`https://eventoitch-gateway-production.up.railway.app`). El navegador solo habla con el dominio del
+frontend: la cookie del refresh es del mismo sitio y no hace falta CORS (ADR-0002). Por eso las
+peticiones siempre usan rutas relativas (`/api/v1/...`); no apuntar el frontend directo al gateway.
 
 ## Scripts
 

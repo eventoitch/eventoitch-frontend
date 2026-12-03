@@ -1,0 +1,22 @@
+# Despliegue en Netlify. El frontend y la API se sirven desde el mismo dominio:
+# Netlify reenvia /api/* al gateway, asi la cookie del refresh (SameSite=Strict) es del
+# mismo sitio y no hace falta CORS (ADR-0002).
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://eventoitch-gateway-production.up.railway.app/api/:splat"
+  status = 200
+  force = true
+
+# React Router: cualquier otra ruta sirve la SPA.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

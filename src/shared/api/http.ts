@@ -4,7 +4,8 @@ import type { SesionResponse } from './types'
 
 const RUTAS_AUTH_PUBLICAS = ['/auth/login', '/auth/registro', '/auth/refresh']
 
-const baseURL = `${import.meta.env.VITE_API_URL ?? ''}/api/v1`
+/** Siempre relativa: en desarrollo la atiende el proxy de Vite y en Netlify su redirect. */
+const baseURL = '/api/v1'
 
 /**
  * Cliente HTTP hacia el API Gateway. Agrega el access token en Authorization y, ante un 401,
@@ -53,6 +54,7 @@ http.interceptors.response.use(undefined, async (error: AxiosError) => {
   }
   const token = await refrescarSesion()
   if (!token) {
+    tokenStore.expirar()
     throw error
   }
   config._reintentada = true

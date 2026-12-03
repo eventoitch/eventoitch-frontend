@@ -12,6 +12,8 @@ describe('http', () => {
   beforeEach(() => {
     api.reset()
     base.reset()
+    // Una sesion nueva limpia la marca de vencida que haya dejado otra prueba.
+    tokenStore.set('reinicio')
     tokenStore.set(null)
     localStorage.clear()
   })
@@ -47,6 +49,20 @@ describe('http', () => {
 
     await expect(http.get('/eventos')).rejects.toMatchObject({ response: { status: 401 } })
     expect(tokenStore.get()).toBeNull()
+    expect(tokenStore.expirada()).toBe(true)
+  })
+
+  it('sin sesion previa, un refresh fallido no cuenta como sesion vencida', async () => {
+    base.onPost('/api/v1/auth/refresh').reply(401)
+    await refrescarSesion()
+    expect(tokenStore.expirada()).toBe(false)
+  })
+
+  it('una sesion nueva limpia la marca de vencida', () => {
+    tokenStore.set('viejo')
+    tokenStore.expirar()
+    tokenStore.set('nuevo')
+    expect(tokenStore.expirada()).toBe(false)
   })
 
   it('refrescarSesion devuelve null sin cookie valida', async () => {

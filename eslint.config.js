@@ -74,8 +74,13 @@ export default defineConfig([
     },
   },
   {
-    // Componentes generados por shadcn: exportan variantes (buttonVariants) junto al componente.
-    files: ['src/shared/ui/**/*.tsx'],
+    // Codigo de shadcn que exporta variantes o hooks junto al componente (ui/ y el ThemeProvider de la
+    // documentacion), y helpers de prueba que no usan recarga en caliente.
+    files: [
+      'src/shared/ui/**/*.tsx',
+      'src/shared/components/theme-provider.tsx',
+      'src/test/**/*.tsx',
+    ],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])

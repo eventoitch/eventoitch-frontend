@@ -21,8 +21,28 @@ Frontend de EventoITCH. Hereda las reglas del `CLAUDE.md` de la raiz del workspa
    nunca `localStorage` ni `sessionStorage` (ADR-0002 en eventoitch-docs).
 7. **Verificar.** `npm run lint`, `npm test` y `npm run build` en verde antes de dar algo por terminado.
 
-## shadcn
+## shadcn: seguir la documentacion
 
-- Configuracion en `components.json`: estilo `radix-nova`, iconos `lucide-react`, utilidades `cn`.
-- Los alias ya apuntan a `shared/`: `shadcn add` escribe en `src/shared/ui/`.
-- Tema (colores y tipografia) en `src/index.css`. PENDIENTE: definir la identidad visual de EventoITCH.
+Fuente de verdad: https://ui.shadcn.com/docs (version para LLM: https://ui.shadcn.com/llms.txt).
+Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
+
+- **Instalacion:** preset `nova` (estilo `radix-nova`), base y tema `neutral`, iconos `lucide-react`.
+  Fuente Inter (`@fontsource-variable/inter`, `--font-sans` en `src/index.css`).
+- **Ubicacion:** alias de `components.json` en `src/shared` (`ui`, `components`, `lib`, `hooks`).
+  Al copiar ejemplos de la doc, cambiar `@/components/ui/...` por `@/shared/ui/...`.
+  Si `shadcn init` regresa los alias a los de por defecto, restaurarlos y mover lo generado.
+- **`src/shared/ui/` es codigo generado:** no se edita ni se formatea (esta en `.prettierignore`), para que
+  `npx shadcn@latest add <componente> --overwrite` lo deje identico a la CLI.
+- **Tema:** tokens de `src/index.css` tal como los genera shadcn (`:root` y `.dark`); se usan con clases
+  semanticas (`bg-background`, `text-muted-foreground`...). Tokens nuevos segun /docs/theming.
+- **Modo oscuro:** `ThemeProvider` y `ModeToggle` copiados de /docs/dark-mode/vite
+  (`shared/components/theme-provider.tsx`, `mode-toggle.tsx`). La preferencia de tema si se guarda en
+  `localStorage` (`vite-ui-theme`); la regla 6 aplica solo a tokens.
+- **Formularios:** patron de /docs/forms/react-hook-form: `Controller` + `Field data-invalid` +
+  `FieldLabel htmlFor={field.name}` + control con `aria-invalid` + `FieldError errors={[fieldState.error]}`.
+  Radio group como "choice card" (`FieldLabel` > `Field orientation="horizontal"`).
+- **Botones con carga:** `<Spinner data-icon="inline-start" />` dentro del `Button` (/docs/components/spinner).
+- **Bloques:** se instalan con `npx shadcn@latest add <bloque>` y se adaptan en la feature que los usa.
+  Login y registro: `login-04` y `signup-04` en `features/auth/components/`. Sin login social,
+  recuperacion de contrasena ni terminos mientras el backend no los tenga.
+- **Logo:** `shared/components/marca.tsx`, patron de marca de los bloques con el icono `IdCard`.
