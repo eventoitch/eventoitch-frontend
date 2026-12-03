@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
+import { Falta, Metrica } from '../../components/Diseno'
 import { EstadoCarga, EstadoError, EstadoVacio } from '../../components/Estados'
-import { hora } from '../../components/formato'
+import { fechaLegible, hora } from '../../components/formato'
 import { Tabla } from '../../components/Tabla'
 import { inscritosDeEvento, resumenDeEvento } from './api'
+import { BarraAvance, Cumplimiento } from './Avance'
 
 export function AsistenciaDeEvento({ eventoId }: { eventoId: number }) {
   const resumen = useQuery({
@@ -17,17 +19,26 @@ export function AsistenciaDeEvento({ eventoId }: { eventoId: number }) {
   return (
     <>
       <section aria-label="Resumen del evento">
-        <h2 className="text-lg font-semibold">Resumen</h2>
         {resumen.isPending ? (
           <EstadoCarga />
         ) : resumen.isError ? (
           <EstadoError error={resumen.error} />
         ) : (
-          <p>Asistentes: {resumen.data.totalAsistentes}</p>
+          <div className="grid grid-cols-3 gap-3 sm:gap-4">
+            <Metrica titulo="Asistentes" valor={resumen.data.totalAsistentes} />
+            <Metrica titulo="Inscritos" valor={inscritos.data?.length ?? '—'} />
+            <Metrica
+              titulo="Cumplen el mínimo"
+              valor={inscritos.data?.filter((i) => i.cumple).length ?? '—'}
+            />
+          </div>
         )}
       </section>
-      <section aria-label="Inscritos">
-        <h2 className="text-lg font-semibold">Inscritos</h2>
+      <section aria-label="Inscritos" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold">Inscritos</h2>
+          <Falta texto="falta agregar usuarios" />
+        </div>
         {inscritos.isPending ? (
           <EstadoCarga />
         ) : inscritos.isError ? (
@@ -36,31 +47,35 @@ export function AsistenciaDeEvento({ eventoId }: { eventoId: number }) {
           <EstadoVacio mensaje="El evento no tiene inscritos" />
         ) : (
           <Tabla
+            apilable
             etiqueta="Inscritos del evento"
             filas={inscritos.data}
             clave={(i) => i.id}
             columnas={[
-              { titulo: 'Inscripción', celda: (i) => i.id },
-              { titulo: 'Estudiante', celda: (i) => i.estudianteId },
-              { titulo: 'Días', celda: (i) => `${i.diasAsistidos} de ${i.diasDelEvento}` },
               {
-                titulo: 'Avance',
-                celda: (i) => `${i.porcentaje}% (mínimo ${i.porcentajeMinimo}%)`,
+                titulo: 'Estudiante',
+                celda: (i) => (
+                  <div>
+                    <p className="font-medium">#{i.estudianteId}</p>
+                    <p className="text-xs text-muted-foreground">Inscripción {i.id}</p>
+                  </div>
+                ),
               },
+              { titulo: 'Avance', celda: (i) => <BarraAvance {...i} /> },
+              { titulo: 'Resultado', celda: (i) => <Cumplimiento {...i} /> },
               {
-                titulo: 'Cumple',
-                celda: (i) => `${i.cumple ? 'Sí' : 'No'}${i.definitivo ? '' : ' (parcial)'}`,
-              },
-              {
-                titulo: 'Asistencias por día',
+                titulo: 'Días registrados',
                 celda: (i) =>
                   i.registros.length === 0 ? (
-                    '—'
+                    <span className="text-muted-foreground">Ninguno</span>
                   ) : (
-                    <ul>
+                    <ul className="grid gap-1 text-sm">
                       {i.registros.map((r) => (
                         <li key={r.fecha}>
-                          {r.fecha} {hora(r.horaEntrada)} ({r.metodo})
+                          {fechaLegible(r.fecha)}, {hora(r.horaEntrada)}{' '}
+                          <span className="text-xs text-muted-foreground">
+                            {r.metodo === 'QR' ? 'QR' : 'Manual'}
+                          </span>
                         </li>
                       ))}
                     </ul>

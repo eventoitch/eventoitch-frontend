@@ -1,16 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
-import { CalendarSearch, Pencil, X } from 'lucide-react'
-import { ConsultaPorId } from '../../components/ConsultaPorId'
+import { CalendarSearch, Eye, Pencil, Plus, Trash2, Type, X } from 'lucide-react'
 import { Campo } from '../../components/Campo'
-import { BarraFiltros, Bloque, EncabezadoPagina, Falta } from '../../components/Diseno'
+import { Bloque, EncabezadoPagina, Falta } from '../../components/Diseno'
 import { EstadoCarga, EstadoError, EstadoVacio } from '../../components/Estados'
-import { botonSecundario } from '../../components/estilos'
-import { hora, rangoFechas } from '../../components/formato'
+import { fechaLegible, horario, rangoLegible } from '../../components/formato'
 import { leerId } from '../../components/leerId'
 import { Tabla } from '../../components/Tabla'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -18,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { SelectorEvento } from '../eventos/SelectorEvento'
 import {
   agendaDeEvento,
   buscarAgenda,
@@ -27,6 +26,7 @@ import {
   type Disponibilidad,
   type Programacion,
 } from './api'
+import { filtrarAgenda, SIN_FILTROS, type FiltrosAgenda } from './filtros'
 import { CamposPrograma, ReprogramarDialog } from './ReprogramarDialog'
 import { aPayload, programacionValida, VACIO_PROGRAMACION } from './programacion'
 import { ReservaForm } from './ReservaForm'
@@ -36,253 +36,213 @@ import { useMutacionAgenda } from './useMutacionAgenda'
 export function AgendaPage() {
   const [params, setParams] = useSearchParams()
   const eventoId = leerId(params.get('evento'))
-  const [disponibilidad, setDisponibilidad] = useState(false)
+  const [filtros, setFiltros] = useState(SIN_FILTROS)
+  const [dialogo, setDialogo] = useState<'disponibilidad' | 'reserva' | 'titulo' | null>(null)
+  const [reservado, setReservado] = useState(false)
+  const cerrar = () => setDialogo(null)
+  const hayFiltros = Boolean(eventoId) || Object.values(filtros).some(Boolean)
 
   return (
-    <>
-      <EncabezadoPagina
-        titulo="Agenda"
-        descripcion="Programaciones de espacios. Abre una para ver todos sus datos y cambiarla."
-      >
-        <Button variant="outline" onClick={() => setDisponibilidad(true)}>
-          <CalendarSearch />
-          Consultar disponibilidad
-        </Button>
-        <Button
-          onClick={() =>
-            document.getElementById('nueva-reserva')?.scrollIntoView({ behavior: 'smooth' })
-          }
-        >
-          Nueva reserva
-        </Button>
-      </EncabezadoPagina>
-
-      <Bloque>
-        <ConsultaPorId
-          etiqueta="Ver agenda del evento (id)"
-          valor={eventoId}
-          onConsultar={(id) => setParams({ evento: String(id) })}
-        />
-      </Bloque>
-
-      <FiltrosAgenda />
-
-      {eventoId ? <AgendaDeEvento key={eventoId} eventoId={eventoId} /> : <ListaProgramaciones />}
-
-      <div id="nueva-reserva">
-        <Bloque>
-          <ReservaForm key={`reserva-${eventoId}`} eventoId={eventoId} />
-        </Bloque>
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+      <div className="-mb-6">
+        <EncabezadoPagina titulo="Agenda" descripcion="Qué espacio ocupa cada evento y cuándo.">
+          <Button variant="outline" size="lg" onClick={() => setDialogo('disponibilidad')}>
+            <CalendarSearch />
+            Consultar disponibilidad
+          </Button>
+          <Button
+            size="lg"
+            onClick={() => {
+              setReservado(false)
+              setDialogo('reserva')
+            }}
+          >
+            <Plus />
+            Nueva reserva
+          </Button>
+        </EncabezadoPagina>
       </div>
 
-      <section aria-label="Agenda de una persona" className="rounded-xl border bg-card p-6">
-        <h2 className="text-base font-semibold">Agenda de una persona</h2>
-        <p className="mb-2 text-sm text-muted-foreground">
-          Pendiente: el servicio de Agenda todavía no permite consultar por persona.
-        </p>
-        <Falta texto="falta agregar agenda por persona" />
-      </section>
-
-      <DisponibilidadDialog abierto={disponibilidad} onCerrar={() => setDisponibilidad(false)} />
-    </>
-  )
-}
-
-/** Todas las programaciones activas (GET /api/agenda/buscar sin filtros), con acceso al detalle. */
-function ListaProgramaciones() {
-  const consulta = useQuery({
-    queryKey: ['agenda', 'buscar', 'todas'],
-    queryFn: () => buscarAgenda({}),
-  })
-
-  if (consulta.isPending) return <EstadoCarga />
-  if (consulta.isError) return <EstadoError error={consulta.error} />
-  const activas = consulta.data.filter((a) => a.estatus !== 0)
-  if (activas.length === 0) return <EstadoVacio mensaje="Aún no hay programaciones en la agenda" />
-
-  return (
-    <Bloque
-      titulo="Todas las programaciones"
-      descripcion="Haz clic en Ver para abrir una programación."
-    >
-      <Tabla
-        etiqueta="Todas las programaciones"
-        filas={activas}
-        clave={(a) => a.idAgenda}
-        columnas={[
-          { titulo: 'Evento', celda: (a) => a.tituloEvento ?? `#${a.eventoId}` },
-          { titulo: 'Espacio', celda: (a) => a.nombreEspacio ?? a.espacioId },
-          { titulo: 'Fechas', celda: (a) => rangoFechas(a.fechaInicio, a.fechaFin) },
-          { titulo: 'Horario', celda: (a) => `${hora(a.horaInicio)} - ${hora(a.horaFin)}` },
-          {
-            titulo: 'Detalle',
-            celda: (a) => (
-              <Link
-                to={`/agenda/${a.idAgenda}`}
-                className={botonSecundario}
-                aria-label={`Ver programación ${a.idAgenda}`}
-              >
-                Ver
-              </Link>
-            ),
-          },
-        ]}
-      />
-    </Bloque>
-  )
-}
-
-/** Filtros del listado general (GET /api/agenda/buscar). Los resultados aparecen al filtrar. */
-function FiltrosAgenda() {
-  const [borrador, setBorrador] = useState({
-    evento: '',
-    espacioId: '',
-    fechaDesde: '',
-    fechaHasta: '',
-  })
-  const [aplicados, setAplicados] = useState(borrador)
-  const hayFiltros = Object.values(aplicados).some(Boolean)
-
-  const consulta = useQuery({
-    queryKey: ['agenda', 'buscar', aplicados],
-    queryFn: () =>
-      buscarAgenda({
-        evento: aplicados.evento.trim() || undefined,
-        espacioId: aplicados.espacioId || undefined,
-        fechaDesde: aplicados.fechaDesde || undefined,
-        fechaHasta: aplicados.fechaHasta || undefined,
-      }),
-    enabled: hayFiltros,
-  })
-
-  const enviar = (e: FormEvent) => {
-    e.preventDefault()
-    setAplicados(borrador)
-  }
-
-  return (
-    <>
-      <BarraFiltros>
-        <form
-          className="flex flex-wrap items-end gap-3"
-          onSubmit={enviar}
-          aria-label="Filtrar agenda"
+      {reservado && (
+        <p
+          role="status"
+          className="rounded-lg border border-green-500/40 bg-green-500/5 px-4 py-3 text-sm"
         >
-          <Campo
-            etiqueta="Evento"
-            value={borrador.evento}
-            onChange={(e) => setBorrador({ ...borrador, evento: e.target.value })}
-            placeholder="Nombre del evento"
-          />
-          <div className="grid gap-1.5">
+          Espacio reservado
+        </p>
+      )}
+
+      <Bloque>
+        <div role="group" aria-label="Filtrar agenda" className="flex flex-col gap-3">
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+            <SelectorEvento
+              valor={eventoId}
+              onElegir={(id) => setParams(id ? { evento: String(id) } : {})}
+              opcionVacia="Todos los eventos"
+              etiquetaId="Ver agenda del evento (id)"
+            />
             <Campo
               etiqueta="Espacio (id)"
               type="number"
               min="1"
-              value={borrador.espacioId}
-              onChange={(e) => setBorrador({ ...borrador, espacioId: e.target.value })}
+              value={filtros.espacioId}
+              onChange={(e) => setFiltros({ ...filtros, espacioId: e.target.value })}
+              placeholder="Todos"
             />
-            <Falta texto="falta agregar espacios" />
+            <Campo
+              etiqueta="Desde"
+              type="date"
+              value={filtros.desde}
+              onChange={(e) => setFiltros({ ...filtros, desde: e.target.value })}
+            />
+            <Campo
+              etiqueta="Hasta"
+              type="date"
+              value={filtros.hasta}
+              onChange={(e) => setFiltros({ ...filtros, hasta: e.target.value })}
+            />
           </div>
-          <Campo
-            etiqueta="Desde"
-            type="date"
-            value={borrador.fechaDesde}
-            onChange={(e) => setBorrador({ ...borrador, fechaDesde: e.target.value })}
-          />
-          <Campo
-            etiqueta="Hasta"
-            type="date"
-            value={borrador.fechaHasta}
-            onChange={(e) => setBorrador({ ...borrador, fechaHasta: e.target.value })}
-          />
-          <Button type="submit" variant="secondary">
-            Filtrar
-          </Button>
-          {hayFiltros && (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                const vacio = { evento: '', espacioId: '', fechaDesde: '', fechaHasta: '' }
-                setBorrador(vacio)
-                setAplicados(vacio)
-              }}
-            >
-              <X />
-              Limpiar
-            </Button>
-          )}
-        </form>
-      </BarraFiltros>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Falta texto="falta agregar espacios" />
+            <div className="flex flex-wrap gap-2">
+              {eventoId && (
+                <Button variant="ghost" onClick={() => setDialogo('titulo')}>
+                  <Type />
+                  Cambiar título en la agenda
+                </Button>
+              )}
+              {hayFiltros && (
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setFiltros(SIN_FILTROS)
+                    setParams({})
+                  }}
+                >
+                  <X />
+                  Limpiar filtros
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </Bloque>
 
-      {hayFiltros && (
-        <Bloque titulo="Resultados" descripcion="Reservas activas que coinciden con los filtros.">
-          {consulta.isPending ? (
-            <EstadoCarga />
-          ) : consulta.isError ? (
-            <EstadoError error={consulta.error} />
-          ) : (
-            <Tabla
-              etiqueta="Resultados de la agenda"
-              filas={consulta.data.filter((a) => a.estatus !== 0)}
-              clave={(a) => a.idAgenda}
-              columnas={[
-                {
-                  titulo: 'Evento',
-                  celda: (a) => <span className="font-medium">{a.tituloEvento}</span>,
-                },
-                { titulo: 'Espacio', celda: (a) => a.nombreEspacio ?? a.espacioId },
-                { titulo: 'Fechas', celda: (a) => rangoFechas(a.fechaInicio, a.fechaFin) },
-                { titulo: 'Horario', celda: (a) => `${hora(a.horaInicio)} - ${hora(a.horaFin)}` },
-              ]}
-            />
-          )}
-        </Bloque>
-      )}
-    </>
+      <ListaProgramaciones eventoId={eventoId} filtros={filtros} />
+
+      <section aria-label="Agenda de una persona" className="text-xs text-muted-foreground">
+        Pendiente: el servicio de Agenda todavía no permite consultar la agenda de una persona.
+      </section>
+
+      <DisponibilidadDialog abierto={dialogo === 'disponibilidad'} onCerrar={cerrar} />
+
+      <Dialog open={dialogo === 'reserva'} onOpenChange={(o) => !o && cerrar()}>
+        <DialogContent className="max-h-[90vh] gap-5 overflow-y-auto p-5 sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Nueva reserva</DialogTitle>
+            <DialogDescription>Aparta un espacio para un evento.</DialogDescription>
+          </DialogHeader>
+          <ReservaForm
+            eventoId={eventoId}
+            onReservado={() => {
+              setReservado(true)
+              cerrar()
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={dialogo === 'titulo'} onOpenChange={(o) => !o && cerrar()}>
+        <DialogContent className="gap-5 p-5 sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Cambiar título en la agenda</DialogTitle>
+            <DialogDescription>
+              Solo cambia la copia que guarda Agenda; el título del evento se edita en Eventos.
+            </DialogDescription>
+          </DialogHeader>
+          {eventoId && <TituloForm eventoId={eventoId} />}
+        </DialogContent>
+      </Dialog>
+    </div>
   )
 }
 
-function AgendaDeEvento({ eventoId }: { eventoId: number }) {
+/** Una sola lista: todas las programaciones o las de un evento, acotadas por los filtros. */
+function ListaProgramaciones({
+  eventoId,
+  filtros,
+}: {
+  eventoId: number | undefined
+  filtros: FiltrosAgenda
+}) {
   const consulta = useQuery({
-    queryKey: ['agenda', 'evento', eventoId],
-    queryFn: () => agendaDeEvento(eventoId),
+    queryKey: eventoId ? ['agenda', 'evento', eventoId] : ['agenda', 'buscar', 'todas'],
+    queryFn: () => (eventoId ? agendaDeEvento(eventoId) : buscarAgenda({})),
   })
   const eliminar = useMutacionAgenda(eliminarAgenda)
   const [reprogramar, setReprogramar] = useState<Agenda | null>(null)
 
   if (consulta.isPending) return <EstadoCarga />
   if (consulta.isError) return <EstadoError error={consulta.error} />
-  if (consulta.data.length === 0) return <EstadoVacio mensaje="El evento no tiene agenda" />
+  const activas = consulta.data.filter((a) => a.estatus !== 0)
+  if (activas.length === 0) {
+    return (
+      <EstadoVacio
+        mensaje={eventoId ? 'El evento no tiene agenda' : 'Aún no hay programaciones en la agenda'}
+      />
+    )
+  }
+  const filas = filtrarAgenda(activas, filtros)
+  if (filas.length === 0) {
+    return <EstadoVacio mensaje="Ninguna programación coincide con los filtros" />
+  }
 
   return (
-    <>
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-muted-foreground">
+        {filas.length === 1 ? '1 programación' : `${filas.length} programaciones`}
+      </p>
       {eliminar.isError && <EstadoError error={eliminar.error} />}
       <Tabla
-        etiqueta="Agenda del evento"
-        filas={consulta.data}
+        apilable
+        etiqueta="Programaciones"
+        filas={filas}
         clave={(a) => a.idAgenda}
         columnas={[
-          { titulo: 'Evento', celda: (a) => a.tituloEvento ?? '—' },
-          { titulo: 'Espacio', celda: (a) => a.nombreEspacio ?? a.espacioId },
-          { titulo: 'Fechas', celda: (a) => rangoFechas(a.fechaInicio, a.fechaFin) },
-          { titulo: 'Horario', celda: (a) => `${hora(a.horaInicio)} - ${hora(a.horaFin)}` },
+          {
+            titulo: 'Evento',
+            celda: (a) => <span className="font-medium">{a.tituloEvento ?? `#${a.eventoId}`}</span>,
+          },
+          { titulo: 'Espacio', celda: (a) => a.nombreEspacio ?? `Espacio ${a.espacioId}` },
+          { titulo: 'Fechas', celda: (a) => rangoLegible(a.fechaInicio, a.fechaFin) },
+          { titulo: 'Horario', celda: (a) => horario(a.horaInicio, a.horaFin) },
           {
             titulo: 'Acciones',
             celda: (a) => (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center justify-end gap-1 md:justify-start">
                 <Link
                   to={`/agenda/${a.idAgenda}`}
-                  className={botonSecundario}
-                  aria-label={`Ver reserva ${a.idAgenda}`}
+                  className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+                  aria-label={`Ver programación ${a.idAgenda}`}
+                  title="Ver detalle"
                 >
-                  Ver
+                  <Eye />
                 </Link>
-                <button
-                  type="button"
-                  className={botonSecundario}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Reprogramar programación ${a.idAgenda}`}
+                  title="Reprogramar"
+                  onClick={() => setReprogramar(a)}
+                >
+                  <Pencil />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-destructive"
                   aria-label={`Eliminar reserva ${a.idAgenda}`}
+                  title="Eliminar y liberar el espacio"
                   disabled={eliminar.isPending}
                   onClick={() => {
                     // Se conserva el confirm nativo: es el comportamiento que prueban los tests.
@@ -291,20 +251,15 @@ function AgendaDeEvento({ eventoId }: { eventoId: number }) {
                     }
                   }}
                 >
-                  Eliminar
-                </button>
-                <Button variant="ghost" size="sm" onClick={() => setReprogramar(a)}>
-                  <Pencil />
-                  Reprogramar
+                  <Trash2 />
                 </Button>
               </div>
             ),
           },
         ]}
       />
-      <TituloForm eventoId={eventoId} />
       <ReprogramarDialog agenda={reprogramar} onCerrar={() => setReprogramar(null)} />
-    </>
+    </div>
   )
 }
 
@@ -337,7 +292,7 @@ function DisponibilidadDialog({ abierto, onCerrar }: { abierto: boolean; onCerra
         }
       }}
     >
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="max-h-[90vh] gap-5 overflow-y-auto p-5 sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Consultar disponibilidad</DialogTitle>
           <DialogDescription>
@@ -355,7 +310,6 @@ function DisponibilidadDialog({ abierto, onCerrar }: { abierto: boolean; onCerra
               setF(v)
               setRes(null)
             }}
-            prefijo="Consulta"
           />
           {error ? <EstadoError error={error} /> : null}
           {res && (
@@ -367,8 +321,8 @@ function DisponibilidadDialog({ abierto, onCerrar }: { abierto: boolean; onCerra
               </p>
               {res.conflictos?.map((c) => (
                 <p key={c.idAgenda} className="text-muted-foreground">
-                  #{c.eventoId} {c.tituloEvento} · {c.fechaInicio} {hora(c.horaInicio)}–
-                  {hora(c.horaFin)}
+                  #{c.eventoId} {c.tituloEvento} · {fechaLegible(c.fechaInicio)} ·{' '}
+                  {horario(c.horaInicio, c.horaFin)}
                 </p>
               ))}
             </div>

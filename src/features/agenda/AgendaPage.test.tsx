@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import MockAdapter from 'axios-mock-adapter'
 import { http } from '../../api/http'
+import { evento } from '../../test/evento'
 import { renderRutas } from '../../test/render'
 import type { Agenda } from './api'
 import { AgendaPage } from './AgendaPage'
@@ -33,8 +34,8 @@ describe('AgendaPage', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Cargando')
     expect(await screen.findByRole('cell', { name: 'Auditorio' })).toBeInTheDocument()
-    expect(api.history.get[0].url).toBe('/api/agenda/evento/1')
-    expect(api.history.get[0].baseURL).toBe('')
+    const deAgenda = api.history.get.find((g) => g.url === '/api/agenda/evento/1')
+    expect(deAgenda?.baseURL).toBe('')
   })
 
   it('muestra el estado vacio', async () => {
@@ -54,12 +55,12 @@ describe('AgendaPage', () => {
   it('valida el id antes de consultar', async () => {
     api.onGet('/api/agenda/evento/2').reply(200, [])
     const { usuario } = montar('/agenda')
-    const consulta = screen.getByLabelText('Ver agenda del evento (id)')
+    const consulta = await screen.findByLabelText('Ver agenda del evento (id)')
 
     await usuario.type(consulta, 'abc')
     await usuario.click(screen.getByRole('button', { name: 'Consultar' }))
     expect(screen.getByText('Escribe un número entero mayor a 0')).toBeInTheDocument()
-    expect(api.history.get.filter((g) => g.url?.includes('/evento/'))).toHaveLength(0)
+    expect(api.history.get.filter((g) => g.url?.includes('/agenda/evento/'))).toHaveLength(0)
 
     await usuario.clear(consulta)
     await usuario.type(consulta, '2')
@@ -87,13 +88,14 @@ describe('AgendaPage', () => {
 
   it('valida la reserva', async () => {
     const { usuario } = montar('/agenda')
+    await usuario.click(screen.getByRole('button', { name: 'Nueva reserva' }))
     const form = await formulario('Reservar espacio')
 
+    await usuario.type(await form.findByLabelText('Id del evento'), '1')
     await usuario.type(form.getByLabelText('Hora de inicio'), '11:00')
     await usuario.type(form.getByLabelText('Hora final'), '10:00')
     await usuario.type(form.getByLabelText('Fecha de inicio'), '2027-03-02')
     await usuario.type(form.getByLabelText('Fecha final (opcional)'), '2027-03-01')
-    await usuario.type(form.getByLabelText('Id del evento'), '1')
     await usuario.type(form.getByLabelText('Id del espacio'), '4')
     await usuario.click(form.getByRole('button', { name: 'Reservar' }))
 
@@ -109,7 +111,9 @@ describe('AgendaPage', () => {
     api.onPost('/api/agenda/reservar').reply(201, reserva)
     const { usuario } = montar()
     await screen.findByRole('table')
+    await usuario.click(screen.getByRole('button', { name: 'Nueva reserva' }))
     const form = await formulario('Reservar espacio')
+    await form.findByLabelText('Id del evento')
 
     await usuario.type(form.getByLabelText('Id del espacio'), '4')
     await usuario.type(form.getByLabelText('Fecha de inicio'), '2027-03-05')
@@ -117,7 +121,7 @@ describe('AgendaPage', () => {
     await usuario.type(form.getByLabelText('Hora final'), '10:00')
     await usuario.click(form.getByRole('button', { name: 'Reservar' }))
 
-    expect(await form.findByText('Espacio reservado')).toBeInTheDocument()
+    expect(await screen.findByText('Espacio reservado')).toBeInTheDocument()
     expect(api.history.post[0].url).toBe('/api/agenda/reservar')
     expect(JSON.parse(api.history.post[0].data)).toEqual({
       eventoId: 1,
@@ -126,13 +130,57 @@ describe('AgendaPage', () => {
       horaInicio: '09:00',
       horaFin: '10:00',
     })
-    expect(api.history.get).toHaveLength(2)
+    await waitFor(() =>
+      expect(api.history.get.filter((g) => g.url === '/api/agenda/evento/1')).toHaveLength(2),
+    )
+  })
+
+  it('al elegir el evento de la lista envia su titulo sin pedirlo', async () => {
+    api.onGet('/api/evento/buscar').reply(200, [evento()])
+    api.onGet('/api/agenda/buscar').reply(200, [])
+    api.onPost('/api/agenda/reservar').reply(201, reserva)
+    const { usuario } = montar('/agenda')
+    await usuario.click(screen.getByRole('button', { name: 'Nueva reserva' }))
+    const form = await formulario('Reservar espacio')
+
+    await form.findByRole('option', { name: 'Feria de ciencias' })
+    await usuario.selectOptions(form.getByLabelText('Evento'), '1')
+    expect(form.queryByLabelText('Título del evento (opcional)')).not.toBeInTheDocument()
+    await usuario.type(form.getByLabelText('Id del espacio'), '4')
+    await usuario.type(form.getByLabelText('Fecha de inicio'), '2027-03-05')
+    await usuario.type(form.getByLabelText('Hora de inicio'), '09:00')
+    await usuario.type(form.getByLabelText('Hora final'), '10:00')
+    await usuario.click(form.getByRole('button', { name: 'Reservar' }))
+
+    await waitFor(() => expect(api.history.post).toHaveLength(1))
+    expect(JSON.parse(api.history.post[0].data)).toMatchObject({
+      eventoId: 1,
+      tituloEvento: 'Feria de ciencias',
+    })
+  })
+
+  it('filtra por espacio y por rango de fechas sin pedir de nuevo al servicio', async () => {
+    api
+      .onGet('/api/agenda/buscar')
+      .reply(200, [
+        reserva,
+        { ...reserva, idAgenda: 11, espacioId: 9, fechaInicio: '2027-05-01', fechaFin: null },
+      ])
+    const { usuario } = montar('/agenda')
+    await screen.findByText('2 programaciones')
+
+    await usuario.type(screen.getByLabelText('Desde'), '2027-04-01')
+    expect(screen.getByText('1 programación')).toBeInTheDocument()
+    await usuario.type(screen.getByLabelText('Espacio (id)'), '4')
+    expect(screen.getByText('Ninguna programación coincide con los filtros')).toBeInTheDocument()
+    expect(api.history.get.filter((g) => g.url === '/api/agenda/buscar')).toHaveLength(1)
   })
 
   it('cambia el titulo', async () => {
     api.onGet('/api/agenda/evento/1').reply(200, [reserva])
     api.onPut('/api/agenda/evento/1/titulo').reply(204)
     const { usuario } = montar()
+    await usuario.click(screen.getByRole('button', { name: 'Cambiar título en la agenda' }))
     const form = await formulario('Cambiar título')
 
     await usuario.click(form.getByRole('button', { name: 'Cambiar título' }))
@@ -163,7 +211,9 @@ describe('AgendaPage', () => {
 
     await waitFor(() => expect(boton).toBeEnabled())
     await usuario.click(boton)
-    await waitFor(() => expect(api.history.get).toHaveLength(2))
+    await waitFor(() =>
+      expect(api.history.get.filter((g) => g.url === '/api/agenda/evento/1')).toHaveLength(2),
+    )
     expect(api.history.delete.at(-1)?.url).toBe('/api/agenda/10')
   })
 })

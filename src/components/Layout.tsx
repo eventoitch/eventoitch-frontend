@@ -129,7 +129,7 @@ export function Layout() {
         <SidebarInset>
           <header className="flex h-14 items-center gap-2 border-b px-4">
             <SidebarTrigger />
-            <Separator orientation="vertical" className="h-5" />
+            <Separator orientation="vertical" className="h-5 data-vertical:self-center" />
             <span className="text-sm text-muted-foreground">{titulo}</span>
             <span className="ml-auto rounded-md bg-muted px-2 py-1 text-xs font-medium">
               {nombreRol(rol)}

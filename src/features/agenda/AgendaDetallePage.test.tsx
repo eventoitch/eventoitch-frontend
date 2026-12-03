@@ -29,8 +29,8 @@ describe('AgendaDetallePage', () => {
     montar()
 
     expect(await screen.findByText('Auditorio')).toBeInTheDocument()
-    expect(screen.getByText('2027-03-01')).toBeInTheDocument()
-    expect(screen.getByText('09:00 - 11:00')).toBeInTheDocument()
+    expect(screen.getByText('1 mar 2027 – 2 mar 2027')).toBeInTheDocument()
+    expect(screen.getByText('09:00 – 11:00')).toBeInTheDocument()
     expect(api.history.get[0].url).toBe('/api/agenda/10')
   })
 
@@ -41,8 +41,8 @@ describe('AgendaDetallePage', () => {
     await usuario.click(await screen.findByRole('button', { name: 'Reprogramar' }))
     const form = within(await screen.findByRole('form', { name: 'Reprogramar reserva' }))
 
-    await usuario.clear(form.getByLabelText('Nuevo espacio (id)'))
-    await usuario.type(form.getByLabelText('Nuevo espacio (id)'), '5')
+    await usuario.clear(form.getByLabelText('Espacio (id)'))
+    await usuario.type(form.getByLabelText('Espacio (id)'), '5')
     await usuario.click(form.getByRole('button', { name: 'Guardar cambios' }))
 
     await vi.waitFor(() => expect(api.history.put).toHaveLength(1))

@@ -50,14 +50,14 @@ export function Bloque({
   etiqueta?: string
 }) {
   return (
-    <Card className={cn('gap-4', className)} aria-label={etiqueta}>
+    <Card className={cn('[--card-spacing:--spacing(5)]', className)} aria-label={etiqueta}>
       {titulo && (
         <CardHeader>
           <CardTitle className="text-base">{titulo}</CardTitle>
           {descripcion && <CardDescription>{descripcion}</CardDescription>}
         </CardHeader>
       )}
-      <CardContent className={cn(!titulo && 'pt-6')}>{children}</CardContent>
+      <CardContent>{children}</CardContent>
     </Card>
   )
 }
@@ -66,7 +66,7 @@ export function Bloque({
 export function Metrica({ titulo, valor }: { titulo: string; valor: ReactNode }) {
   return (
     <Card>
-      <CardHeader className="pb-2">
+      <CardHeader>
         <CardDescription>{titulo}</CardDescription>
         <CardTitle className="text-3xl">{valor}</CardTitle>
       </CardHeader>

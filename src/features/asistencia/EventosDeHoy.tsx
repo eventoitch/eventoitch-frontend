@@ -3,12 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ClipboardCheck, UserCheck } from 'lucide-react'
 import { Bloque, Falta } from '../../components/Diseno'
 import { EstadoError } from '../../components/Estados'
-import { hora } from '../../components/formato'
+import { fechaLegible, horario } from '../../components/formato'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { registraAsistencia } from '../../roles/roles'
 import { useRol } from '../../roles/useRol'
-import { buscarEventos, type Evento } from '../eventos/api'
+import type { Evento } from '../eventos/api'
+import { useListaEventos } from '../eventos/useListaEventos'
 import { inscritosDeEvento, registrarAsistencia } from './api'
 import { clasificarEventos, cubreDia, hoyISO } from './dia'
 
@@ -20,11 +21,7 @@ export function EventosDeHoy() {
   const puede = registraAsistencia(useRol().rol)
   const hoy = hoyISO()
   const [abierto, setAbierto] = useState<number | null>(null)
-  // Misma clave que Vencimiento y Eventos: se reutiliza la cache, no se hace otra peticion.
-  const consulta = useQuery({
-    queryKey: ['eventos', 'lista', ''],
-    queryFn: () => buscarEventos(''),
-  })
+  const consulta = useListaEventos()
 
   if (consulta.isPending) return <p className="text-sm text-muted-foreground">Buscando eventos…</p>
   if (consulta.isError)
@@ -38,12 +35,12 @@ export function EventosDeHoy() {
     <Bloque
       etiqueta="Eventos de hoy"
       titulo="Eventos de hoy"
-      descripcion={`Hoy es ${hoy}. La asistencia se registra para el día en curso.`}
+      descripcion={`${fechaLegible(hoy)} · La asistencia se registra solo el día del evento.`}
     >
       {hoyEv.length === 0 ? (
         <p className="text-sm text-muted-foreground">No hay eventos programados para hoy.</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-4">
           {hoyEv.map((e) => (
             <TarjetaEvento
               key={e.idEvento}
@@ -57,9 +54,8 @@ export function EventosDeHoy() {
         </ul>
       )}
       {proximos.length > 0 && (
-        <p className="mt-4 text-sm text-muted-foreground">
-          Próximos: {proximos.map((e) => e.titulo).join(', ')}. Su asistencia se registra el día del
-          evento.
+        <p className="mt-5 border-t pt-4 text-sm text-muted-foreground">
+          Próximos: {proximos.map((e) => e.titulo).join(', ')}
         </p>
       )}
     </Bloque>
@@ -82,8 +78,7 @@ function TarjetaEvento({
   const hoyHoras = (evento.agendas ?? [])
     .filter((p) => cubreDia(p, hoy))
     .map(
-      (p) =>
-        `${p.nombreEspacio ?? `Espacio ${p.espacioId}`} · ${hora(p.horaInicio)}–${hora(p.horaFin)}`,
+      (p) => `${p.nombreEspacio ?? `Espacio ${p.espacioId}`} · ${horario(p.horaInicio, p.horaFin)}`,
     )
 
   return (
@@ -132,9 +127,16 @@ function InscritosDelDia({ eventoId, hoy }: { eventoId: number; hoy: string }) {
     return <p className="mt-3 text-sm text-muted-foreground">Este evento no tiene inscritos.</p>
 
   return (
-    <div className="mt-3 flex flex-col divide-y rounded-md border">
+    <div className="mt-4 flex flex-col divide-y border-t">
+      <div className="flex flex-wrap items-center justify-between gap-2 py-3">
+        <p className="text-sm text-muted-foreground">
+          {inscritos.data.filter((i) => i.registros.some((r) => r.fecha === hoy)).length} de{' '}
+          {inscritos.data.length} registrados hoy
+        </p>
+        <Falta texto="falta agregar usuarios" />
+      </div>
       {registrar.isError && (
-        <div className="p-3">
+        <div className="py-3">
           <EstadoError error={registrar.error} />
         </div>
       )}
@@ -142,12 +144,14 @@ function InscritosDelDia({ eventoId, hoy }: { eventoId: number; hoy: string }) {
         const registradaHoy = i.registros.some((r) => r.fecha === hoy)
         const enviando = registrar.isPending && registrar.variables === i.id
         return (
-          <div key={i.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-            <p>
-              Estudiante #{i.estudianteId}{' '}
-              <span className="text-xs text-muted-foreground">· inscripción {i.id}</span>{' '}
-              <Falta texto="falta agregar usuarios" />
-            </p>
+          <div
+            key={i.id}
+            className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+          >
+            <div>
+              <p className="font-medium">Estudiante #{i.estudianteId}</p>
+              <p className="text-xs text-muted-foreground">Inscripción {i.id}</p>
+            </div>
             {registradaHoy ? (
               <Badge variant="secondary">
                 <UserCheck />
@@ -155,7 +159,6 @@ function InscritosDelDia({ eventoId, hoy }: { eventoId: number; hoy: string }) {
               </Badge>
             ) : (
               <Button
-                size="sm"
                 variant="outline"
                 disabled={registrar.isPending}
                 aria-label={`Registrar asistencia de hoy: inscripción ${i.id}`}

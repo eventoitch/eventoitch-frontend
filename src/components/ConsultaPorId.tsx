@@ -30,7 +30,7 @@ export function ConsultaPorId({ etiqueta, valor, onConsultar }: Props) {
         defaultValue={valor}
         error={error}
       />
-      <button type="submit" className={`${boton} mt-6`}>
+      <button type="submit" className={`${boton} mt-[1.375rem]`}>
         Consultar
       </button>
     </form>

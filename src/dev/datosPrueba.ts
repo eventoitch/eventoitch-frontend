@@ -8,6 +8,10 @@ import { http } from '../api/http'
 import type { Asistencia, Inscrito, EventoEstudiante, Resumen } from '../features/asistencia/api'
 import type { Agenda } from '../features/agenda/api'
 import type { Evento } from '../features/eventos/api'
+import { hoyISO } from '../features/asistencia/dia'
+
+/** Fechas relativas a hoy para que 'Eventos de hoy' y la agenda siempre tengan datos. */
+const enDias = (n: number) => hoyISO(new Date(Date.now() + n * 86_400_000))
 
 const EVENTOS: Evento[] = [
   {
@@ -26,10 +30,10 @@ const EVENTOS: Evento[] = [
         idAgenda: 101,
         espacioId: 1,
         nombreEspacio: 'Lab. 3',
-        fechaInicio: '2026-12-07',
-        fechaFin: '2026-12-07',
+        fechaInicio: enDias(0),
+        fechaFin: enDias(3),
         horaInicio: '10:00',
-        horaFin: '12:00',
+        horaFin: '23:59',
       },
     ],
   },
@@ -68,10 +72,21 @@ const AGENDAS: Agenda[] = [
     tituloEvento: 'Taller de React',
     espacioId: 1,
     nombreEspacio: 'Lab. 3',
-    fechaInicio: '2026-12-07',
-    fechaFin: '2026-12-07',
+    fechaInicio: enDias(0),
+    fechaFin: enDias(3),
     horaInicio: '10:00',
-    horaFin: '12:00',
+    horaFin: '23:59',
+  },
+  {
+    idAgenda: 102,
+    eventoId: 2,
+    tituloEvento: 'Feria de software libre',
+    espacioId: 2,
+    nombreEspacio: null,
+    fechaInicio: enDias(8),
+    fechaFin: enDias(8),
+    horaInicio: '09:00',
+    horaFin: '14:00',
   },
 ]
 
@@ -87,7 +102,20 @@ const INSCRITOS: Inscrito[] = [
     porcentajeMinimo: 80,
     cumple: false,
     definitivo: false,
-    registros: [{ fecha: '2026-12-01', horaEntrada: '10:02', metodo: 'QR' }],
+    registros: [{ fecha: enDias(-1), horaEntrada: '10:02', metodo: 'QR' }],
+  },
+  {
+    id: 2,
+    eventoId: 1,
+    estudianteId: 502,
+    estado: 'INSCRITO',
+    diasAsistidos: 4,
+    diasDelEvento: 4,
+    porcentaje: 100,
+    porcentajeMinimo: 80,
+    cumple: true,
+    definitivo: false,
+    registros: [{ fecha: enDias(0), horaEntrada: '10:05', metodo: 'MANUAL' }],
   },
 ]
 
@@ -113,9 +141,33 @@ const POR_ESTUDIANTE: EventoEstudiante[] = [
   },
 ]
 
-const RESUMENES: Resumen[] = EVENTOS.map((e) => ({ eventoId: e.idEvento, totalAsistentes: 0 }))
+const RESUMENES: Resumen[] = EVENTOS.map((e) => ({
+  eventoId: e.idEvento,
+  totalAsistentes: e.idEvento === 1 ? 2 : 0,
+}))
 
-const ASISTENCIAS: Asistencia[] = []
+const ASISTENCIAS: Asistencia[] = [
+  {
+    idAsistencia: 1,
+    inscripcionId: 1,
+    eventoId: 1,
+    estudianteId: 501,
+    fecha: enDias(-1),
+    fechaHoraEntrada: `${enDias(-1)}T10:02:00`,
+    metodoValidacion: 'QR',
+    asistio: true,
+  },
+  {
+    idAsistencia: 2,
+    inscripcionId: 2,
+    eventoId: 1,
+    estudianteId: 502,
+    fecha: enDias(0),
+    fechaHoraEntrada: `${enDias(0)}T10:05:00`,
+    metodoValidacion: 'MANUAL',
+    asistio: true,
+  },
+]
 
 const sesionPrueba = {
   usuarioId: 1,
@@ -147,6 +199,20 @@ export function instalarDatosPrueba() {
     return [200, AGENDAS.filter((a) => a.eventoId === id)]
   })
 
+  mock.onGet(/\/api\/agenda\/buscar/).reply((config) => {
+    const titulo = String(config.params?.evento ?? '').toLowerCase()
+    return [200, AGENDAS.filter((a) => (a.tituloEvento ?? '').toLowerCase().includes(titulo))]
+  })
+  mock.onGet(/\/api\/agenda\/\d+$/).reply((config) => {
+    const id = Number(config.url?.split('/').pop())
+    const agenda = AGENDAS.find((a) => a.idAgenda === id)
+    return agenda ? [200, agenda] : [404, { mensaje: 'Programación no encontrada' }]
+  })
+  mock.onGet(/\/api\/asistencia\/evento\/\d+$/).reply((config) => {
+    const id = Number(config.url?.split('/').pop())
+    return [200, ASISTENCIAS.filter((a) => a.eventoId === id)]
+  })
+
   mock.onGet(/\/api\/asistencia\/evento\/\d+\/resumen$/).reply((config) => {
     const id = Number(config.url?.split('/').at(-2))
     return [200, RESUMENES.find((r) => r.eventoId === id) ?? { eventoId: id, totalAsistentes: 0 }]
@@ -156,7 +222,6 @@ export function instalarDatosPrueba() {
     return [200, INSCRITOS.filter((i) => i.eventoId === id)]
   })
   mock.onGet(/\/api\/asistencia\/estudiante\/\d+$/).reply(200, POR_ESTUDIANTE)
-  mock.onGet(/\/api\/asistencia\/asistencias/).reply(200, ASISTENCIAS)
 
   mock.onAny().reply(404, { mensaje: 'Modo datos de prueba: esta acción no está simulada' })
 }

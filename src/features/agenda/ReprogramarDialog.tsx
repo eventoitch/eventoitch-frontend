@@ -18,47 +18,42 @@ import { useMutacionAgenda } from './useMutacionAgenda'
 export function CamposPrograma({
   valor,
   onChange,
-  prefijo,
 }: {
   valor: FormularioProgramacion
   onChange: (v: FormularioProgramacion) => void
-  prefijo: string
 }) {
   const set = (k: keyof FormularioProgramacion) => (e: { target: { value: string } }) =>
     onChange({ ...valor, [k]: e.target.value })
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-1.5 sm:col-span-2">
+        <Campo
+          etiqueta="Espacio (id)"
+          type="number"
+          min="1"
+          value={valor.espacioId}
+          onChange={set('espacioId')}
+        />
+      </div>
       <Campo
-        etiqueta={`${prefijo} espacio (id)`}
-        type="number"
-        min="1"
-        value={valor.espacioId}
-        onChange={set('espacioId')}
-      />
-      <Campo
-        etiqueta={`${prefijo} fecha de inicio`}
+        etiqueta="Fecha de inicio"
         type="date"
         value={valor.fechaInicio}
         onChange={set('fechaInicio')}
       />
       <Campo
-        etiqueta={`${prefijo} fecha final (opcional)`}
+        etiqueta="Fecha final (opcional)"
         type="date"
         value={valor.fechaFin}
         onChange={set('fechaFin')}
       />
       <Campo
-        etiqueta={`${prefijo} hora de inicio`}
+        etiqueta="Hora de inicio"
         type="time"
         value={valor.horaInicio}
         onChange={set('horaInicio')}
       />
-      <Campo
-        etiqueta={`${prefijo} hora final`}
-        type="time"
-        value={valor.horaFin}
-        onChange={set('horaFin')}
-      />
+      <Campo etiqueta="Hora final" type="time" value={valor.horaFin} onChange={set('horaFin')} />
     </div>
   )
 }
@@ -77,7 +72,7 @@ export function ReprogramarDialog({
   // en su propio componente, que se reinicia con la key de cada programacion.
   return (
     <Dialog open={!!agenda} onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="max-h-[90vh] gap-5 overflow-y-auto p-5 sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Reprogramar reserva</DialogTitle>
           <DialogDescription>{agenda?.tituloEvento}</DialogDescription>
@@ -130,7 +125,7 @@ function FormularioReprogramar({
 
   return (
     <form onSubmit={enviar} className="flex flex-col gap-4" aria-label="Reprogramar reserva">
-      <CamposPrograma valor={f} onChange={setF} prefijo="Nuevo" />
+      <CamposPrograma valor={f} onChange={setF} />
       {error ? <EstadoError error={error} /> : null}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCerrar}>

@@ -52,7 +52,7 @@ describe('restricciones por rol en las pantallas', () => {
 
   it('el docente registra asistencia: ve el formulario y los eventos de hoy', async () => {
     renderRutas([{ path: '/asistencia', element: <AsistenciaPage /> }], '/asistencia', 'DOCENTE')
-    expect(screen.getByRole('form', { name: 'Registrar asistencia' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Registro manual o QR' })).toBeInTheDocument()
     expect(await screen.findByLabelText('Eventos de hoy')).toBeInTheDocument()
   })
 })

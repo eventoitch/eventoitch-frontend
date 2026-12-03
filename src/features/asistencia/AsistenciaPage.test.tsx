@@ -41,7 +41,10 @@ const conEvento = (inscritos: Inscrito[] = [inscrito]) => {
   api.onGet('/api/asistencia/evento/1/resumen').reply(200, { eventoId: 1, totalAsistentes: 1 })
   api.onGet('/api/asistencia/evento/1/inscritos').reply(200, inscritos)
 }
-const formulario = () => within(screen.getByRole('form', { name: 'Registrar asistencia' }))
+const abrirRegistro = async (usuario: ReturnType<typeof montar>['usuario']) => {
+  await usuario.click(screen.getByRole('button', { name: 'Registro manual o QR' }))
+  return within(await screen.findByRole('form', { name: 'Registrar asistencia' }))
+}
 
 describe('AsistenciaPage', () => {
   beforeEach(() => api.reset())
@@ -51,8 +54,9 @@ describe('AsistenciaPage', () => {
     montar('/asistencia?evento=1')
 
     expect(screen.getAllByRole('status')).toHaveLength(2)
-    expect(await screen.findByText('Asistentes: 1')).toBeInTheDocument()
-    expect(await screen.findByText('2027-03-01 09:05 (MANUAL)')).toBeInTheDocument()
+    const resumen = within(screen.getByRole('region', { name: 'Resumen del evento' }))
+    expect(await resumen.findByText('Asistentes')).toBeInTheDocument()
+    expect(await screen.findByText(/1 mar 2027, 09:05/)).toBeInTheDocument()
     const delServicio = api.history.get.filter((g) => g.url?.startsWith('/api/asistencia'))
     expect(delServicio.map((g) => `${g.baseURL}${g.url}`).sort()).toEqual([
       '/api/asistencia/evento/1/inscritos',
@@ -77,17 +81,18 @@ describe('AsistenciaPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'El servicio de Inscripciones no responde',
     )
-    expect(await screen.findByText('Asistentes: 0')).toBeInTheDocument()
+    expect(await screen.findByText('Asistentes')).toBeInTheDocument()
   })
 
   it('consulta por estudiante y muestra cada dia', async () => {
     api.onGet('/api/asistencia/estudiante/7').reply(200, [delEstudiante])
     const { usuario } = montar()
 
+    await usuario.click(screen.getByRole('tab', { name: 'Por estudiante' }))
     await usuario.type(screen.getByLabelText('Consultar estudiante (id)'), '7')
-    await usuario.click(screen.getAllByRole('button', { name: 'Consultar' })[1])
+    await usuario.click(screen.getByRole('button', { name: 'Consultar' }))
 
-    expect(await screen.findByText('2027-03-02: PENDIENTE')).toBeInTheDocument()
+    expect(await screen.findByText('Pendiente')).toBeInTheDocument()
     expect(api.history.get.find((g) => g.url?.startsWith('/api/asistencia/estudiante'))?.url).toBe(
       '/api/asistencia/estudiante/7',
     )
@@ -106,52 +111,47 @@ describe('AsistenciaPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No permitido')
   })
 
-  it('exige identificar la inscripcion y el codigo si es QR', async () => {
+  it('exige identificar al asistente y el codigo si es QR', async () => {
     const { usuario } = montar()
-    const form = formulario()
+    const form = await abrirRegistro(usuario)
 
-    await usuario.type(form.getByLabelText('Id del estudiante'), '7')
     await usuario.selectOptions(form.getByLabelText('Método'), 'QR')
     await usuario.click(form.getByRole('button', { name: 'Registrar' }))
 
-    expect(
-      await form.findByText('Escribe la inscripción, o bien el evento y el estudiante'),
-    ).toBeInTheDocument()
+    expect(await form.findByText('Elige el evento y escribe el estudiante')).toBeInTheDocument()
     expect(form.getByText('Escribe el código del QR')).toBeInTheDocument()
     expect(api.history.post).toHaveLength(0)
   })
 
-  it('envia la fecha como AAAA-MM-DD y recarga el evento consultado', async () => {
+  it('registra por evento y estudiante sin pedir fecha y recarga el evento', async () => {
     conEvento()
     api.onPost('/api/asistencia/registrar').reply(201, { idAsistencia: 1, fecha: '2027-03-02' })
     const { usuario } = montar('/asistencia?evento=1')
     await screen.findByRole('table')
-    const form = formulario()
+    const form = await abrirRegistro(usuario)
 
+    expect(form.queryByLabelText(/Fecha/)).not.toBeInTheDocument()
     await usuario.type(form.getByLabelText('Id del estudiante'), '7')
-    await usuario.type(form.getByLabelText('Fecha (opcional)'), '2027-03-02')
     await usuario.click(form.getByRole('button', { name: 'Registrar' }))
 
-    expect(
-      await form.findByText('Asistencia registrada para el día 2027-03-02'),
-    ).toBeInTheDocument()
+    expect(await form.findByText('Asistencia registrada para el 2 mar 2027')).toBeInTheDocument()
     expect(api.history.post[0].url).toBe('/api/asistencia/registrar')
     expect(JSON.parse(api.history.post[0].data)).toEqual({
       eventoId: 1,
       estudianteId: 7,
       metodoValidacion: 'MANUAL',
-      fecha: '2027-03-02',
     })
     await waitFor(() =>
       expect(api.history.get.filter((g) => g.url?.startsWith('/api/asistencia'))).toHaveLength(4),
     )
   })
 
-  it('con QR e inscripcion omite evento, estudiante y fecha vacia', async () => {
+  it('con QR e inscripcion omite evento y estudiante', async () => {
     api.onPost('/api/asistencia/registrar').reply(409, { mensaje: 'El código ya fue usado' })
     const { usuario } = montar()
-    const form = formulario()
+    const form = await abrirRegistro(usuario)
 
+    await usuario.click(form.getByLabelText('Número de inscripción'))
     await usuario.type(form.getByLabelText('Id de inscripción'), '20')
     await usuario.selectOptions(form.getByLabelText('Método'), 'QR')
     await usuario.type(form.getByLabelText('Código del QR'), 'abc123')
