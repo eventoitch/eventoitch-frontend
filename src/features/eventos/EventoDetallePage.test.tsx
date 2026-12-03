@@ -15,9 +15,11 @@ const formulario = async (nombre: string) =>
 describe('EventoDetallePage', () => {
   beforeEach(() => {
     api.reset()
-    api.onGet('/api/categorias').reply(200, [
-      { id: 2, nombre: 'Académico', descripcion: null, colorIdentificador: null, estatus: 1 },
-    ])
+    api
+      .onGet('/api/categorias')
+      .reply(200, [
+        { id: 2, nombre: 'Académico', descripcion: null, colorIdentificador: null, estatus: 1 },
+      ])
   })
   afterEach(() => vi.restoreAllMocks())
 

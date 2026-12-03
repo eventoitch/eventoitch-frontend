@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router'
 import { queryClient } from './app/queryClient'
 import { router } from './app/router'
 import { MODO_LECTURA, instalarSoloLectura } from './dev/lectura'
+import { RolProvider } from './roles/RolProvider'
 import './index.css'
 
 // Datos de prueba solo en `npm run dev:prueba`; el build de produccion no incluye este bloque.
@@ -19,7 +20,9 @@ if (MODO_LECTURA) instalarSoloLectura()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <RolProvider>
+        <RouterProvider router={router} />
+      </RolProvider>
     </QueryClientProvider>
   </StrictMode>,
 )

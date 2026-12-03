@@ -40,7 +40,12 @@ export function Campo({ etiqueta, error, ...props }: Base & ComponentProps<'inpu
   )
 }
 
-export function CampoSeleccion({ etiqueta, error, className, ...props }: Base & ComponentProps<'select'>) {
+export function CampoSeleccion({
+  etiqueta,
+  error,
+  className,
+  ...props
+}: Base & ComponentProps<'select'>) {
   const id = useId()
   return (
     <Envoltura id={id} etiqueta={etiqueta} error={error}>
