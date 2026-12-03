@@ -9,6 +9,7 @@ const PREFIJOS: Record<string, string> = {
   '/api/evento': 'EVENTO',
   '/api/agenda': 'AGENDA',
   '/api/asistencia': 'ASISTENCIA',
+  '/api/categorias': 'CATEGORIAS',
 }
 
 interface InstanciaEureka {

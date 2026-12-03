@@ -13,7 +13,12 @@ const formulario = async (nombre: string) =>
   within(await screen.findByRole('form', { name: nombre }))
 
 describe('EventoDetallePage', () => {
-  beforeEach(() => api.reset())
+  beforeEach(() => {
+    api.reset()
+    api.onGet('/api/categorias').reply(200, [
+      { id: 2, nombre: 'Académico', descripcion: null, colorIdentificador: null, estatus: 1 },
+    ])
+  })
   afterEach(() => vi.restoreAllMocks())
 
   it('muestra la carga y despues los datos', async () => {
@@ -73,7 +78,7 @@ describe('EventoDetallePage', () => {
       categoriaId: 2,
       cupoMaximo: 80,
     })
-    expect(api.history.get).toHaveLength(2)
+    expect(api.history.get.filter((r) => r.url === '/api/evento/1')).toHaveLength(2)
   })
 
   it('valida la edicion', async () => {

@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
-import { Campo } from '../../components/Campo'
+import { Campo, CampoSeleccion } from '../../components/Campo'
 import { EstadoError } from '../../components/Estados'
 import { boton } from '../../components/estilos'
+import { useCategorias } from '../categorias/api'
 import { editarEvento, type Evento } from './api'
 import { eventoEdicionSchema, type EventoEdicion } from './schema'
 import { useMutacionEvento } from './useMutacionEvento'
@@ -25,6 +26,7 @@ export function EditarEventoForm({ evento }: { evento: Evento }) {
     },
   })
   const guardar = useMutacionEvento((datos: EventoEdicion) => editarEvento(evento.idEvento, datos))
+  const categorias = useCategorias()
 
   return (
     <form
@@ -42,12 +44,17 @@ export function EditarEventoForm({ evento }: { evento: Evento }) {
       />
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo etiqueta="Ciclo" error={errors.ciclo?.message} {...register('ciclo')} />
-        <Campo
-          etiqueta="Id de categoría"
-          inputMode="numeric"
+        <CampoSeleccion
+          etiqueta="Categoría"
           error={errors.categoriaId?.message}
           {...register('categoriaId')}
-        />
+        >
+          {categorias.data?.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nombre}
+            </option>
+          ))}
+        </CampoSeleccion>
         <Campo
           etiqueta="Cupo máximo"
           inputMode="numeric"

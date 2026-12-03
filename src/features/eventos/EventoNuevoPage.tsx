@@ -3,9 +3,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import type { z } from 'zod'
-import { Campo } from '../../components/Campo'
+import { Campo, CampoSeleccion } from '../../components/Campo'
 import { EstadoError } from '../../components/Estados'
 import { boton, botonSecundario } from '../../components/estilos'
+import { useCategorias } from '../categorias/api'
 import { crearEvento } from './api'
 import { CamposProgramacion } from './CamposProgramacion'
 import { eventoNuevoSchema, type EventoNuevo } from './schema'
@@ -16,6 +17,7 @@ type Formulario = z.input<typeof eventoNuevoSchema>
 export function EventoNuevoPage() {
   const navegar = useNavigate()
   const queryClient = useQueryClient()
+  const categorias = useCategorias()
   const {
     register,
     control,
@@ -64,12 +66,18 @@ export function EventoNuevoPage() {
             error={errors.ciclo?.message}
             {...register('ciclo')}
           />
-          <Campo
-            etiqueta="Id de categoría"
-            inputMode="numeric"
+          <CampoSeleccion
+            etiqueta="Categoría"
             error={errors.categoriaId?.message}
             {...register('categoriaId')}
-          />
+          >
+            <option value="">Selecciona una categoría</option>
+            {categorias.data?.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nombre}
+              </option>
+            ))}
+          </CampoSeleccion>
           <Campo
             etiqueta="Id del organizador"
             inputMode="numeric"

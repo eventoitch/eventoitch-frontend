@@ -7,6 +7,10 @@ import { renderRutas } from '../../test/render'
 import { EventoNuevoPage } from './EventoNuevoPage'
 
 const api = new MockAdapter(http)
+const CATEGORIAS = [
+  { id: 1, nombre: 'Deportivo', descripcion: null, colorIdentificador: null, estatus: 1 },
+  { id: 2, nombre: 'Académico', descripcion: null, colorIdentificador: null, estatus: 1 },
+]
 const montar = () =>
   renderRutas(
     [
@@ -21,7 +25,8 @@ async function llenar(usuario: UserEvent) {
     usuario.type(screen.getByLabelText(etiqueta), valor)
   await escribir('Título', 'Feria')
   await escribir('Ciclo', '2027-1')
-  await escribir('Id de categoría', '2')
+  await screen.findByRole('option', { name: 'Académico' })
+  await usuario.selectOptions(screen.getByLabelText('Categoría'), '2')
   await escribir('Id del organizador', '3')
   await escribir('Cupo máximo', '50')
   await escribir('Id del espacio', '4')
@@ -31,7 +36,10 @@ async function llenar(usuario: UserEvent) {
 }
 
 describe('EventoNuevoPage', () => {
-  beforeEach(() => api.reset())
+  beforeEach(() => {
+    api.reset()
+    api.onGet('/api/categorias').reply(200, CATEGORIAS)
+  })
 
   it('valida los campos sin enviar', async () => {
     const { usuario } = montar()
