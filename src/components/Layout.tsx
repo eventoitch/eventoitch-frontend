@@ -1,83 +1,103 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, ClipboardCheck, FlaskConical, LogOut, Ticket } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router'
-import { cerrarSesion } from '../features/sesion/api'
-import { tokenStore } from '../auth/tokenStore'
-import { Button } from '@/components/ui/button'
+import { CalendarDays } from 'lucide-react'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { Separator } from '@/components/ui/separator'
-import { cn } from '@/lib/utils'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from '@/components/ui/sidebar'
+import { Toaster } from '@/components/ui/sonner'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { MODULOS } from '../app/modulos'
 import { MODO_LECTURA } from '../dev/lectura'
 import { TokenLectura } from '../dev/TokenLectura'
-import { EstadoError } from './Estados'
 
-const ENLACES = [
-  { ruta: '/eventos', texto: 'Eventos', icono: Ticket },
-  { ruta: '/agenda', texto: 'Agenda', icono: CalendarDays },
-  { ruta: '/asistencia', texto: 'Asistencia', icono: ClipboardCheck },
-  ...(MODO_LECTURA ? [{ ruta: '/pruebas', texto: 'Pruebas API', icono: FlaskConical }] : []),
-]
-
+/** Barra lateral con los modulos del front. Sin login: la sesion llegara en otra rama. */
 export function Layout() {
-  const queryClient = useQueryClient()
-  const salir = useMutation({
-    mutationFn: cerrarSesion,
-    onSuccess: () => {
-      tokenStore.set(null)
-      queryClient.clear()
-    },
-  })
+  const { pathname } = useLocation()
+  const titulo = MODULOS.find((m) => m.ruta === pathname)?.nombre ?? ''
+  const pendiente = (ruta: string) => MODULOS.find((m) => m.ruta === ruta)?.pendiente
 
   return (
-    <div className="min-h-screen bg-muted/30 text-foreground">
-      <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur">
-        <nav
-          aria-label="Principal"
-          className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3"
-        >
-          <span className="mr-4 text-lg font-bold tracking-tight">EventoITCH</span>
-          {ENLACES.map(({ ruta, texto, icono: Icono }) => (
-            <NavLink
-              key={ruta}
-              to={ruta}
-              className={({ isActive }) =>
-                cn(
-                  'inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-                )
-              }
-            >
-              <Icono className="size-4" aria-hidden />
-              {texto}
-            </NavLink>
-          ))}
-          <Separator orientation="vertical" className="mx-2 hidden h-6 sm:block" />
-          {MODO_LECTURA ? (
-            <>
-              <TokenLectura />
-              <span className="rounded-md bg-muted px-3 py-1.5 text-sm font-medium">
-                Producción · solo lectura (GET)
-              </span>
-            </>
-          ) : (
-            <Button
-              variant="outline"
-              size="sm"
-              className="ml-auto"
-              disabled={salir.isPending}
-              onClick={() => salir.mutate()}
-            >
-              <LogOut className="size-4" aria-hidden />
-              Cerrar sesión
-            </Button>
-          )}
-        </nav>
-      </header>
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-        {salir.isError && <EstadoError error={salir.error} />}
-        <Outlet />
-      </main>
-    </div>
+    <TooltipProvider>
+      <SidebarProvider>
+        <Sidebar collapsible="icon">
+          <SidebarHeader>
+            <div className="flex items-center gap-2 px-2 py-1.5">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <CalendarDays className="size-4" aria-hidden />
+              </div>
+              <div className="leading-tight group-data-[collapsible=icon]:hidden">
+                <p className="text-sm font-semibold">EventoITCH</p>
+                <p className="text-xs text-muted-foreground">Gestión de eventos</p>
+              </div>
+            </div>
+          </SidebarHeader>
+
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Menú</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {MODULOS.map(({ ruta, nombre, icono: Icono }) => (
+                    <SidebarMenuItem key={ruta}>
+                      <SidebarMenuButton
+                        tooltip={nombre}
+                        isActive={pathname === ruta}
+                        render={<NavLink to={ruta} end={ruta === '/'} />}
+                      >
+                        <Icono />
+                        <span>{nombre}</span>
+                        {pendiente(ruta) && (
+                          <span
+                            className="ml-auto size-2 rounded-full bg-amber-500"
+                            aria-label="pendiente"
+                          />
+                        )}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+
+          <SidebarFooter>
+            <div className="flex flex-col gap-2 px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+              {MODO_LECTURA ? (
+                <>
+                  <TokenLectura />
+                  <p>Producción · solo lectura (GET)</p>
+                </>
+              ) : (
+                <p>Sin login: los datos requieren la sesión que se agregará en otra rama.</p>
+              )}
+            </div>
+          </SidebarFooter>
+        </Sidebar>
+
+        <SidebarInset>
+          <header className="flex h-14 items-center gap-2 border-b px-4">
+            <SidebarTrigger />
+            <Separator orientation="vertical" className="h-5" />
+            <span className="text-sm text-muted-foreground">{titulo}</span>
+          </header>
+          <main className="flex-1 p-6">
+            <Outlet />
+          </main>
+        </SidebarInset>
+        <Toaster richColors position="top-right" />
+      </SidebarProvider>
+    </TooltipProvider>
   )
 }
