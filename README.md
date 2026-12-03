@@ -46,3 +46,8 @@ El access token vive solo en memoria (`src/auth/tokenStore.ts`) y el refresh tok
 `HttpOnly` que pone ms-autenticacion. Nunca guardar tokens en `localStorage` ni `sessionStorage`.
 Al iniciar la app, llamar a `refrescarSesion()` para recuperar la sesion tras una recarga.
 Ver ADR-0002 en `eventoitch-docs/decisiones/`.
+
+## Roles
+
+Propuesta de menú, rutas e inicio por rol (requisitos de la maestra y matriz de permisos):
+`docs/PROPUESTA-ROLES.md`. Implementada en la rama `feature/base-diseno-sin-login`.
