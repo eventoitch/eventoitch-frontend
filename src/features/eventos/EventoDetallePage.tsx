@@ -6,6 +6,7 @@ import { botonSecundario } from '../../components/estilos'
 import { hora, rangoFechas } from '../../components/formato'
 import { Tabla } from '../../components/Tabla'
 import { useCategorias } from '../categorias/api'
+import { nombreCompleto, useUsuarios } from '../usuarios/api'
 import { finalizarEvento, marcarEnRiesgo, obtenerEvento, type Evento } from './api'
 import { DecisionForm } from './DecisionForm'
 import { EditarEventoForm } from './EditarEventoForm'
@@ -32,13 +33,22 @@ function Detalle({ evento }: { evento: Evento }) {
   const enRiesgo = useMutacionEvento(() => marcarEnRiesgo(evento.idEvento))
   const finalizar = useMutacionEvento(() => finalizarEvento(evento.idEvento))
   const categorias = useCategorias()
+  const usuarios = useUsuarios()
   // El servidor rechaza cambios a eventos cancelados o finalizados.
   const modificable = evento.estado !== 'CANCELADO' && evento.estado !== 'FINALIZADO'
   const datos = [
     ['ID', evento.idEvento],
     ['Ciclo', evento.ciclo ?? '—'],
-    ['Categoría', categorias.data?.find((c) => c.id === evento.categoriaId)?.nombre ?? evento.categoriaId],
-    ['Organizador', evento.organizadorId],
+    [
+      'Categoría',
+      categorias.data?.find((c) => c.id === evento.categoriaId)?.nombre ?? evento.categoriaId,
+    ],
+    [
+      'Organizador',
+      usuarios.data?.get(evento.organizadorId)
+        ? nombreCompleto(usuarios.data.get(evento.organizadorId)!)
+        : evento.organizadorId,
+    ],
     ['Cupo máximo', evento.cupoMaximo],
     ['Al aire libre', evento.esAlAireLibre ? 'Sí' : 'No'],
     [

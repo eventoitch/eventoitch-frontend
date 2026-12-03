@@ -40,6 +40,8 @@ import {
   type Evento,
   type EstadoEvento,
 } from './api'
+import { useCategorias } from '../categorias/api'
+import { nombreCompleto, useUsuarios } from '../usuarios/api'
 import { DecisionForm } from './DecisionForm'
 import { EditarEventoForm } from './EditarEventoForm'
 import { ProgramacionForm } from './ProgramacionForm'
@@ -70,6 +72,8 @@ export function EventosPage() {
     queryKey: ['eventos', 'lista', titulo],
     queryFn: () => buscarEventos(titulo),
   })
+  const categorias = useCategorias()
+  const usuarios = useUsuarios()
 
   const cambiar = (cambios: Record<string, string>) => {
     const nuevos = new URLSearchParams(params)
@@ -221,11 +225,23 @@ export function EventosPage() {
               },
               {
                 titulo: 'Categoría',
-                celda: () => <Falta texto="falta agregar categorías" />,
+                celda: (e) => {
+                  if (categorias.isPending) return '…'
+                  const nombre = categorias.data?.find((c) => c.id === e.categoriaId)?.nombre
+                  return nombre ?? <Falta texto={`categoría ${e.categoriaId} no encontrada`} />
+                },
               },
               {
                 titulo: 'Organizador',
-                celda: () => <Falta texto="falta agregar usuarios" />,
+                celda: (e) => {
+                  if (usuarios.isPending) return '…'
+                  const u = usuarios.data?.get(e.organizadorId)
+                  return u ? (
+                    nombreCompleto(u)
+                  ) : (
+                    <Falta texto={`usuario ${e.organizadorId} no encontrado`} />
+                  )
+                },
               },
               {
                 titulo: 'Próxima fecha',

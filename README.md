@@ -40,6 +40,15 @@ src/
 
 Contratos de la API y estandares: repo `eventoitch-docs`.
 
+## Base sin login (rama `feature/base-diseno-sin-login`)
+
+- Diseño del front anterior: barra lateral (shadcn `sidebar`), tarjetas de resumen y encabezados de pantalla.
+- Sin login ni rutas protegidas. La sesion de ms-autenticacion se agregara en otra rama; los
+  archivos de `src/features/sesion/` quedan sin montar y sus pruebas estan omitidas (`describe.skip`).
+- Los modulos aun no listos se declaran en `src/app/modulos.ts` con `pendiente`: muestran
+  "Hace falta: <nombre>" en lugar de su pantalla. Hoy: Espacios y Códigos QR.
+- Para ver datos reales: `npm run dev:lectura` (solo GET contra produccion) y pegar un token en el pie del menu.
+
 ## Sesion
 
 El access token vive solo en memoria (`src/auth/tokenStore.ts`) y el refresh token en una cookie
