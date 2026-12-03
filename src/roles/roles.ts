@@ -18,3 +18,6 @@ export const nombreRol = (rol: Rol) => ROLES.find((r) => r.valor === rol)?.nombr
 
 /** Roles que gestionan eventos: ven el resumen y los modulos de gestion. */
 export const gestiona = (rol: Rol) => rol === 'ORGANIZADOR' || rol === 'ADMINISTRADOR'
+
+/** Roles que registran la asistencia del dia en un evento: docente, organizador y administrador. */
+export const registraAsistencia = (rol: Rol) => rol === 'DOCENTE' || gestiona(rol)

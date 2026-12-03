@@ -59,12 +59,22 @@ describe('AgendaPage', () => {
     await usuario.type(consulta, 'abc')
     await usuario.click(screen.getByRole('button', { name: 'Consultar' }))
     expect(screen.getByText('Escribe un número entero mayor a 0')).toBeInTheDocument()
-    expect(api.history.get).toHaveLength(0)
+    expect(api.history.get.filter((g) => g.url?.includes('/evento/'))).toHaveLength(0)
 
     await usuario.clear(consulta)
     await usuario.type(consulta, '2')
     await usuario.click(screen.getByRole('button', { name: 'Consultar' }))
     expect(await screen.findByText('El evento no tiene agenda')).toBeInTheDocument()
+  })
+
+  it('sin evento muestra todas las programaciones con enlace al detalle', async () => {
+    api.onGet('/api/agenda/buscar').reply(200, [reserva])
+    montar('/agenda')
+
+    expect(await screen.findByRole('link', { name: 'Ver programación 10' })).toHaveAttribute(
+      'href',
+      '/agenda/10',
+    )
   })
 
   it('marca como pendiente la agenda por persona', () => {

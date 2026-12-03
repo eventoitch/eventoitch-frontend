@@ -1,19 +1,18 @@
 import { useSearchParams } from 'react-router'
-import { ClipboardCheck } from 'lucide-react'
 import { Bloque, EncabezadoPagina } from '../../components/Diseno'
 import { ConsultaPorId } from '../../components/ConsultaPorId'
 import { leerId } from '../../components/leerId'
-import { Button } from '@/components/ui/button'
-import { gestiona } from '../../roles/roles'
+import { registraAsistencia } from '../../roles/roles'
 import { useRol } from '../../roles/useRol'
 import { AsistenciaDeEstudiante } from './AsistenciaDeEstudiante'
 import { AsistenciaDeEvento } from './AsistenciaDeEvento'
+import { EventosDeHoy } from './EventosDeHoy'
 import { RegistrosDeEvento } from './RegistrosDeEvento'
 import { RegistroAsistenciaForm } from './RegistroAsistenciaForm'
 
 export function AsistenciaPage() {
-  // El docente solo consulta; registrar o corregir asistencia es del organizador y el admin.
-  const registra = gestiona(useRol().rol)
+  // Docente, organizador y administrador registran; el estudiante no entra a esta pantalla.
+  const registra = registraAsistencia(useRol().rol)
   const [params, setParams] = useSearchParams()
   const eventoId = leerId(params.get('evento'))
   const estudianteId = leerId(params.get('estudiante'))
@@ -27,19 +26,14 @@ export function AsistenciaPage() {
     <>
       <EncabezadoPagina
         titulo="Asistencia"
-        descripcion="Registro y control de asistentes por evento."
-      >
-        {registra && (
-          <Button
-            onClick={() =>
-              document.getElementById('registro-asistencia')?.scrollIntoView({ behavior: 'smooth' })
-            }
-          >
-            <ClipboardCheck />
-            Registrar asistencia
-          </Button>
-        )}
-      </EncabezadoPagina>
+        descripcion="Registra la asistencia del día de cada evento y consulta el avance de los asistentes."
+      />
+
+      {registra && (
+        <div className="mb-6">
+          <EventosDeHoy />
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-6">

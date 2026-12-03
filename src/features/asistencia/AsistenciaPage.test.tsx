@@ -53,7 +53,8 @@ describe('AsistenciaPage', () => {
     expect(screen.getAllByRole('status')).toHaveLength(2)
     expect(await screen.findByText('Asistentes: 1')).toBeInTheDocument()
     expect(await screen.findByText('2027-03-01 09:05 (MANUAL)')).toBeInTheDocument()
-    expect(api.history.get.map((g) => `${g.baseURL}${g.url}`).sort()).toEqual([
+    const delServicio = api.history.get.filter((g) => g.url?.startsWith('/api/asistencia'))
+    expect(delServicio.map((g) => `${g.baseURL}${g.url}`).sort()).toEqual([
       '/api/asistencia/evento/1/inscritos',
       '/api/asistencia/evento/1/resumen',
     ])
@@ -87,7 +88,9 @@ describe('AsistenciaPage', () => {
     await usuario.click(screen.getAllByRole('button', { name: 'Consultar' })[1])
 
     expect(await screen.findByText('2027-03-02: PENDIENTE')).toBeInTheDocument()
-    expect(api.history.get[0].url).toBe('/api/asistencia/estudiante/7')
+    expect(api.history.get.find((g) => g.url?.startsWith('/api/asistencia/estudiante'))?.url).toBe(
+      '/api/asistencia/estudiante/7',
+    )
   })
 
   it('muestra vacio y error en la consulta por estudiante', async () => {
@@ -139,7 +142,9 @@ describe('AsistenciaPage', () => {
       metodoValidacion: 'MANUAL',
       fecha: '2027-03-02',
     })
-    await waitFor(() => expect(api.history.get).toHaveLength(4))
+    await waitFor(() =>
+      expect(api.history.get.filter((g) => g.url?.startsWith('/api/asistencia'))).toHaveLength(4),
+    )
   })
 
   it('con QR e inscripcion omite evento, estudiante y fecha vacia', async () => {

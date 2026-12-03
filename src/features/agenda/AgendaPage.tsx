@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { CalendarSearch, Pencil, X } from 'lucide-react'
 import { ConsultaPorId } from '../../components/ConsultaPorId'
 import { Campo } from '../../components/Campo'
@@ -23,11 +23,12 @@ import {
   buscarAgenda,
   consultarDisponibilidad,
   eliminarAgenda,
-  reprogramarAgenda,
   type Agenda,
   type Disponibilidad,
   type Programacion,
 } from './api'
+import { CamposPrograma, ReprogramarDialog } from './ReprogramarDialog'
+import { aPayload, programacionValida, VACIO_PROGRAMACION } from './programacion'
 import { ReservaForm } from './ReservaForm'
 import { TituloForm } from './TituloForm'
 import { useMutacionAgenda } from './useMutacionAgenda'
@@ -39,7 +40,10 @@ export function AgendaPage() {
 
   return (
     <>
-      <EncabezadoPagina titulo="Agenda" descripcion="Reservas de espacios por evento.">
+      <EncabezadoPagina
+        titulo="Agenda"
+        descripcion="Programaciones de espacios. Abre una para ver todos sus datos y cambiarla."
+      >
         <Button variant="outline" onClick={() => setDisponibilidad(true)}>
           <CalendarSearch />
           Consultar disponibilidad
@@ -63,11 +67,7 @@ export function AgendaPage() {
 
       <FiltrosAgenda />
 
-      {eventoId ? (
-        <AgendaDeEvento key={eventoId} eventoId={eventoId} />
-      ) : (
-        <EstadoVacio mensaje="Escribe el id de un evento para ver su agenda" />
-      )}
+      {eventoId ? <AgendaDeEvento key={eventoId} eventoId={eventoId} /> : <ListaProgramaciones />}
 
       <div id="nueva-reserva">
         <Bloque>
@@ -85,6 +85,50 @@ export function AgendaPage() {
 
       <DisponibilidadDialog abierto={disponibilidad} onCerrar={() => setDisponibilidad(false)} />
     </>
+  )
+}
+
+/** Todas las programaciones activas (GET /api/agenda/buscar sin filtros), con acceso al detalle. */
+function ListaProgramaciones() {
+  const consulta = useQuery({
+    queryKey: ['agenda', 'buscar', 'todas'],
+    queryFn: () => buscarAgenda({}),
+  })
+
+  if (consulta.isPending) return <EstadoCarga />
+  if (consulta.isError) return <EstadoError error={consulta.error} />
+  const activas = consulta.data.filter((a) => a.estatus !== 0)
+  if (activas.length === 0) return <EstadoVacio mensaje="Aún no hay programaciones en la agenda" />
+
+  return (
+    <Bloque
+      titulo="Todas las programaciones"
+      descripcion="Haz clic en Ver para abrir una programación."
+    >
+      <Tabla
+        etiqueta="Todas las programaciones"
+        filas={activas}
+        clave={(a) => a.idAgenda}
+        columnas={[
+          { titulo: 'Evento', celda: (a) => a.tituloEvento ?? `#${a.eventoId}` },
+          { titulo: 'Espacio', celda: (a) => a.nombreEspacio ?? a.espacioId },
+          { titulo: 'Fechas', celda: (a) => rangoFechas(a.fechaInicio, a.fechaFin) },
+          { titulo: 'Horario', celda: (a) => `${hora(a.horaInicio)} - ${hora(a.horaFin)}` },
+          {
+            titulo: 'Detalle',
+            celda: (a) => (
+              <Link
+                to={`/agenda/${a.idAgenda}`}
+                className={botonSecundario}
+                aria-label={`Ver programación ${a.idAgenda}`}
+              >
+                Ver
+              </Link>
+            ),
+          },
+        ]}
+      />
+    </Bloque>
   )
 }
 
@@ -228,6 +272,13 @@ function AgendaDeEvento({ eventoId }: { eventoId: number }) {
             titulo: 'Acciones',
             celda: (a) => (
               <div className="flex items-center gap-1">
+                <Link
+                  to={`/agenda/${a.idAgenda}`}
+                  className={botonSecundario}
+                  aria-label={`Ver reserva ${a.idAgenda}`}
+                >
+                  Ver
+                </Link>
                 <button
                   type="button"
                   className={botonSecundario}
@@ -254,131 +305,6 @@ function AgendaDeEvento({ eventoId }: { eventoId: number }) {
       <TituloForm eventoId={eventoId} />
       <ReprogramarDialog agenda={reprogramar} onCerrar={() => setReprogramar(null)} />
     </>
-  )
-}
-
-const VACIO_PROGRAMACION = {
-  espacioId: '',
-  fechaInicio: '',
-  fechaFin: '',
-  horaInicio: '',
-  horaFin: '',
-}
-
-const aPayload = (f: typeof VACIO_PROGRAMACION): Programacion => ({
-  espacioId: Number(f.espacioId),
-  fechaInicio: f.fechaInicio,
-  ...(f.fechaFin ? { fechaFin: f.fechaFin } : {}),
-  horaInicio: f.horaInicio,
-  horaFin: f.horaFin,
-})
-
-const programacionValida = (f: typeof VACIO_PROGRAMACION) =>
-  Boolean(f.espacioId && f.fechaInicio && f.horaInicio && f.horaFin)
-
-/** Campos compartidos por reprogramar y consultar disponibilidad. */
-function CamposPrograma({
-  valor,
-  onChange,
-  prefijo,
-}: {
-  valor: typeof VACIO_PROGRAMACION
-  onChange: (v: typeof VACIO_PROGRAMACION) => void
-  prefijo: string
-}) {
-  const set = (k: keyof typeof VACIO_PROGRAMACION) => (e: { target: { value: string } }) =>
-    onChange({ ...valor, [k]: e.target.value })
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <Campo
-        etiqueta={`${prefijo} espacio (id)`}
-        type="number"
-        min="1"
-        value={valor.espacioId}
-        onChange={set('espacioId')}
-      />
-      <Campo
-        etiqueta={`${prefijo} fecha de inicio`}
-        type="date"
-        value={valor.fechaInicio}
-        onChange={set('fechaInicio')}
-      />
-      <Campo
-        etiqueta={`${prefijo} fecha final (opcional)`}
-        type="date"
-        value={valor.fechaFin}
-        onChange={set('fechaFin')}
-      />
-      <Campo
-        etiqueta={`${prefijo} hora de inicio`}
-        type="time"
-        value={valor.horaInicio}
-        onChange={set('horaInicio')}
-      />
-      <Campo
-        etiqueta={`${prefijo} hora final`}
-        type="time"
-        value={valor.horaFin}
-        onChange={set('horaFin')}
-      />
-    </div>
-  )
-}
-
-function ReprogramarDialog({ agenda, onCerrar }: { agenda: Agenda | null; onCerrar: () => void }) {
-  const [f, setF] = useState(VACIO_PROGRAMACION)
-  const [error, setError] = useState<unknown>(null)
-  const guardar = useMutacionAgenda((datos: Programacion) =>
-    reprogramarAgenda(agenda!.idAgenda, datos),
-  )
-
-  const enviar = (e: FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    guardar.mutate(aPayload(f), {
-      onSuccess: () => onCerrar(),
-      onError: (err) => setError(err),
-    })
-  }
-
-  return (
-    <Dialog
-      open={!!agenda}
-      onOpenChange={(o) => {
-        if (!o) {
-          setF(VACIO_PROGRAMACION)
-          setError(null)
-          onCerrar()
-        } else if (agenda) {
-          setF({
-            espacioId: String(agenda.espacioId),
-            fechaInicio: agenda.fechaInicio,
-            fechaFin: agenda.fechaFin ?? '',
-            horaInicio: hora(agenda.horaInicio),
-            horaFin: hora(agenda.horaFin),
-          })
-        }
-      }}
-    >
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>Reprogramar reserva</DialogTitle>
-          <DialogDescription>{agenda?.tituloEvento}</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={enviar} className="flex flex-col gap-4" aria-label="Reprogramar reserva">
-          <CamposPrograma valor={f} onChange={setF} prefijo="Nuevo" />
-          {error ? <EstadoError error={error} /> : null}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onCerrar}>
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={!programacionValida(f) || guardar.isPending}>
-              {guardar.isPending ? 'Guardando...' : 'Guardar cambios'}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
   )
 }
 

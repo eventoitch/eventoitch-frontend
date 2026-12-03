@@ -33,6 +33,9 @@ export interface Agenda {
   estatus?: number
 }
 
+export const obtenerAgenda = async (idAgenda: number) =>
+  (await http.get<Agenda>(RUTAS_AGENDA.una(idAgenda), SERVICIO)).data
+
 export const agendaDeEvento = async (eventoId: number) =>
   (await http.get<Agenda[]>(RUTAS_AGENDA.porEvento(eventoId), SERVICIO)).data
 

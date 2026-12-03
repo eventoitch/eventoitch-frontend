@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { EncabezadoPagina, EstadoBadge } from '../../components/Diseno'
 import { EstadoCarga, EstadoError, EstadoVacio } from '../../components/Estados'
 import { botonSecundario } from '../../components/estilos'
@@ -10,7 +10,13 @@ import { useRol } from '../../roles/useRol'
 import { estadoVisible } from './vencimiento'
 import { useCategorias } from '../categorias/api'
 import { nombreCompleto, useUsuarios } from '../usuarios/api'
-import { finalizarEvento, marcarEnRiesgo, obtenerEvento, type Evento } from './api'
+import {
+  finalizarEvento,
+  marcarEnRiesgo,
+  obtenerEvento,
+  type Evento,
+  type ProgramacionEvento,
+} from './api'
 import { DecisionForm } from './DecisionForm'
 import { EditarEventoForm } from './EditarEventoForm'
 import { ProgramacionForm } from './ProgramacionForm'
@@ -91,6 +97,23 @@ function Detalle({ evento }: { evento: Evento }) {
             { titulo: 'Espacio', celda: (a) => a.nombreEspacio ?? a.espacioId },
             { titulo: 'Fechas', celda: (a) => rangoFechas(a.fechaInicio, a.fechaFin) },
             { titulo: 'Horario', celda: (a) => `${hora(a.horaInicio)} - ${hora(a.horaFin)}` },
+            // Cambiar espacio, fecha u horario de una programacion: se hace en la agenda.
+            ...(gestionar
+              ? [
+                  {
+                    titulo: 'Agenda',
+                    celda: (a: ProgramacionEvento) => (
+                      <Link
+                        to={`/agenda/${a.idAgenda}`}
+                        className={botonSecundario}
+                        aria-label={`Cambiar fecha de la programación ${a.idAgenda}`}
+                      >
+                        Cambiar fecha
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
           ]}
         />
       )}

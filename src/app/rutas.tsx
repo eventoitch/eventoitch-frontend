@@ -3,6 +3,7 @@ import type { RouteObject } from 'react-router'
 import { Layout } from '../components/Layout'
 import { EstadoVacio } from '../components/Estados'
 import { AgendaPage } from '../features/agenda/AgendaPage'
+import { AgendaDetallePage } from '../features/agenda/AgendaDetallePage'
 import { AsistenciaPage } from '../features/asistencia/AsistenciaPage'
 import { EventoDetallePage } from '../features/eventos/EventoDetallePage'
 import { EventoNuevoPage } from '../features/eventos/EventoNuevoPage'
@@ -40,6 +41,14 @@ export const rutas: RouteObject[] = [
         ),
       },
       { path: '/eventos/:id', element: <EventoDetallePage /> },
+      {
+        path: '/agenda/:id',
+        element: (
+          <RutaPorRol roles={['ORGANIZADOR', 'ADMINISTRADOR']}>
+            <AgendaDetallePage />
+          </RutaPorRol>
+        ),
+      },
       ...MODULOS.map(({ ruta, nombre, pendiente, roles }) => ({
         path: ruta,
         element: (
