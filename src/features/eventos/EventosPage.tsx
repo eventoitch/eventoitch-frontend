@@ -40,6 +40,9 @@ import {
   type Evento,
   type EstadoEvento,
 } from './api'
+import { gestiona } from '../../roles/roles'
+import { useRol } from '../../roles/useRol'
+import { estadoVisible } from './vencimiento'
 import { useCategorias } from '../categorias/api'
 import { nombreCompleto, useUsuarios } from '../usuarios/api'
 import { DecisionForm } from './DecisionForm'
@@ -66,6 +69,7 @@ export function EventosPage() {
   const [params, setParams] = useSearchParams()
   const titulo = params.get('titulo') ?? ''
   const pagina = leerPagina(params)
+  const gestionar = gestiona(useRol().rol)
   const [estado, setEstado] = useState('TODOS')
   const [accion, setAccion] = useState<Accion | null>(null)
   const consulta = useQuery({
@@ -100,9 +104,11 @@ export function EventosPage() {
     setAccion(null)
   }
 
-  const filtrados = (consulta.data ?? []).filter((e) => estado === 'TODOS' || e.estado === estado)
+  const filtrados = (consulta.data ?? []).filter(
+    (e) => estado === 'TODOS' || estadoVisible(e) === estado,
+  )
   const resultado = paginar(filtrados, pagina)
-  const cerrado = (e: Evento) => e.estado === 'CANCELADO' || e.estado === 'FINALIZADO'
+  const cerrado = (e: Evento) => ['CANCELADO', 'FINALIZADO'].includes(estadoVisible(e))
 
   const TEXTO_CONFIRMAR = {
     riesgo: [
@@ -131,9 +137,11 @@ export function EventosPage() {
         titulo="Eventos"
         descripcion="Administra los eventos, sus fechas y su estado."
       >
-        <Link to="/eventos/nuevo" className={boton}>
-          Nuevo evento
-        </Link>
+        {gestionar && (
+          <Link to="/eventos/nuevo" className={boton}>
+            Nuevo evento
+          </Link>
+        )}
       </EncabezadoPagina>
 
       <BarraFiltros>
@@ -261,76 +269,80 @@ export function EventosPage() {
               },
               { titulo: 'Ciclo', celda: (e) => e.ciclo ?? '—' },
               { titulo: 'Cupo', celda: (e) => e.cupoMaximo },
-              { titulo: 'Estado', celda: (e) => <EstadoBadge estado={e.estado} /> },
-              {
-                titulo: 'Acciones',
-                celda: (e) => (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`Acciones de ${e.titulo}`}
-                        />
-                      }
-                    >
-                      <MoreHorizontal />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                      <DropdownMenuItem render={<Link to={`/eventos/${e.idEvento}`} />}>
-                        <Eye />
-                        Ver detalle
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={cerrado(e)}
-                        onClick={() => setAccion({ tipo: 'editar', evento: e })}
-                      >
-                        <Pencil />
-                        Editar
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={cerrado(e)}
-                        onClick={() => setAccion({ tipo: 'programar', evento: e })}
-                      >
-                        <CalendarPlus />
-                        Agregar fecha
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        disabled={cerrado(e) || e.estado === 'EN_RIESGO'}
-                        onClick={() => setAccion({ tipo: 'riesgo', evento: e })}
-                      >
-                        <CircleAlert />
-                        Marcar en riesgo
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={e.estado !== 'EN_RIESGO'}
-                        onClick={() => setAccion({ tipo: 'decision', evento: e })}
-                      >
-                        <Gavel />
-                        Tomar decisión
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={cerrado(e)}
-                        onClick={() => setAccion({ tipo: 'finalizar', evento: e })}
-                      >
-                        <Flag />
-                        Finalizar
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        destructive
-                        onClick={() => setAccion({ tipo: 'eliminar', evento: e })}
-                      >
-                        <Trash2 />
-                        Eliminar
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ),
-              },
+              { titulo: 'Estado', celda: (e) => <EstadoBadge estado={estadoVisible(e)} /> },
+              ...(gestionar
+                ? [
+                    {
+                      titulo: 'Acciones',
+                      celda: (e: Evento) => (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={`Acciones de ${e.titulo}`}
+                              />
+                            }
+                          >
+                            <MoreHorizontal />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                            <DropdownMenuItem render={<Link to={`/eventos/${e.idEvento}`} />}>
+                              <Eye />
+                              Ver detalle
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              disabled={cerrado(e)}
+                              onClick={() => setAccion({ tipo: 'editar', evento: e })}
+                            >
+                              <Pencil />
+                              Editar
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              disabled={cerrado(e)}
+                              onClick={() => setAccion({ tipo: 'programar', evento: e })}
+                            >
+                              <CalendarPlus />
+                              Agregar fecha
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              disabled={cerrado(e) || e.estado === 'EN_RIESGO'}
+                              onClick={() => setAccion({ tipo: 'riesgo', evento: e })}
+                            >
+                              <CircleAlert />
+                              Marcar en riesgo
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              disabled={e.estado !== 'EN_RIESGO'}
+                              onClick={() => setAccion({ tipo: 'decision', evento: e })}
+                            >
+                              <Gavel />
+                              Tomar decisión
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              disabled={cerrado(e)}
+                              onClick={() => setAccion({ tipo: 'finalizar', evento: e })}
+                            >
+                              <Flag />
+                              Finalizar
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              destructive
+                              onClick={() => setAccion({ tipo: 'eliminar', evento: e })}
+                            >
+                              <Trash2 />
+                              Eliminar
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      ),
+                    },
+                  ]
+                : []),
             ]}
           />
           {resultado.filas.length === 0 && (

@@ -48,9 +48,25 @@ de estados con _Aceptado_ / _Rechazado_) sugiere que la inscripción lleva un es
 | Lugares                   |      |      |      |      |      |  ✔   | Hace falta (ms-espacios)      |
 | Categorías                |      |      |      |      |      |  ✔   | Hace falta (solo lectura hoy) |
 
-## Siguiente paso (no incluido)
+## Restricciones dentro de las pantallas
 
-Dentro de las pantallas existentes, ocultar acciones según el rol (por ejemplo «Nuevo evento»,
-editar y cancelar solo para organizador/admin; en Asistencia, el docente solo consulta). Hoy solo
-`/eventos/nuevo` está protegido. **El backend debe validar los permisos**: ocultar en el front no
-es seguridad.
+Solo organizador y administrador gestionan; el resto solo consulta (`gestiona(rol)` en `roles.ts`).
+
+| Pantalla         | Sin permiso de gestión                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| Eventos (lista)  | Sin «Nuevo evento» ni menú de acciones (editar, agregar fecha, riesgo, finalizar, eliminar) |
+| Evento (detalle) | Sin editar datos/cupo, sin agregar programaciones, sin decisión ni finalizar                |
+| Asistencia       | El docente solo consulta: sin «Registrar asistencia», corregir ni eliminar registros        |
+| Agenda           | Ruta solo para organizador y administrador                                                  |
+
+## Verificador de fechas
+
+`src/features/eventos/vencimiento.ts`. Un evento cuya última programación ya pasó (fecha final y
+hora final) se **muestra como Finalizado** para cualquier rol. Además, mientras un organizador o
+admin usa el front, `FinalizadorAutomatico` lo finaliza en el servidor (una vez por evento y
+sesión; si el servidor lo rechaza solo queda la vista). **Pendiente en backend:** una tarea
+programada en ms-eventos que finalice por fecha; el front no puede hacerlo si nadie lo abre.
+
+## Pendiente
+
+El backend debe validar los permisos: ocultar en el front no es seguridad.

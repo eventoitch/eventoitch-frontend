@@ -5,6 +5,9 @@ import { EstadoCarga, EstadoError, EstadoVacio } from '../../components/Estados'
 import { botonSecundario } from '../../components/estilos'
 import { hora, rangoFechas } from '../../components/formato'
 import { Tabla } from '../../components/Tabla'
+import { gestiona } from '../../roles/roles'
+import { useRol } from '../../roles/useRol'
+import { estadoVisible } from './vencimiento'
 import { useCategorias } from '../categorias/api'
 import { nombreCompleto, useUsuarios } from '../usuarios/api'
 import { finalizarEvento, marcarEnRiesgo, obtenerEvento, type Evento } from './api'
@@ -35,7 +38,9 @@ function Detalle({ evento }: { evento: Evento }) {
   const categorias = useCategorias()
   const usuarios = useUsuarios()
   // El servidor rechaza cambios a eventos cancelados o finalizados.
-  const modificable = evento.estado !== 'CANCELADO' && evento.estado !== 'FINALIZADO'
+  const estado = estadoVisible(evento)
+  const gestionar = gestiona(useRol().rol)
+  const modificable = gestionar && estado !== 'CANCELADO' && estado !== 'FINALIZADO'
   const datos = [
     ['ID', evento.idEvento],
     ['Ciclo', evento.ciclo ?? '—'],
@@ -61,7 +66,7 @@ function Detalle({ evento }: { evento: Evento }) {
     <>
       <EncabezadoPagina titulo={evento.titulo} descripcion={evento.descripcion || undefined}>
         <span className="text-sm font-medium text-muted-foreground">ID {evento.idEvento}</span>
-        <EstadoBadge estado={evento.estado} />
+        <EstadoBadge estado={estado} />
       </EncabezadoPagina>
       <dl className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {datos.map(([nombre, valor]) => (

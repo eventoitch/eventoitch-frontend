@@ -6,6 +6,8 @@ import { EstadoCarga, EstadoVacio } from '../../components/Estados'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
+import { gestiona } from '../../roles/roles'
+import { useRol } from '../../roles/useRol'
 import { corregirAsistencia, eliminarAsistencia, registrosDeEvento, type Asistencia } from './api'
 
 /** Fecha y hora cortas: 2027-03-02T09:05:00 -> 2027-03-02 09:05. */
@@ -16,6 +18,7 @@ const fechaHora = (valor: string) => valor.replace('T', ' ').slice(0, 16)
  * asistió y eliminar. Si el servicio no responde, se muestra una nota en vez de un error.
  */
 export function RegistrosDeEvento({ eventoId }: { eventoId: number }) {
+  const edita = gestiona(useRol().rol) // el docente solo consulta
   const queryClient = useQueryClient()
   // Se cargan solo al pedirlos: una peticion extra al entrar cambiaria las consultas de la pantalla.
   const [cargar, setCargar] = useState(false)
@@ -86,6 +89,7 @@ export function RegistrosDeEvento({ eventoId }: { eventoId: number }) {
                     eliminar.mutate(a.idAsistencia)
                 }}
                 ocupado={corregir.isPending || eliminar.isPending}
+                editable={edita}
               />
             ))}
           </ul>
@@ -100,11 +104,13 @@ function FilaRegistro({
   onCorregir,
   onEliminar,
   ocupado,
+  editable,
 }: {
   registro: Asistencia
   onCorregir: (asistio: boolean) => void
   onEliminar: () => void
   ocupado: boolean
+  editable: boolean
 }) {
   const esQr = registro.metodoValidacion === 'QR'
   return (
@@ -122,24 +128,32 @@ function FilaRegistro({
         {esQr ? <QrCode /> : <UserCheck />}
         {esQr ? 'QR' : 'Manual'}
       </Badge>
-      <label className="flex items-center gap-2 text-sm">
-        <Switch
-          checked={!!registro.asistio}
-          disabled={ocupado}
-          onCheckedChange={(v) => onCorregir(v)}
-          aria-label={`Asistió: registro ${registro.idAsistencia}`}
-        />
-        Asistió
-      </label>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Eliminar registro ${registro.idAsistencia}`}
-        disabled={ocupado}
-        onClick={onEliminar}
-      >
-        <Trash2 />
-      </Button>
+      {editable ? (
+        <>
+          <label className="flex items-center gap-2 text-sm">
+            <Switch
+              checked={!!registro.asistio}
+              disabled={ocupado}
+              onCheckedChange={(v) => onCorregir(v)}
+              aria-label={`Asistió: registro ${registro.idAsistencia}`}
+            />
+            Asistió
+          </label>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Eliminar registro ${registro.idAsistencia}`}
+            disabled={ocupado}
+            onClick={onEliminar}
+          >
+            <Trash2 />
+          </Button>
+        </>
+      ) : (
+        <Badge variant={registro.asistio ? 'secondary' : 'outline'}>
+          {registro.asistio ? 'Asistió' : 'No asistió'}
+        </Badge>
+      )}
     </li>
   )
 }

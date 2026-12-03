@@ -20,6 +20,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { GRUPOS, MODULOS, modulosDe } from '../app/modulos'
 import { ROLES, nombreRol, type Rol } from '../roles/roles'
+import { FinalizadorAutomatico } from '../features/eventos/FinalizadorAutomatico'
 import { useRol } from '../roles/useRol'
 import { MODO_LECTURA } from '../dev/lectura'
 import { TokenLectura } from '../dev/TokenLectura'
@@ -138,6 +139,7 @@ export function Layout() {
             <Outlet />
           </main>
         </SidebarInset>
+        <FinalizadorAutomatico />
         <Toaster richColors position="top-right" />
       </SidebarProvider>
     </TooltipProvider>
