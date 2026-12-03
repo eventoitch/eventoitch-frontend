@@ -1,25 +1,8 @@
 import axios, { AxiosHeaders, type AxiosError, type InternalAxiosRequestConfig } from 'axios'
-import { tokenStore } from '../auth/tokenStore'
+import { tokenStore } from './tokenStore'
+import type { SesionResponse } from './types'
 
 const RUTAS_AUTH_PUBLICAS = ['/auth/login', '/auth/registro', '/auth/refresh']
-
-/** Sesion que devuelve ms-autenticacion. El refresh token viaja en una cookie HttpOnly, no aqui. */
-export interface SesionResponse {
-  usuarioId: number
-  accessToken: string
-  tipoToken: string
-  expiraEn: number
-}
-
-/** Cuerpo de error comun que devuelven todos los microservicios (ESTANDARES.md seccion 6). */
-export interface ApiError {
-  timestamp: string
-  status: number
-  error: string
-  mensaje: string
-  ruta: string
-  detalles: { campo: string; mensaje: string }[]
-}
 
 const baseURL = `${import.meta.env.VITE_API_URL ?? ''}/api/v1`
 

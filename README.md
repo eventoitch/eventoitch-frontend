@@ -5,7 +5,7 @@ Frontend de EventoITCH. Consume los microservicios a traves del API Gateway (pue
 ## Stack
 
 React 19, TypeScript, Vite, React Router, TanStack Query, Axios, React Hook Form + Zod,
-Tailwind CSS 4, Vitest + Testing Library, ESLint + Prettier.
+Tailwind CSS 4, shadcn/ui, Vitest + Testing Library, ESLint + Prettier.
 
 ## Inicio
 
@@ -30,19 +30,72 @@ En desarrollo, Vite redirige `/api` al Gateway (`VITE_GATEWAY_URL`), asi que no 
 
 ## Estructura
 
+Organizada por features, con tres capas y una sola direccion de dependencias:
+`app -> features -> shared`. La valida ESLint (`eslint-plugin-boundaries`).
+
 ```
 src/
-  api/http.ts      Cliente Axios hacia /api/v1: JWT en Authorization y refresh automatico ante 401
-  auth/            Access token solo en memoria (ADR-0002)
-  app/             Router y QueryClient
-  test/setup.ts    Configuracion de Testing Library
+  app/                 Arranque: router, QueryClient, layouts y rutas
+  features/
+    <feature>/         Un dominio del negocio, normalmente un microservicio
+      api/             Llamadas HTTP del dominio (y dto/ y mappers/ si hacen falta)
+      components/      Componentes propios de la feature
+      hooks/           Hooks de la feature
+      pages/           Pantallas que monta el router
+      queries/         Hooks de TanStack Query (useEventos, useCrearEvento...)
+      schemas/         Esquemas zod de formularios
+      types/           Tipos del dominio
+      lib/             Funciones puras
+      index.ts         API publica: lo unico que otras capas pueden importar
+  shared/
+    api/               Cliente HTTP, tokenStore y tipos comunes (ApiError)
+    ui/                Componentes de shadcn (generados, no se editan a mano)
+    components/        Componentes propios reutilizables que componen los de shadcn
+    hooks/ lib/        Utilidades sin dominio
+  test/                Configuracion de pruebas
 ```
+
+Reglas:
+
+- `app` importa de `features` y `shared`; `features` de `shared` y de otras features; `shared` solo de `shared`.
+- Otra feature se importa solo desde su `index.ts` (`@/features/eventos`), nunca desde sus carpetas internas.
+- Imports con el alias `@/` en lugar de `../../`.
+- Crear solo las subcarpetas que la feature use; no dejar carpetas vacias.
+- Las pruebas van junto al archivo que prueban (`authApi.test.ts`).
+
+Features previstas, una por microservicio:
+
+| Feature          | Microservicio     | Responsable   |
+| ---------------- | ----------------- | ------------- |
+| `auth`           | ms-autenticacion  | Jose Emmanuel |
+| `usuarios`       | ms-usuarios       | Jose Emmanuel |
+| `qr`             | ms-qr             | Jose Emmanuel |
+| `clima`          | ms-clima          | Jose Emmanuel |
+| `eventos`        | ms-eventos        | Cristian      |
+| `agendas`        | ms-agendas        | Cristian      |
+| `asistencias`    | ms-asistencias    | Cristian      |
+| `categorias`     | ms-categorias     | Ambar         |
+| `inscripciones`  | ms-inscripciones  | Ambar         |
+| `constancias`    | ms-constancias    | Ambar         |
+| `espacios`       | ms-espacios       | Eduardo       |
+| `notificaciones` | ms-notificaciones | Eduardo       |
+| `reportes`       | ms-reporte        | Eduardo       |
+
+PENDIENTE: confirmar con el equipo si el responsable del servicio tambien lo es de su feature.
 
 Contratos de la API y estandares: repo `eventoitch-docs`.
 
+## Componentes (shadcn/ui)
+
+- Toda la UI usa componentes de shadcn. Agregarlos con `npx shadcn@latest add <componente>`;
+  quedan en `src/shared/ui/`.
+- No editar `src/shared/ui/` a mano. Para personalizar, envolver el componente en
+  `src/shared/components/` (reutilizable) o en `features/<feature>/components/` (propio del dominio).
+- Crear un componente propio solo cuando shadcn no lo cubre o la misma composicion se repite.
+
 ## Sesion
 
-El access token vive solo en memoria (`src/auth/tokenStore.ts`) y el refresh token en una cookie
+El access token vive solo en memoria (`src/shared/api/tokenStore.ts`) y el refresh token en una cookie
 `HttpOnly` que pone ms-autenticacion. Nunca guardar tokens en `localStorage` ni `sessionStorage`.
-Al iniciar la app, llamar a `refrescarSesion()` para recuperar la sesion tras una recarga.
+Al iniciar la app, llamar a `refrescarSesion()` (`@/shared/api`) para recuperar la sesion tras una recarga.
 Ver ADR-0002 en `eventoitch-docs/decisiones/`.

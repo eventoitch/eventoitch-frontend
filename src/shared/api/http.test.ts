@@ -1,7 +1,7 @@
 import MockAdapter from 'axios-mock-adapter'
 import axios from 'axios'
 import { http, refrescarSesion } from './http'
-import { tokenStore } from '../auth/tokenStore'
+import { tokenStore } from './tokenStore'
 
 const sesion = { usuarioId: 7, accessToken: 'nuevo', tipoToken: 'Bearer', expiraEn: 900 }
 
