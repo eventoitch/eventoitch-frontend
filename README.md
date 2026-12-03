@@ -2,6 +2,8 @@
 
 Frontend de EventoITCH. Consume los microservicios a traves del API Gateway (puerto 8080).
 
+**Cambios hechos, funciones pendientes y cómo generar el token:** [docs/README-CAMBIOS.md](docs/README-CAMBIOS.md).
+
 ## Stack
 
 React 19, TypeScript, Vite, React Router, TanStack Query, Axios, React Hook Form + Zod,
