@@ -5,12 +5,49 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EncabezadoPagina } from '../../components/Diseno'
-import { MODULOS } from '../../app/modulos'
+import { MODULOS, modulosDe } from '../../app/modulos'
+import { gestiona, nombreRol } from '../../roles/roles'
+import { useRol } from '../../roles/useRol'
 import { buscarEventos } from '../eventos/api'
 import { listarUsuarios } from '../usuarios/api'
 
-/** Resumen general, con el mismo estilo de tarjetas que el front anterior. */
+/** Inicio por rol: accesos de lo que el rol puede hacer y, para quien gestiona, el resumen. */
 export function InicioPage() {
+  const { rol } = useRol()
+  const accesos = modulosDe(rol).filter((m) => m.ruta !== '/')
+  return (
+    <>
+      <EncabezadoPagina
+        titulo="Inicio"
+        descripcion={`Sesión como ${nombreRol(rol).toLowerCase()}. Estos son tus accesos.`}
+      />
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {accesos.map(({ ruta, nombre, descripcion, icono: Icono, pendiente }) => (
+          <Link key={ruta} to={ruta} className="group">
+            <Card className="h-full transition-colors group-hover:bg-accent/50">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <Icono className="size-5 text-muted-foreground" aria-hidden />
+                  {pendiente && (
+                    <span className="rounded-md border border-dashed px-1.5 py-0.5 text-xs italic text-muted-foreground">
+                      Hace falta
+                    </span>
+                  )}
+                </div>
+                <CardTitle className="text-base">{nombre}</CardTitle>
+                <CardDescription>{descripcion}</CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+        ))}
+      </div>
+      {gestiona(rol) && <ResumenGestion />}
+    </>
+  )
+}
+
+/** Resumen general, con el mismo estilo de tarjetas que el front anterior (organizador y admin). */
+function ResumenGestion() {
   const eventos = useQuery({ queryKey: ['eventos', 'lista', ''], queryFn: () => buscarEventos('') })
   const usuarios = useQuery({ queryKey: ['usuarios', 'lista'], queryFn: listarUsuarios })
 
@@ -34,10 +71,6 @@ export function InicioPage() {
 
   return (
     <>
-      <EncabezadoPagina
-        titulo="Inicio"
-        descripcion="Resumen general de eventos, usuarios y módulos."
-      />
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tarjetas.map(({ titulo, valor, icono: Icono, consulta }) => (
           <Card key={titulo}>

@@ -53,7 +53,11 @@ export function LoginPage() {
       </form>
       <p className="text-sm">
         ¿No tienes cuenta?{' '}
-        <Link to="/registro" state={state} className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link
+          to="/registro"
+          state={state}
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
           Regístrate
         </Link>
       </p>

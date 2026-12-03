@@ -12,10 +12,11 @@ import { InicioPage } from '../features/inicio/InicioPage'
 import { PruebasPage } from '../features/pruebas/PruebasPage'
 import { UsuariosPage } from '../features/usuarios/UsuariosPage'
 import { MODO_LECTURA } from '../dev/lectura'
+import { RutaPorRol } from '../roles/RutaPorRol'
 import { MODULOS } from './modulos'
 
 /**
- * Base sin login: la sesion (ms-autenticacion) se agregara en otra rama. Los modulos pendientes
+ * Propuesta por roles sobre la base sin login: la sesion (ms-autenticacion) se agregara en otra rama. Los modulos pendientes
  * muestran la nota "Hace falta: <nombre>" en lugar de su pantalla.
  */
 const pantallas: Record<string, ReactNode> = {
@@ -30,13 +31,35 @@ export const rutas: RouteObject[] = [
   {
     element: <Layout />,
     children: [
-      { path: '/eventos/nuevo', element: <EventoNuevoPage /> },
+      {
+        path: '/eventos/nuevo',
+        element: (
+          <RutaPorRol roles={['ORGANIZADOR', 'ADMINISTRADOR']}>
+            <EventoNuevoPage />
+          </RutaPorRol>
+        ),
+      },
       { path: '/eventos/:id', element: <EventoDetallePage /> },
-      ...MODULOS.map(({ ruta, nombre, pendiente }) => ({
+      ...MODULOS.map(({ ruta, nombre, pendiente, roles }) => ({
         path: ruta,
-        element: pendiente ? <HaceFalta nombre={nombre} detalle={pendiente} /> : pantallas[ruta],
+        element: (
+          <RutaPorRol roles={roles}>
+            {pendiente ? <HaceFalta nombre={nombre} detalle={pendiente} /> : pantallas[ruta]}
+          </RutaPorRol>
+        ),
       })),
-      ...(MODO_LECTURA ? [{ path: '/pruebas', element: <PruebasPage /> }] : []),
+      ...(MODO_LECTURA
+        ? [
+            {
+              path: '/pruebas',
+              element: (
+                <RutaPorRol roles={['ADMINISTRADOR']}>
+                  <PruebasPage />
+                </RutaPorRol>
+              ),
+            },
+          ]
+        : []),
       { path: '*', element: <EstadoVacio mensaje="Página no encontrada" /> },
     ],
   },

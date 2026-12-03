@@ -82,7 +82,11 @@ export function RegistroPage() {
       </form>
       <p className="text-sm">
         ¿Ya tienes cuenta?{' '}
-        <Link to="/login" state={state} className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link
+          to="/login"
+          state={state}
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
           Inicia sesión
         </Link>
       </p>
