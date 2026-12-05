@@ -13,7 +13,6 @@ import { Spinner } from '@/shared/ui/spinner'
 import { useCrearCuenta } from '../queries/useSesionMutations'
 import { RUTAS_AUTH } from '../rutas'
 import { registroSchema, type RegistroForm } from '../schemas/registroSchema'
-import { PanelMarca } from './panel-marca'
 
 const VALORES_INICIALES: RegistroForm = {
   nombre: '',
@@ -134,7 +133,13 @@ export function SignupForm({ className, ...props }: React.ComponentProps<'div'>)
               </FieldDescription>
             </FieldGroup>
           </form>
-          <PanelMarca />
+          <div className="relative hidden bg-muted md:block">
+            <img
+              src="/placeholder.svg"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+            />
+          </div>
         </CardContent>
       </Card>
     </div>

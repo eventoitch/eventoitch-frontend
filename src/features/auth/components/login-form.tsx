@@ -13,7 +13,6 @@ import { Spinner } from '@/shared/ui/spinner'
 import { useIniciarSesion } from '../queries/useSesionMutations'
 import { RUTAS_AUTH } from '../rutas'
 import { loginSchema, type LoginForm as LoginValores } from '../schemas/loginSchema'
-import { PanelMarca } from './panel-marca'
 
 interface LoginFormProps extends React.ComponentProps<'div'> {
   /** La sesion anterior vencio: se avisa antes de pedir credenciales de nuevo. */
@@ -69,7 +68,7 @@ export function LoginForm({ className, sesionExpirada, ...props }: LoginFormProp
                       {...field}
                       id={field.name}
                       type="email"
-                      placeholder="nombre@itch.edu.mx"
+                      placeholder="m@example.com"
                       autoComplete="email"
                       aria-invalid={fieldState.invalid}
                     />
@@ -105,7 +104,13 @@ export function LoginForm({ className, sesionExpirada, ...props }: LoginFormProp
               </FieldDescription>
             </FieldGroup>
           </form>
-          <PanelMarca />
+          <div className="relative hidden bg-muted md:block">
+            <img
+              src="/placeholder.svg"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+            />
+          </div>
         </CardContent>
       </Card>
     </div>

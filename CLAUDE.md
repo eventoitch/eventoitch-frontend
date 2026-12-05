@@ -43,6 +43,8 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   Radio group como "choice card" (`FieldLabel` > `Field orientation="horizontal"`).
 - **Botones con carga:** `<Spinner data-icon="inline-start" />` dentro del `Button` (/docs/components/spinner).
 - **Bloques:** se instalan con `npx shadcn@latest add <bloque>` y se adaptan en la feature que los usa.
-  Login y registro: `login-04` y `signup-04` en `features/auth/components/`. Sin login social,
-  recuperacion de contrasena ni terminos mientras el backend no los tenga.
-- **Logo:** `shared/components/marca.tsx`, patron de marca de los bloques con el icono `IdCard`.
+  Login y registro: `login-04` y `signup-04` en `features/auth/components/`, con el layout, la pagina
+  contenedora y la imagen `/placeholder.svg` tal como los da la CLI; solo cambian textos (espanol) y
+  la conexion al backend. Sin login social, recuperacion de contrasena ni terminos mientras el
+  backend no los tenga. PENDIENTE: imagen definitiva para la columna derecha.
+- **Sin piezas de diseno propias** (logos, paneles, envoltorios) salvo que el usuario las pida.

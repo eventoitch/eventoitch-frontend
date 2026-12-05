@@ -1,5 +1,4 @@
 import { Navigate } from 'react-router'
-import { AuthPage } from '../components/auth-page'
 import { SignupForm } from '../components/signup-form'
 import { useSesion } from '../hooks/useSesion'
 
@@ -10,8 +9,10 @@ export function RegistroPage() {
     return <Navigate to="/" replace />
   }
   return (
-    <AuthPage>
-      <SignupForm />
-    </AuthPage>
+    <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
+      <div className="w-full max-w-sm md:max-w-4xl">
+        <SignupForm />
+      </div>
+    </div>
   )
 }
