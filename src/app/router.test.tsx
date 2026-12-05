@@ -110,7 +110,9 @@ describe('router', () => {
     eventos.onGet('/eventos/buscar').reply(200, [])
     abrir('/')
 
-    expect(await screen.findByRole('heading', { name: 'Próximos eventos' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Encuentra tu próximo evento' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login')
     expect(screen.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/registro')
     eventos.restore()
@@ -122,7 +124,9 @@ describe('router', () => {
     tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
     abrir('/')
 
-    expect(await screen.findByRole('heading', { name: 'Próximos eventos' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Encuentra tu próximo evento' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ir a mi panel' })).toHaveAttribute('href', '/panel')
     expect(screen.queryByRole('link', { name: 'Iniciar sesión' })).not.toBeInTheDocument()
     eventos.restore()

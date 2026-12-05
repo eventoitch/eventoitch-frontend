@@ -1,5 +1,11 @@
 import type { Agenda, Evento } from '../types/evento'
-import { armarCatalogo, filtrarCatalogo } from './catalogo'
+import {
+  agruparPorMes,
+  armarCatalogo,
+  etiquetaTemporal,
+  filtrarCatalogo,
+  type FiltrosCatalogo,
+} from './catalogo'
 
 const HOY = '2026-12-05'
 
@@ -87,38 +93,86 @@ describe('armarCatalogo', () => {
   })
 })
 
+const SIN_FILTROS: FiltrosCatalogo = {
+  texto: '',
+  periodo: 'todos',
+  fecha: '',
+  soloAireLibre: false,
+}
+const con = (cambio: Partial<FiltrosCatalogo>) => ({ ...SIN_FILTROS, ...cambio })
+
 describe('filtrarCatalogo', () => {
   const catalogo = armarCatalogo(
     [
       evento({ titulo: 'Taller de Programación', agendas: [agenda({ nombreEspacio: 'Lab 3' })] }),
       evento({
         titulo: 'Torneo de fútbol',
+        esAlAireLibre: true,
         agendas: [agenda({ fechaInicio: '2026-12-10', nombreEspacio: 'Cancha' })],
       }),
+      evento({ titulo: 'Feria', agendas: [agenda({ fechaInicio: '2027-01-20' })] }),
       evento({ titulo: 'Conferencia', agendas: null }),
     ],
     HOY,
   )
+  const filtrar = (cambio: Partial<FiltrosCatalogo>) =>
+    titulos(filtrarCatalogo(catalogo, con(cambio), HOY))
 
   it('busca por titulo o lugar sin importar acentos ni mayusculas', () => {
-    expect(titulos(filtrarCatalogo(catalogo, { texto: 'programacion', fecha: '' }))).toEqual([
-      'Taller de Programación',
-    ])
-    expect(titulos(filtrarCatalogo(catalogo, { texto: 'FUTBOL', fecha: '' }))).toEqual([
-      'Torneo de fútbol',
-    ])
-    expect(titulos(filtrarCatalogo(catalogo, { texto: 'cancha', fecha: '' }))).toEqual([
-      'Torneo de fútbol',
-    ])
+    expect(filtrar({ texto: 'programacion' })).toEqual(['Taller de Programación'])
+    expect(filtrar({ texto: 'FUTBOL' })).toEqual(['Torneo de fútbol'])
+    expect(filtrar({ texto: 'cancha' })).toEqual(['Torneo de fútbol'])
   })
 
-  it('filtra por los eventos que ocurren en una fecha', () => {
-    expect(titulos(filtrarCatalogo(catalogo, { texto: '', fecha: '2026-12-10' }))).toEqual([
-      'Torneo de fútbol',
-    ])
+  it('filtra por periodo: hoy, los proximos 7 dias o lo que resta del mes', () => {
+    expect(filtrar({ periodo: 'hoy' })).toEqual(['Taller de Programación'])
+    expect(filtrar({ periodo: 'semana' })).toEqual(['Taller de Programación', 'Torneo de fútbol'])
+    expect(filtrar({ periodo: 'mes' })).toEqual(['Taller de Programación', 'Torneo de fútbol'])
+  })
+
+  it('una fecha elegida tiene prioridad sobre el periodo', () => {
+    expect(filtrar({ periodo: 'hoy', fecha: '2027-01-20' })).toEqual(['Feria'])
+  })
+
+  it('puede mostrar solo los eventos al aire libre', () => {
+    expect(filtrar({ soloAireLibre: true })).toEqual(['Torneo de fútbol'])
   })
 
   it('sin filtros devuelve todo', () => {
-    expect(filtrarCatalogo(catalogo, { texto: '  ', fecha: '' })).toHaveLength(3)
+    expect(filtrar({ texto: '  ' })).toHaveLength(4)
+  })
+})
+
+describe('agruparPorMes', () => {
+  it('agrupa por el mes de la proxima fecha y deja al final los que no tienen fecha', () => {
+    const catalogo = armarCatalogo(
+      [
+        evento({ titulo: 'Diciembre', agendas: [agenda({ fechaInicio: '2026-12-20' })] }),
+        evento({ titulo: 'Enero', agendas: [agenda({ fechaInicio: '2027-01-08' })] }),
+        evento({ titulo: 'Sin fecha', agendas: null }),
+        evento({
+          titulo: 'En curso desde noviembre',
+          agendas: [agenda({ fechaInicio: '2026-11-28', fechaFin: '2026-12-07' })],
+        }),
+      ],
+      HOY,
+    )
+    const grupos = agruparPorMes(catalogo, HOY)
+    expect(grupos.map((g) => [g.titulo, titulos(g.items)])).toEqual([
+      ['diciembre de 2026', ['En curso desde noviembre', 'Diciembre']],
+      ['enero de 2027', ['Enero']],
+      ['Fecha por confirmar', ['Sin fecha']],
+    ])
+  })
+})
+
+describe('etiquetaTemporal', () => {
+  it('distingue hoy, manana y en curso', () => {
+    expect(etiquetaTemporal(agenda({}), HOY)).toBe('Hoy')
+    expect(etiquetaTemporal(agenda({ fechaInicio: '2026-12-06' }), HOY)).toBe('Mañana')
+    expect(
+      etiquetaTemporal(agenda({ fechaInicio: '2026-12-01', fechaFin: '2026-12-09' }), HOY),
+    ).toBe('En curso')
+    expect(etiquetaTemporal(agenda({ fechaInicio: '2026-12-20' }), HOY)).toBeNull()
   })
 })

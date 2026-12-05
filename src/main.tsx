@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router'
 import { queryClient } from './app/queryClient'
 import { router } from './app/router'
 import { ThemeProvider } from '@/shared/components/theme-provider'
+import { Toaster } from '@/shared/components/toaster'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import './index.css'
 
@@ -14,6 +15,7 @@ createRoot(document.getElementById('root')!).render(
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <RouterProvider router={router} />
+          <Toaster />
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>

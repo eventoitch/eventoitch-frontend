@@ -6,10 +6,22 @@ export interface EventoCatalogo {
   proxima: Agenda | null
 }
 
+/** Atajos de fecha: hoy, los proximos 7 dias o lo que resta del mes. */
+export type Periodo = 'todos' | 'hoy' | 'semana' | 'mes'
+
 export interface FiltrosCatalogo {
   texto: string
-  /** AAAA-MM-DD, o vacio para no filtrar. */
+  periodo: Periodo
+  /** AAAA-MM-DD elegida en el calendario; si hay, tiene prioridad sobre el periodo. */
   fecha: string
+  soloAireLibre: boolean
+}
+
+export const SIN_FILTROS: FiltrosCatalogo = {
+  texto: '',
+  periodo: 'todos',
+  fecha: '',
+  soloAireLibre: false,
 }
 
 const ESTADOS_CERRADOS: readonly EstadoEvento[] = ['CANCELADO', 'FINALIZADO']
@@ -60,14 +72,44 @@ const normalizar = (texto: string) =>
     .toLowerCase()
     .trim()
 
-/** Busca por titulo, descripcion o lugar, y deja los eventos que ocurren en la fecha elegida. */
-export function filtrarCatalogo(catalogo: EventoCatalogo[], filtros: FiltrosCatalogo) {
+/**
+ * Busca por titulo, descripcion o lugar; deja los eventos que ocurren en el rango de fechas elegido
+ * y, si se pide, solo los que son al aire libre.
+ */
+export function filtrarCatalogo(catalogo: EventoCatalogo[], filtros: FiltrosCatalogo, hoy: string) {
   const texto = normalizar(filtros.texto)
+  const rango = rangoDe(filtros, hoy)
   return catalogo.filter(
     ({ evento }) =>
       (!texto || normalizar(textoBuscable(evento)).includes(texto)) &&
-      (!filtros.fecha || ocurreEl(evento, filtros.fecha)),
+      (!rango || ocurreEntre(evento, rango)) &&
+      (!filtros.soloAireLibre || evento.esAlAireLibre === true),
   )
+}
+
+export const hayFiltros = (filtros: FiltrosCatalogo) =>
+  filtros.texto.trim() !== '' ||
+  filtros.periodo !== 'todos' ||
+  filtros.fecha !== '' ||
+  filtros.soloAireLibre
+
+interface Rango {
+  desde: string
+  hasta: string
+}
+
+function rangoDe({ periodo, fecha }: FiltrosCatalogo, hoy: string): Rango | null {
+  if (fecha) return { desde: fecha, hasta: fecha }
+  switch (periodo) {
+    case 'hoy':
+      return { desde: hoy, hasta: hoy }
+    case 'semana':
+      return { desde: hoy, hasta: sumarDias(hoy, 6) }
+    case 'mes':
+      return { desde: hoy, hasta: finDeMes(hoy) }
+    case 'todos':
+      return null
+  }
 }
 
 const textoBuscable = (evento: Evento) =>
@@ -75,8 +117,61 @@ const textoBuscable = (evento: Evento) =>
     .filter(Boolean)
     .join(' ')
 
-const ocurreEl = (evento: Evento, fecha: string) =>
-  (evento.agendas ?? []).some((agenda) => agenda.fechaInicio <= fecha && fecha <= terminaEl(agenda))
+const ocurreEntre = (evento: Evento, { desde, hasta }: Rango) =>
+  (evento.agendas ?? []).some((agenda) => agenda.fechaInicio <= hasta && desde <= terminaEl(agenda))
+
+/** Las fechas AAAA-MM-DD se operan en UTC para no depender de la zona ni del horario de verano. */
+const aFecha = (iso: string) => new Date(`${iso}T00:00:00Z`)
+const aIso = (fecha: Date) => fecha.toISOString().slice(0, 10)
+
+function sumarDias(iso: string, dias: number) {
+  const fecha = aFecha(iso)
+  fecha.setUTCDate(fecha.getUTCDate() + dias)
+  return aIso(fecha)
+}
+
+function finDeMes(iso: string) {
+  const fecha = aFecha(iso)
+  return aIso(new Date(Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth() + 1, 0)))
+}
+
+/** "Hoy", "Mañana" o "En curso" para destacar lo inmediato; null para lo demas. */
+export function etiquetaTemporal(agenda: Agenda, hoy: string) {
+  if (agenda.fechaInicio === hoy) return 'Hoy'
+  if (agenda.fechaInicio < hoy && hoy <= terminaEl(agenda)) return 'En curso'
+  if (agenda.fechaInicio === sumarDias(hoy, 1)) return 'Mañana'
+  return null
+}
+
+export interface GrupoMes {
+  clave: string
+  titulo: string
+  items: EventoCatalogo[]
+}
+
+const MES_ANIO = new Intl.DateTimeFormat('es-MX', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/**
+ * Agrupa el catalogo (ya ordenado) por mes. Un evento en curso cuenta en el mes de hoy; los que no
+ * tienen fecha van al final en su propio grupo.
+ */
+export function agruparPorMes(catalogo: EventoCatalogo[], hoy: string): GrupoMes[] {
+  const grupos = new Map<string, GrupoMes>()
+  for (const item of catalogo) {
+    const fecha = item.proxima && (item.proxima.fechaInicio < hoy ? hoy : item.proxima.fechaInicio)
+    const clave = fecha ? fecha.slice(0, 7) : 'sin-fecha'
+    if (!grupos.has(clave)) {
+      const titulo = fecha ? MES_ANIO.format(aFecha(fecha)) : 'Fecha por confirmar'
+      grupos.set(clave, { clave, titulo, items: [] })
+    }
+    grupos.get(clave)!.items.push(item)
+  }
+  return [...grupos.values()]
+}
 
 /** Fecha de hoy en la zona del navegador, como AAAA-MM-DD. */
 export function hoyLocal(ahora = new Date()) {

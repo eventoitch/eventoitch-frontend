@@ -65,6 +65,12 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   filtra por fecha ni pagina: `lib/catalogo.ts` deja los eventos presentes y futuros, los ordena,
   busca y filtra por fecha en el cliente. `agendas: null` significa que ms-eventos no pudo consultar
   a ms-agenda: el evento se muestra con "Fecha por confirmar".
+- **Catalogo (diseno):** portada con el proximo evento (`components/portada.tsx`), barra de filtros
+  (busqueda con `InputGroup`, periodos con `ToggleGroup`, Date Picker = `Popover` + `Calendar` con
+  locale `es`, `Switch` de aire libre), eventos agrupados por mes y "Agregar a mi calendario" (.ics) con
+  toast. PENDIENTE: imagen propia de la portada (`IMAGEN_PORTADA`).
+- **Toasts:** `sonner` de shadcn a traves de `shared/components/toaster.tsx`, que le pasa el tema de
+  nuestro `ThemeProvider` (el generado usa `next-themes`). Se usa `toast` de `sonner`.
 - **Formularios compartidos:** `src/shared/lib/formularios.ts` tiene las reglas que se repiten
   (`textoRequerido`, `telefonoOpcional`), la nota de obligatorios y `marcarErroresDeCampo` para los
   errores por campo del servidor. Las reglas siguen a los DTO del backend.

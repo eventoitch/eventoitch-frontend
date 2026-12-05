@@ -1,4 +1,4 @@
-import { CalendarXIcon, SearchIcon, SearchXIcon } from 'lucide-react'
+import { CalendarXIcon, SearchXIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -11,110 +11,135 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/shared/ui/empty'
-import { Input } from '@/shared/ui/input'
-import { Label } from '@/shared/ui/label'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { BarraFiltros } from '../components/barra-filtros'
 import { EventoCard } from '../components/evento-card'
-import { armarCatalogo, filtrarCatalogo, hoyLocal, type FiltrosCatalogo } from '../lib/catalogo'
+import { Portada } from '../components/portada'
+import {
+  agruparPorMes,
+  armarCatalogo,
+  filtrarCatalogo,
+  hayFiltros,
+  hoyLocal,
+  SIN_FILTROS,
+  type FiltrosCatalogo,
+} from '../lib/catalogo'
 import { useEventos } from '../queries/useEventos'
 
 const POR_PAGINA = 12
-const SIN_FILTROS: FiltrosCatalogo = { texto: '', fecha: '' }
 
 /**
- * Catalogo publico de eventos presentes y futuros, en la ruta "/". Se ve con o sin sesion; la
- * busqueda, el filtro por fecha y la paginacion se hacen en el cliente porque ms-eventos no los tiene.
+ * Catalogo publico en "/": portada con el proximo evento, barra de filtros fija y los eventos
+ * agrupados por mes. Se ve con o sin sesion; busqueda, filtros y paginacion se hacen en el cliente
+ * porque ms-eventos no los tiene.
  */
 export function CatalogoPage() {
   const eventos = useEventos()
   const [filtros, setFiltros] = useState(SIN_FILTROS)
   const [visibles, setVisibles] = useState(POR_PAGINA)
+  const hoy = hoyLocal()
 
-  const catalogo = useMemo(() => armarCatalogo(eventos.data ?? [], hoyLocal()), [eventos.data])
-  const resultados = useMemo(() => filtrarCatalogo(catalogo, filtros), [catalogo, filtros])
-  const hayFiltros = filtros.texto.trim() !== '' || filtros.fecha !== ''
+  const catalogo = useMemo(() => armarCatalogo(eventos.data ?? [], hoy), [eventos.data, hoy])
+  const resultados = useMemo(
+    () => filtrarCatalogo(catalogo, filtros, hoy),
+    [catalogo, filtros, hoy],
+  )
+  const estaSemana = useMemo(
+    () => filtrarCatalogo(catalogo, { ...SIN_FILTROS, periodo: 'semana' }, hoy).length,
+    [catalogo, hoy],
+  )
+  const grupos = agruparPorMes(resultados.slice(0, visibles), hoy)
 
   function cambiarFiltros(cambio: Partial<FiltrosCatalogo>) {
     setFiltros((actuales) => ({ ...actuales, ...cambio }))
     setVisibles(POR_PAGINA)
   }
+  const limpiar = () => cambiarFiltros(SIN_FILTROS)
 
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance">Próximos eventos</h1>
-        <p className="max-w-prose text-muted-foreground">
-          Consulta los eventos vigentes y elige en cuáles participar. Para inscribirte, inicia
-          sesión con tu cuenta.
-        </p>
-      </header>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="flex flex-1 flex-col gap-1.5">
-          <Label htmlFor="catalogo-busqueda">Buscar eventos</Label>
-          <div className="relative">
-            <SearchIcon
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden
-            />
-            <Input
-              id="catalogo-busqueda"
-              type="search"
-              placeholder="Busca por nombre o lugar"
-              className="pl-8"
-              value={filtros.texto}
-              onChange={(e) => cambiarFiltros({ texto: e.target.value })}
-            />
-          </div>
-        </div>
-        <div className="flex flex-col gap-1.5 sm:w-44">
-          <Label htmlFor="catalogo-fecha">Fecha</Label>
-          <Input
-            id="catalogo-fecha"
-            type="date"
-            value={filtros.fecha}
-            onChange={(e) => cambiarFiltros({ fecha: e.target.value })}
+    <div className="flex flex-col gap-10 pb-16">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
+        {eventos.isPending ? (
+          <Skeleton className="h-80 rounded-2xl" />
+        ) : (
+          <Portada
+            destacado={catalogo.find((item) => item.proxima)}
+            vigentes={catalogo.length}
+            estaSemana={estaSemana}
+            hoy={hoy}
           />
+        )}
+      </div>
+
+      <div className="border-y bg-background/85 backdrop-blur lg:sticky lg:top-14 lg:z-10">
+        <div className="mx-auto w-full max-w-6xl px-4 py-3 sm:px-6">
+          <BarraFiltros filtros={filtros} alCambiar={cambiarFiltros} />
         </div>
       </div>
 
-      {eventos.isPending ? (
-        <Cargando />
-      ) : eventos.isError ? (
-        <Alert variant="destructive">
-          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
-            {leerErrorApi(eventos.error).mensaje}
-            <Button variant="outline" size="sm" onClick={() => eventos.refetch()}>
-              Reintentar
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : resultados.length === 0 ? (
-        <SinResultados hayFiltros={hayFiltros} alLimpiar={() => cambiarFiltros(SIN_FILTROS)} />
-      ) : (
-        <>
-          <p className="-mt-4 text-sm text-muted-foreground" aria-live="polite">
-            {resultados.length === 1 ? '1 evento' : `${resultados.length} eventos`}
-          </p>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {resultados.slice(0, visibles).map((item) => (
-              <li key={item.evento.idEvento}>
-                <EventoCard item={item} />
-              </li>
+      <section
+        aria-label="Eventos"
+        className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 sm:px-6"
+      >
+        {eventos.isPending ? (
+          <Cargando />
+        ) : eventos.isError ? (
+          <Alert variant="destructive">
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+              {leerErrorApi(eventos.error).mensaje}
+              <Button variant="outline" size="sm" onClick={() => eventos.refetch()}>
+                Reintentar
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : resultados.length === 0 ? (
+          <SinResultados conFiltros={hayFiltros(filtros)} alLimpiar={limpiar} />
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground" aria-live="polite">
+                {resultados.length === 1 ? '1 evento' : `${resultados.length} eventos`}
+              </p>
+              {hayFiltros(filtros) && (
+                <Button variant="ghost" size="sm" onClick={limpiar}>
+                  Limpiar filtros
+                </Button>
+              )}
+            </div>
+            {grupos.map((grupo) => (
+              <section
+                key={grupo.clave}
+                aria-labelledby={`mes-${grupo.clave}`}
+                className="flex flex-col gap-4"
+              >
+                <h2
+                  id={`mes-${grupo.clave}`}
+                  className="text-lg font-semibold tracking-tight first-letter:uppercase"
+                >
+                  {grupo.titulo}
+                </h2>
+                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {grupo.items.map((item) => (
+                    <li key={item.evento.idEvento}>
+                      <EventoCard item={item} hoy={hoy} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
-          {visibles < resultados.length && (
-            <Button
-              variant="outline"
-              className="self-center"
-              onClick={() => setVisibles((n) => n + POR_PAGINA)}
-            >
-              Ver más eventos
-            </Button>
-          )}
-        </>
-      )}
-    </section>
+            {visibles < resultados.length && (
+              <Button
+                variant="outline"
+                className="self-center"
+                onClick={() => setVisibles((n) => n + POR_PAGINA)}
+              >
+                Ver más eventos
+              </Button>
+            )}
+          </>
+        )}
+      </section>
+    </div>
   )
 }
 
@@ -122,29 +147,29 @@ function Cargando() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
       {Array.from({ length: 6 }, (_, i) => (
-        <Skeleton key={i} className="h-40 rounded-xl" />
+        <Skeleton key={i} className="h-48 rounded-xl" />
       ))}
     </div>
   )
 }
 
-function SinResultados({ hayFiltros, alLimpiar }: { hayFiltros: boolean; alLimpiar: () => void }) {
+function SinResultados({ conFiltros, alLimpiar }: { conFiltros: boolean; alLimpiar: () => void }) {
   return (
     <Empty className="border">
       <EmptyHeader>
-        <EmptyMedia variant="icon">{hayFiltros ? <SearchXIcon /> : <CalendarXIcon />}</EmptyMedia>
+        <EmptyMedia variant="icon">{conFiltros ? <SearchXIcon /> : <CalendarXIcon />}</EmptyMedia>
         <EmptyTitle>
-          {hayFiltros
+          {conFiltros
             ? 'Ningún evento coincide con tu búsqueda'
             : 'No hay eventos programados por ahora'}
         </EmptyTitle>
         <EmptyDescription>
-          {hayFiltros
+          {conFiltros
             ? 'Prueba con otro nombre, lugar o fecha.'
             : 'Cuando se publiquen nuevos eventos aparecerán aquí.'}
         </EmptyDescription>
       </EmptyHeader>
-      {hayFiltros && (
+      {conFiltros && (
         <EmptyContent>
           <Button variant="outline" onClick={alLimpiar}>
             Limpiar filtros
