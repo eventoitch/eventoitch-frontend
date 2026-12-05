@@ -5,13 +5,16 @@ import { RouterProvider } from 'react-router'
 import { queryClient } from './app/queryClient'
 import { router } from './app/router'
 import { ThemeProvider } from '@/shared/components/theme-provider'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <TooltipProvider>
+          <RouterProvider router={router} />
+        </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>
   </StrictMode>,

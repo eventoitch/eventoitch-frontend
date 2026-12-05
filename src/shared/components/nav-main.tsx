@@ -1,0 +1,88 @@
+import { ChevronRightIcon, type LucideIcon } from 'lucide-react'
+import { NavLink, useLocation } from 'react-router'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/shared/ui/collapsible'
+import {
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+} from '@/shared/ui/sidebar'
+
+export interface EntradaNav {
+  titulo: string
+  ruta: string
+  icono: LucideIcon
+  /** Con subentradas, la entrada se vuelve un grupo que se despliega (patron de sidebar-07). */
+  subentradas?: { titulo: string; ruta: string }[]
+}
+
+/**
+ * NavMain del bloque sidebar-07 con enlaces de React Router. Marca como activa la entrada de la
+ * ruta actual y abre el grupo que la contiene.
+ */
+export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: EntradaNav[] }) {
+  const { pathname } = useLocation()
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>{etiqueta}</SidebarGroupLabel>
+      <SidebarMenu>
+        {entradas.map((entrada) =>
+          entrada.subentradas ? (
+            <Grupo key={entrada.ruta} entrada={entrada} pathname={pathname} />
+          ) : (
+            <SidebarMenuItem key={entrada.ruta}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === entrada.ruta}
+                tooltip={entrada.titulo}
+              >
+                <NavLink to={entrada.ruta} end>
+                  <entrada.icono />
+                  <span>{entrada.titulo}</span>
+                </NavLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ),
+        )}
+      </SidebarMenu>
+    </SidebarGroup>
+  )
+}
+
+function Grupo({ entrada, pathname }: { entrada: EntradaNav; pathname: string }) {
+  const subentradas = entrada.subentradas ?? []
+  return (
+    <Collapsible
+      asChild
+      defaultOpen={subentradas.some((sub) => sub.ruta === pathname)}
+      className="group/collapsible"
+    >
+      <SidebarMenuItem>
+        <CollapsibleTrigger asChild>
+          <SidebarMenuButton tooltip={entrada.titulo}>
+            <entrada.icono />
+            <span>{entrada.titulo}</span>
+            <ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+          </SidebarMenuButton>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <SidebarMenuSub>
+            {subentradas.map((sub) => (
+              <SidebarMenuSubItem key={sub.ruta}>
+                <SidebarMenuSubButton asChild isActive={pathname === sub.ruta}>
+                  <NavLink to={sub.ruta} end>
+                    <span>{sub.titulo}</span>
+                  </NavLink>
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            ))}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </SidebarMenuItem>
+    </Collapsible>
+  )
+}

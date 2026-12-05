@@ -83,4 +83,9 @@ export default defineConfig([
     ],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
+  {
+    // Hooks generados por shadcn (use-mobile): se dejan identicos a la CLI, como src/shared/ui.
+    files: ['src/shared/hooks/**/*.ts'],
+    rules: { 'react-hooks/set-state-in-effect': 'off' },
+  },
 ])

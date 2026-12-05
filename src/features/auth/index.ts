@@ -1,6 +1,6 @@
 export { login, logout, registrar, type LoginRequest } from './api/authApi'
 export { CargandoSesion } from './components/CargandoSesion'
-export { MenuSesion } from './components/MenuSesion'
+export { NavUser } from './components/nav-user'
 export { RutaPrivada } from './components/RutaPrivada'
 export { useSesion } from './hooks/useSesion'
 export { cargarSesionInicial } from './lib/sesionInicial'

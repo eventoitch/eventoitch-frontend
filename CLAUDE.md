@@ -51,4 +51,13 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
 - **Paso entre login y registro:** View Transitions de React Router (`<Link viewTransition>`) con
   `EnlacePanel` (`features/auth/components/enlace-panel.tsx`), que marca la direccion; el
   deslizamiento esta en `src/index.css` y se apaga con `prefers-reduced-motion`.
+- **Layout de la app:** bloque `sidebar-07` (menu lateral que se colapsa a iconos). La pagina del
+  bloque es `src/app/layout/app-layout.tsx` (layout de las rutas privadas, con `Outlet`) y su
+  `AppSidebar` esta en `src/app/layout/app-sidebar.tsx`. `NavMain` queda en `shared/components` con
+  enlaces de React Router; `NavUser` en `features/auth` porque usa la sesion. Sin `TeamSwitcher` ni
+  `NavProjects` (EventoITCH no tiene equipos ni proyectos). Las entradas del menu van en
+  `src/app/layout/navegacion.ts` y el titulo del breadcrumb en el `handle` de cada ruta
+  (`{ titulo }`). `TooltipProvider` envuelve la app en `main.tsx` y los helpers de prueba.
+- **`src/shared/hooks/` tambien es codigo generado** (`use-mobile`): fuera de Prettier y con
+  override de ESLint, igual que `src/shared/ui/`.
 - **Sin piezas de diseno propias** (logos, paneles, envoltorios) salvo que el usuario las pida.

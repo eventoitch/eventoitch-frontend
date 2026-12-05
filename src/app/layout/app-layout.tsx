@@ -1,0 +1,52 @@
+import { Outlet, useMatches } from 'react-router'
+import { ModeToggle } from '@/shared/components/mode-toggle'
+import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/shared/ui/breadcrumb'
+import { Separator } from '@/shared/ui/separator'
+import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/shared/ui/sidebar'
+import { AppSidebar } from './app-sidebar'
+
+/** Dato que cada ruta privada declara en `handle` para el breadcrumb. */
+export interface HandleRuta {
+  titulo: string
+}
+
+/**
+ * Pagina del bloque sidebar-07 como layout de las rutas privadas: menu lateral, encabezado con
+ * el boton del menu, el titulo de la ruta y el selector de tema, y la pagina en el Outlet.
+ */
+export function AppLayout() {
+  return (
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset>
+        <header className="flex h-16 shrink-0 items-center gap-2 pr-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+          <div className="flex items-center gap-2 px-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator
+              orientation="vertical"
+              className="mr-2 data-vertical:h-4 data-vertical:self-auto"
+            />
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{useTituloRuta()}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          </div>
+          <div className="ml-auto">
+            <ModeToggle />
+          </div>
+        </header>
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+          <Outlet />
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+
+function useTituloRuta() {
+  const conTitulo = useMatches().filter((match) => (match.handle as HandleRuta | undefined)?.titulo)
+  return (conTitulo.at(-1)?.handle as HandleRuta | undefined)?.titulo
+}

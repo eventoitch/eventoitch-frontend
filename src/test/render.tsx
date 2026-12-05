@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 
 /** Muestra la ruta a la que se navego, para comprobar redirecciones. */
 function RutaActual() {
@@ -14,17 +15,19 @@ interface Opciones {
   state?: unknown
 }
 
-/** Monta una pagina en su ruta con router y React Query, como en la app. */
+/** Monta una pagina en su ruta con router, React Query y tooltips, como en la app. */
 export function renderPagina(ruta: string, pagina: ReactNode, { state }: Partial<Opciones> = {}) {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[{ pathname: ruta, state }]}>
-        <Routes>
-          <Route path={ruta} element={pagina} />
-          <Route path="*" element={<RutaActual />} />
-        </Routes>
-      </MemoryRouter>
+      <TooltipProvider>
+        <MemoryRouter initialEntries={[{ pathname: ruta, state }]}>
+          <Routes>
+            <Route path={ruta} element={pagina} />
+            <Route path="*" element={<RutaActual />} />
+          </Routes>
+        </MemoryRouter>
+      </TooltipProvider>
     </QueryClientProvider>,
   )
 }

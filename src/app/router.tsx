@@ -9,6 +9,7 @@ import {
   cargarSesionInicial,
 } from '@/features/auth'
 import App from './App'
+import { AppLayout, type HandleRuta } from './layout/app-layout'
 
 /**
  * La ruta raiz recupera la sesion antes de mostrar cualquier pagina, para que una recarga no
@@ -27,7 +28,14 @@ export const rutas: RouteObject[] = [
       { path: RUTAS_AUTH.sinPermiso, element: <SinPermisoPage /> },
       {
         element: <RutaPrivada />,
-        children: [{ path: '/', element: <App /> }],
+        children: [
+          {
+            element: <AppLayout />,
+            children: [
+              { path: '/', element: <App />, handle: { titulo: 'Inicio' } satisfies HandleRuta },
+            ],
+          },
+        ],
       },
     ],
   },

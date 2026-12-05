@@ -10,3 +10,6 @@ const NOMBRES: Record<Rol, string> = {
 
 /** Nombre del rol para mostrarlo en texto corrido ("tu cuenta de estudiante"). */
 export const nombreRol = (rol: Rol) => NOMBRES[rol]
+
+/** Nombre del rol como titulo ("Estudiante"), para etiquetas y menus. */
+export const tituloRol = (rol: Rol) => NOMBRES[rol].charAt(0).toUpperCase() + NOMBRES[rol].slice(1)
