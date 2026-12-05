@@ -1,7 +1,7 @@
-import { IdCardIcon } from 'lucide-react'
 import { Link, Outlet } from 'react-router'
 import { RUTAS_AUTH, useSesion } from '@/features/auth'
 import { RUTAS_APP } from '@/shared/config/rutas'
+import { Logo } from '@/shared/components/logo'
 import { ModeToggle } from '@/shared/components/mode-toggle'
 import { Button } from '@/shared/ui/button'
 
@@ -19,9 +19,7 @@ export function PublicLayout() {
             aria-label="EventoITCH, catálogo de eventos"
             className="mr-auto flex items-center gap-2 font-medium"
           >
-            <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <IdCardIcon className="size-4" aria-hidden />
-            </span>
+            <Logo className="size-8" />
             <span className="hidden sm:inline">EventoITCH</span>
           </Link>
           <ModeToggle />

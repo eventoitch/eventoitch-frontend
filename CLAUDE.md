@@ -83,4 +83,7 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   controla el modal. El menu lateral comparte la cache del perfil (`useCuentaActual`).
 - **`src/shared/hooks/` tambien es codigo generado** (`use-mobile`): fuera de Prettier y con
   override de ESLint, igual que `src/shared/ui/`.
+- **Logo:** `shared/components/logo.tsx` (gafete con patron de QR, `currentColor`, mascara con
+  `useId` para no chocar si hay varios). Mismo dibujo en `public/favicon.svg` (cambia con el tema del
+  sistema) y `public/apple-touch-icon.png` (180 px). Concepto generado con Gemini y redibujado en SVG.
 - **Sin piezas de diseno propias** (logos, paneles, envoltorios) salvo que el usuario las pida.

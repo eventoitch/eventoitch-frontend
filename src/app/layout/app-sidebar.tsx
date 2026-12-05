@@ -1,8 +1,9 @@
-import { IdCardIcon, UserIcon } from 'lucide-react'
+import { UserIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { NavUser } from '@/features/auth'
 import { PerfilDialog, useCuentaActual } from '@/features/usuarios'
+import { Logo } from '@/shared/components/logo'
 import { NavMain } from '@/shared/components/nav-main'
 import { RUTAS_APP } from '@/shared/config/rutas'
 import {
@@ -34,9 +35,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild tooltip="EventoITCH">
               <Link to={RUTAS_APP.catalogo}>
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <IdCardIcon className="size-4" />
-                </div>
+                <Logo className="size-8 shrink-0" />
                 <span className="truncate font-medium">EventoITCH</span>
               </Link>
             </SidebarMenuButton>
