@@ -8,14 +8,17 @@ import { RegistroPage } from './RegistroPage'
 
 const api = new MockAdapter(http)
 
+/** Campo por su etiqueta, sin importar el "*" de obligatorio. */
+const campo = (etiqueta: string) => screen.getByLabelText(new RegExp(`^${etiqueta}\\*?$`))
+
 async function llenarFormulario() {
   const usuario = userEvent.setup()
-  await usuario.type(screen.getByLabelText('Nombre'), 'Ana')
-  await usuario.type(screen.getByLabelText('Apellidos'), 'López Ruiz')
-  await usuario.type(screen.getByLabelText('Número de control'), '21520001')
-  await usuario.type(screen.getByLabelText('Correo'), 'ana@itch.edu.mx')
-  await usuario.type(screen.getByLabelText('Contraseña'), 'contrasena-segura')
-  await usuario.type(screen.getByLabelText('Confirmar contraseña'), 'contrasena-segura')
+  await usuario.type(campo('Nombre'), 'Ana')
+  await usuario.type(campo('Apellidos'), 'López Ruiz')
+  await usuario.type(campo('Número de control'), '21520001')
+  await usuario.type(campo('Correo'), 'ana@itch.edu.mx')
+  await usuario.type(campo('Contraseña'), 'contrasena-segura')
+  await usuario.type(campo('Confirmar contraseña'), 'contrasena-segura')
   return usuario
 }
 
@@ -29,6 +32,31 @@ describe('RegistroPage', () => {
     renderPagina('/registro', <RegistroPage />)
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
     expect(screen.queryByText('Tipo de cuenta')).not.toBeInTheDocument()
+  })
+
+  it('marca con * los campos obligatorios y deja el telefono opcional', () => {
+    renderPagina('/registro', <RegistroPage />)
+
+    expect(screen.getByText('Los campos con * son obligatorios.')).toBeInTheDocument()
+    for (const etiqueta of [
+      'Nombre',
+      'Apellidos',
+      'Número de control',
+      'Correo',
+      'Contraseña',
+      'Confirmar contraseña',
+    ]) {
+      expect(campo(etiqueta)).toBeRequired()
+    }
+    expect(campo('Teléfono \\(opcional\\)')).not.toBeRequired()
+  })
+
+  it('sugiere un ejemplo en los campos de datos personales', () => {
+    renderPagina('/registro', <RegistroPage />)
+
+    for (const ejemplo of ['Ana', 'López Ramírez', '21520001', 'ana@itch.edu.mx', '7471234567']) {
+      expect(screen.getByPlaceholderText(ejemplo)).toBeInTheDocument()
+    }
   })
 
   it('crea la cuenta como estudiante y entra a la app', async () => {
@@ -80,7 +108,7 @@ describe('RegistroPage', () => {
   it('pide que la confirmacion coincida con la contrasena', async () => {
     renderPagina('/registro', <RegistroPage />)
     const usuario = await llenarFormulario()
-    await usuario.type(screen.getByLabelText('Confirmar contraseña'), '-otra')
+    await usuario.type(campo('Confirmar contraseña'), '-otra')
     await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
     expect(await screen.findByText('Las contraseñas no coinciden.')).toBeInTheDocument()
@@ -90,10 +118,19 @@ describe('RegistroPage', () => {
   it('pide una contrasena de al menos 8 caracteres', async () => {
     renderPagina('/registro', <RegistroPage />)
     const usuario = userEvent.setup()
-    await usuario.type(screen.getByLabelText('Contraseña'), 'corta')
+    await usuario.type(campo('Contraseña'), 'corta')
     await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
     expect(await screen.findByText('Usa al menos 8 caracteres.')).toBeInTheDocument()
     expect(api.history.post).toHaveLength(0)
+  })
+
+  it('regresa al login con la transicion hacia atras', async () => {
+    renderPagina('/registro', <RegistroPage />)
+
+    await userEvent.setup().click(screen.getByRole('link', { name: 'Inicia sesión' }))
+
+    expect(screen.getByText('ruta /login')).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('data-transicion-panel', 'atras')
   })
 })

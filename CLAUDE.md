@@ -44,7 +44,11 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
 - **Botones con carga:** `<Spinner data-icon="inline-start" />` dentro del `Button` (/docs/components/spinner).
 - **Bloques:** se instalan con `npx shadcn@latest add <bloque>` y se adaptan en la feature que los usa.
   Login y registro: `login-04` y `signup-04` en `features/auth/components/`, con el layout, la pagina
-  contenedora y la imagen `/placeholder.svg` tal como los da la CLI; solo cambian textos (espanol) y
-  la conexion al backend. Sin login social, recuperacion de contrasena ni terminos mientras el
-  backend no los tenga. PENDIENTE: imagen definitiva para la columna derecha.
+  contenedora tal como los da la CLI; solo cambian textos (espanol), la conexion al backend y la
+  imagen de la columna derecha (WebP de 900 px de ancho: `public/panel-login.webp` en login,
+  `public/panel-auth.webp` en registro). Sin login social,
+  recuperacion de contrasena ni terminos mientras el backend no los tenga.
+- **Paso entre login y registro:** View Transitions de React Router (`<Link viewTransition>`) con
+  `EnlacePanel` (`features/auth/components/enlace-panel.tsx`), que marca la direccion; el
+  deslizamiento esta en `src/index.css` y se apaga con `prefers-reduced-motion`.
 - **Sin piezas de diseno propias** (logos, paneles, envoltorios) salvo que el usuario las pida.

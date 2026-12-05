@@ -1,17 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, type UseFormSetError } from 'react-hook-form'
-import { Link } from 'react-router'
 import { cn } from 'cn'
 
+import { EtiquetaCampo } from '@/shared/components/etiqueta-campo'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent } from '@/shared/ui/card'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/shared/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Spinner } from '@/shared/ui/spinner'
+import { EJEMPLOS, NOTA_OBLIGATORIOS } from '../lib/ejemplos'
 import { useCrearCuenta } from '../queries/useSesionMutations'
 import { RUTAS_AUTH } from '../rutas'
+import { EnlacePanel } from './enlace-panel'
 import { registroSchema, type RegistroForm } from '../schemas/registroSchema'
 
 const VALORES_INICIALES: RegistroForm = {
@@ -30,6 +32,8 @@ interface CampoConfig {
   type?: string
   autoComplete?: string
   descripcion?: string
+  placeholder?: string
+  opcional?: boolean
 }
 
 /**
@@ -51,18 +55,30 @@ export function SignupForm({ className, ...props }: React.ComponentProps<'div'>)
     })
   }
 
-  const campo = ({ name, etiqueta, type = 'text', autoComplete, descripcion }: CampoConfig) => (
+  const campo = ({
+    name,
+    etiqueta,
+    type = 'text',
+    autoComplete,
+    descripcion,
+    placeholder,
+    opcional = false,
+  }: CampoConfig) => (
     <Controller
       name={name}
       control={form.control}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={field.name}>{etiqueta}</FieldLabel>
+          <EtiquetaCampo htmlFor={field.name} obligatorio={!opcional}>
+            {etiqueta}
+          </EtiquetaCampo>
           <Input
             {...field}
             id={field.name}
             type={type}
             autoComplete={autoComplete}
+            placeholder={placeholder}
+            required={!opcional}
             aria-invalid={fieldState.invalid}
           />
           {descripcion && <FieldDescription>{descripcion}</FieldDescription>}
@@ -74,7 +90,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<'div'>)
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <Card className="overflow-hidden p-0">
+      <Card className="overflow-hidden p-0 [view-transition-name:panel-auth]">
         <CardContent className="grid p-0 md:grid-cols-2">
           <form className="p-6 md:p-8" noValidate onSubmit={form.handleSubmit(onSubmit)}>
             <FieldGroup>
@@ -84,26 +100,46 @@ export function SignupForm({ className, ...props }: React.ComponentProps<'div'>)
                   Regístrate para inscribirte a los eventos
                 </p>
               </div>
+              <FieldDescription>{NOTA_OBLIGATORIOS}</FieldDescription>
               {errorGeneral && (
                 <Alert variant="destructive">
                   <AlertDescription>{errorGeneral}</AlertDescription>
                 </Alert>
               )}
               <Field className="grid grid-cols-2 gap-4">
-                {campo({ name: 'nombre', etiqueta: 'Nombre', autoComplete: 'given-name' })}
-                {campo({ name: 'apellidos', etiqueta: 'Apellidos', autoComplete: 'family-name' })}
+                {campo({
+                  name: 'nombre',
+                  etiqueta: 'Nombre',
+                  autoComplete: 'given-name',
+                  placeholder: EJEMPLOS.nombre,
+                })}
+                {campo({
+                  name: 'apellidos',
+                  etiqueta: 'Apellidos',
+                  autoComplete: 'family-name',
+                  placeholder: EJEMPLOS.apellidos,
+                })}
               </Field>
               {campo({
                 name: 'numeroControl',
                 etiqueta: 'Número de control',
+                placeholder: EJEMPLOS.numeroControl,
               })}
-              {campo({ name: 'email', etiqueta: 'Correo', type: 'email', autoComplete: 'email' })}
+              {campo({
+                name: 'email',
+                etiqueta: 'Correo',
+                type: 'email',
+                autoComplete: 'email',
+                placeholder: EJEMPLOS.email,
+              })}
               {campo({
                 name: 'telefono',
                 etiqueta: 'Teléfono (opcional)',
                 type: 'tel',
                 autoComplete: 'tel-national',
                 descripcion: '10 dígitos.',
+                placeholder: EJEMPLOS.telefono,
+                opcional: true,
               })}
               <Field>
                 <Field className="grid grid-cols-2 gap-4">
@@ -129,13 +165,16 @@ export function SignupForm({ className, ...props }: React.ComponentProps<'div'>)
                 </Button>
               </Field>
               <FieldDescription className="text-center">
-                ¿Ya tienes cuenta? <Link to={RUTAS_AUTH.login}>Inicia sesión</Link>
+                ¿Ya tienes cuenta?{' '}
+                <EnlacePanel to={RUTAS_AUTH.login} direccion="atras">
+                  Inicia sesión
+                </EnlacePanel>
               </FieldDescription>
             </FieldGroup>
           </form>
           <div className="relative hidden bg-muted md:block">
             <img
-              src="/placeholder.svg"
+              src="/panel-auth.webp"
               alt=""
               className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
             />

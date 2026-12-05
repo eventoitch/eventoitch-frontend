@@ -128,3 +128,67 @@
     @apply font-sans;
   }
 }
+
+/*
+ * Paso entre los paneles de login y registro (View Transitions, ver EnlacePanel).
+ * La tarjeta se llama `panel-auth`: el panel actual sale por un lado y el nuevo entra por el otro,
+ * recortados al contorno de la tarjeta mientras su alto se ajusta.
+ */
+::view-transition-group(panel-auth) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-image-pair(panel-auth) {
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+}
+
+::view-transition-old(panel-auth),
+::view-transition-new(panel-auth) {
+  animation-duration: inherit;
+  animation-timing-function: inherit;
+  mix-blend-mode: normal;
+}
+
+html[data-transicion-panel='adelante']::view-transition-old(panel-auth) {
+  animation-name: panel-sale-izquierda;
+}
+html[data-transicion-panel='adelante']::view-transition-new(panel-auth) {
+  animation-name: panel-entra-derecha;
+}
+html[data-transicion-panel='atras']::view-transition-old(panel-auth) {
+  animation-name: panel-sale-derecha;
+}
+html[data-transicion-panel='atras']::view-transition-new(panel-auth) {
+  animation-name: panel-entra-izquierda;
+}
+
+@keyframes panel-sale-izquierda {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes panel-entra-derecha {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes panel-sale-derecha {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes panel-entra-izquierda {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

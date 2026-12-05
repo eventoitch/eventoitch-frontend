@@ -9,10 +9,13 @@ import { LoginPage } from './LoginPage'
 const api = new MockAdapter(http)
 const token = jwtDePrueba(CLAIMS_ESTUDIANTE)
 
+/** Campo por su etiqueta, sin importar el "*" de obligatorio. */
+const campo = (etiqueta: string) => screen.getByLabelText(new RegExp(`^${etiqueta}\\*?$`))
+
 async function iniciarSesion(correo: string, contrasena: string) {
   const usuario = userEvent.setup()
-  await usuario.type(screen.getByLabelText('Correo'), correo)
-  await usuario.type(screen.getByLabelText('Contraseña'), contrasena)
+  await usuario.type(campo('Correo'), correo)
+  await usuario.type(campo('Contraseña'), contrasena)
   await usuario.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
 }
 
@@ -49,6 +52,14 @@ describe('LoginPage', () => {
     expect(tokenStore.get()).toBeNull()
   })
 
+  it('marca con * los campos obligatorios y sugiere un correo de ejemplo', () => {
+    renderPagina('/login', <LoginPage />)
+
+    expect(campo('Correo')).toBeRequired()
+    expect(campo('Contraseña')).toBeRequired()
+    expect(screen.getByPlaceholderText('ana@itch.edu.mx')).toBeInTheDocument()
+  })
+
   it('valida el correo antes de llamar al servidor', async () => {
     renderPagina('/login', <LoginPage />)
 
@@ -67,5 +78,14 @@ describe('LoginPage', () => {
     tokenStore.set(token)
     renderPagina('/login', <LoginPage />)
     expect(screen.getByText('ruta /')).toBeInTheDocument()
+  })
+
+  it('pasa al registro con la transicion hacia adelante', async () => {
+    renderPagina('/login', <LoginPage />)
+
+    await userEvent.setup().click(screen.getByRole('link', { name: 'Regístrate' }))
+
+    expect(screen.getByText('ruta /registro')).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('data-transicion-panel', 'adelante')
   })
 })

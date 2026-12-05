@@ -1,17 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { Link } from 'react-router'
 import { cn } from 'cn'
 
+import { EtiquetaCampo } from '@/shared/components/etiqueta-campo'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent } from '@/shared/ui/card'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/shared/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Spinner } from '@/shared/ui/spinner'
+import { EJEMPLOS } from '../lib/ejemplos'
 import { useIniciarSesion } from '../queries/useSesionMutations'
 import { RUTAS_AUTH } from '../rutas'
+import { EnlacePanel } from './enlace-panel'
 import { loginSchema, type LoginForm as LoginValores } from '../schemas/loginSchema'
 
 interface LoginFormProps extends React.ComponentProps<'div'> {
@@ -37,7 +39,7 @@ export function LoginForm({ className, sesionExpirada, ...props }: LoginFormProp
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <Card className="overflow-hidden p-0">
+      <Card className="overflow-hidden p-0 [view-transition-name:panel-auth]">
         <CardContent className="grid p-0 md:grid-cols-2">
           <form className="p-6 md:p-8" noValidate onSubmit={form.handleSubmit(onSubmit)}>
             <FieldGroup>
@@ -63,13 +65,16 @@ export function LoginForm({ className, sesionExpirada, ...props }: LoginFormProp
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Correo</FieldLabel>
+                    <EtiquetaCampo htmlFor={field.name} obligatorio>
+                      Correo
+                    </EtiquetaCampo>
                     <Input
                       {...field}
                       id={field.name}
                       type="email"
-                      placeholder="m@example.com"
+                      placeholder={EJEMPLOS.email}
                       autoComplete="email"
+                      required
                       aria-invalid={fieldState.invalid}
                     />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -81,12 +86,16 @@ export function LoginForm({ className, sesionExpirada, ...props }: LoginFormProp
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Contraseña</FieldLabel>
+                    <EtiquetaCampo htmlFor={field.name} obligatorio>
+                      Contraseña
+                    </EtiquetaCampo>
                     <Input
                       {...field}
                       id={field.name}
                       type="password"
+                      placeholder={EJEMPLOS.password}
                       autoComplete="current-password"
+                      required
                       aria-invalid={fieldState.invalid}
                     />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -100,13 +109,16 @@ export function LoginForm({ className, sesionExpirada, ...props }: LoginFormProp
                 </Button>
               </Field>
               <FieldDescription className="text-center">
-                ¿No tienes cuenta? <Link to={RUTAS_AUTH.registro}>Regístrate</Link>
+                ¿No tienes cuenta?{' '}
+                <EnlacePanel to={RUTAS_AUTH.registro} direccion="adelante">
+                  Regístrate
+                </EnlacePanel>
               </FieldDescription>
             </FieldGroup>
           </form>
           <div className="relative hidden bg-muted md:block">
             <img
-              src="/placeholder.svg"
+              src="/panel-login.webp"
               alt=""
               className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
             />
