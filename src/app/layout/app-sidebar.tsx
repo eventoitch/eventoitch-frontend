@@ -1,7 +1,7 @@
 import { UserIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { NavUser } from '@/features/auth'
+import { NavUser, useSesion } from '@/features/auth'
 import { PerfilDialog, useCuentaActual } from '@/features/usuarios'
 import { Logo } from '@/shared/components/logo'
 import { NavMain } from '@/shared/components/nav-main'
@@ -16,13 +16,14 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from '@/shared/ui/sidebar'
-import { NAVEGACION } from './navegacion'
+import { entradasDelMenu } from '../modulos/modulos'
 
 /**
  * AppSidebar del bloque sidebar-07: se colapsa a iconos. En el encabezado va la app en lugar del
  * selector de equipos del bloque, porque EventoITCH no tiene equipos.
  */
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
+  const sesion = useSesion()
   const cuenta = useCuentaActual()
   const [perfilAbierto, setPerfilAbierto] = useState(false)
   const acciones = [
@@ -43,7 +44,10 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain etiqueta="Menú" entradas={NAVEGACION} />
+        {sesion &&
+          entradasDelMenu(sesion.rol).map(({ grupo, entradas }) => (
+            <NavMain key={grupo} etiqueta={grupo} entradas={entradas} />
+          ))}
       </SidebarContent>
       <SidebarFooter>
         <NavUser acciones={acciones} {...cuenta} />

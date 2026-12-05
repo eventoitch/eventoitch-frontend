@@ -6,13 +6,13 @@ import { Button } from '@/shared/ui/button'
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/shared/ui/carousel'
 import { IMAGENES_PORTADA } from '../lib/imagenes-portada'
 
-const PAUSA_MS = 2000
+const PAUSA_MS = 2500
 
 const prefiereMenosMovimiento = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 /**
- * Fondo de la portada: carrusel de shadcn (Embla) que cambia de imagen con desvanecido cada 6 s y
+ * Fondo de la portada: carrusel de shadcn (Embla) que cambia de imagen con desvanecido cada 2.5 s y
  * se detiene mientras el cursor esta encima. Con "reducir movimiento" no avanza solo. Los controles
  * son propios para tenerlos en espanol (los de shadcn traen texto en ingles).
  */

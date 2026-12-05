@@ -81,6 +81,14 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   `GET /inscripciones/estudiante/{id}`, `DELETE /inscripciones/{id}`). `InscripcionEvento`: sin sesion
   manda al login con `state.desde`; solo ESTUDIANTE, INVITADO y DOCENTE se inscriben; el servicio valida
   cupo, fechas y traslapes y el front muestra su respuesta (toast segun el estado).
+- **Menu por rol:** `src/app/modulos/modulos.ts` es la matriz de modulos (de la propuesta de roles del
+  equipo). El menu lateral muestra los 15 a todos los roles, agrupados; los que el rol no puede abrir
+  llevan candado y su pagina (`PantallaModulo`) explica para quien son. Los que no tienen pantalla
+  (`pendiente`) muestran "En construccion". Las rutas del panel se generan de la matriz; las pantallas
+  hechas se registran en `PANTALLAS` de `router.tsx`. El inicio (`App.tsx`) muestra accesos a los
+  modulos del rol. Para cambiar un permiso se edita una linea de la matriz; el backend valida igual.
+- **Dependencias entre features:** `inscripciones` usa `eventos`, no al reves: el detalle de evento
+  recibe la tarjeta de inscripcion por prop (`accionInscripcion`) desde el router.
 - **Formularios compartidos:** `src/shared/lib/formularios.ts` tiene las reglas que se repiten
   (`textoRequerido`, `telefonoOpcional`), la nota de obligatorios y `marcarErroresDeCampo` para los
   errores por campo del servidor. Las reglas siguen a los DTO del backend.

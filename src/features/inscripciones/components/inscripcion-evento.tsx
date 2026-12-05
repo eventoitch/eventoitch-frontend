@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { RUTAS_AUTH, useSesion, type Rol } from '@/features/auth'
+import type { DatosInscripcion } from '@/features/eventos'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import {
@@ -23,29 +24,11 @@ import {
   useInscribirse,
   useMisInscripciones,
 } from '../queries/useInscripciones'
+import { ESTADOS } from '../lib/estados'
 import type { EstadoInscripcion, Inscripcion } from '../types/inscripcion'
 
 /** Roles que se inscriben a eventos; organizador y administrador los gestionan. */
 const PARTICIPANTES: readonly Rol[] = ['ESTUDIANTE', 'INVITADO', 'DOCENTE']
-
-const ESTADOS: Record<
-  Exclude<EstadoInscripcion, 'CANCELADO'>,
-  { etiqueta: string; detalle: string }
-> = {
-  INSCRITO: { etiqueta: 'Inscrito', detalle: 'Tienes un lugar en este evento.' },
-  EN_LISTA_ESPERA: {
-    etiqueta: 'En lista de espera',
-    detalle: 'El cupo está lleno. Si se libera un lugar, pasarás a inscrito.',
-  },
-  PENDIENTE: {
-    etiqueta: 'Pendiente de autorización',
-    detalle: 'Un organizador debe autorizar tu solicitud.',
-  },
-  RECHAZADO: {
-    etiqueta: 'Solicitud rechazada',
-    detalle: 'El organizador no autorizó tu solicitud.',
-  },
-}
 
 const CONFIRMACIONES: Partial<Record<EstadoInscripcion, (titulo: string) => string>> = {
   INSCRITO: (titulo) => `Quedaste inscrito en ${titulo}`,
@@ -53,19 +36,12 @@ const CONFIRMACIONES: Partial<Record<EstadoInscripcion, (titulo: string) => stri
   PENDIENTE: () => 'Tu solicitud quedó pendiente de autorización',
 }
 
-interface InscripcionEventoProps {
-  eventoId: number
-  titulo: string
-  /** El evento acepta inscripciones (no esta cerrado ni ya paso). */
-  abierta: boolean
-}
-
 /**
  * Accion de inscripcion del detalle de un evento. Sin sesion manda al login y regresa al evento; con
  * sesion inscribe o muestra el estado y permite cancelar. ms-inscripciones valida cupo, fechas y
  * traslapes: aqui solo se muestra su respuesta.
  */
-export function InscripcionEvento({ eventoId, titulo, abierta }: InscripcionEventoProps) {
+export function InscripcionEvento({ eventoId, titulo, abierta }: DatosInscripcion) {
   const sesion = useSesion()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -153,7 +129,7 @@ function EstadoActual({
   titulo: string
 }) {
   const cancelar = useCancelarInscripcion(usuarioId)
-  const estado = ESTADOS[inscripcion.estado as keyof typeof ESTADOS]
+  const estado = ESTADOS[inscripcion.estado]
   const cancelable = inscripcion.estado !== 'RECHAZADO'
 
   return (

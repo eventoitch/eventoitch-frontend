@@ -149,4 +149,37 @@ describe('router', () => {
     expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toBeInTheDocument()
     eventos.restore()
   })
+
+  it('el menu muestra todos los modulos y marca con candado los de otros roles', async () => {
+    tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
+    abrir('/panel')
+
+    expect(await screen.findByText('Mi actividad')).toBeInTheDocument()
+    expect(screen.getByText('Administración')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Agenda, sin acceso' })).toHaveAttribute(
+      'href',
+      '/panel/agenda',
+    )
+    expect(screen.getByRole('link', { name: 'Mis inscripciones' })).toBeInTheDocument()
+  })
+
+  it('un modulo de otro rol explica para quien es', async () => {
+    tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
+    abrir('/panel/agenda')
+
+    expect(await screen.findByRole('heading', { name: 'Agenda' })).toBeInTheDocument()
+    expect(
+      screen.getByText('Este módulo es solo para Organizador y Administrador.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'breadcrumb' })).toHaveTextContent('Agenda')
+  })
+
+  it('un modulo permitido que aun no tiene pantalla dice que esta en construccion', async () => {
+    tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
+    abrir('/panel/mi-qr')
+
+    expect(await screen.findByRole('heading', { name: 'Mi código QR' })).toBeInTheDocument()
+    expect(screen.getByText('En construcción')).toBeInTheDocument()
+    expect(screen.getByText('Falta la pantalla sobre ms-qr.')).toBeInTheDocument()
+  })
 })

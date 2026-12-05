@@ -61,3 +61,11 @@ async function abrirSesion(peticion: Promise<{ data: SesionResponse }>): Promise
   tokenStore.set(data.accessToken)
   return data
 }
+
+/**
+ * Asigna o restablece la contrasena de un usuario (PUT /auth/credenciales, solo ADMINISTRADOR). Es la
+ * forma de dar acceso a los usuarios que crea el administrador; cierra la sesion abierta del usuario.
+ */
+export async function asignarCredencial(usuarioId: number, password: string): Promise<void> {
+  await http.put('/auth/credenciales', { usuarioId, password })
+}

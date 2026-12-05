@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, CalendarXIcon, MapPinIcon, SunIcon, UsersIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
-import { InscripcionEvento } from '@/features/inscripciones'
 import { RUTAS_APP } from '@/shared/config/rutas'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -26,11 +26,27 @@ import { imagenDeEvento } from '../lib/imagenes-portada'
 import { useEvento } from '../queries/useEventos'
 import type { Agenda, Evento } from '../types/evento'
 
+/** Lo que la tarjeta de inscripcion necesita saber del evento. */
+export interface DatosInscripcion {
+  eventoId: number
+  titulo: string
+  /** El evento acepta inscripciones (no esta cerrado ni ya paso). */
+  abierta: boolean
+}
+
+interface EventoDetallePageProps {
+  /**
+   * Accion de inscripcion que pone la app (feature inscripciones). Llega como prop para que eventos
+   * no dependa de inscripciones: inscripciones si usa eventos ("Mis inscripciones").
+   */
+  accionInscripcion?: (datos: DatosInscripcion) => ReactNode
+}
+
 /**
  * Detalle publico de un evento (/eventos/:id): descripcion, todas sus fechas y lugares, y la tarjeta
  * de inscripcion. Se ve con o sin sesion; inscribirse pide iniciar sesion y regresa aqui.
  */
-export function EventoDetallePage() {
+export function EventoDetallePage({ accionInscripcion }: EventoDetallePageProps) {
   const id = Number(useParams().id)
   const evento = useEvento(id)
 
@@ -52,10 +68,10 @@ export function EventoDetallePage() {
       </div>
     )
   }
-  return <Detalle evento={evento.data} />
+  return <Detalle evento={evento.data} accionInscripcion={accionInscripcion} />
 }
 
-function Detalle({ evento }: { evento: Evento }) {
+function Detalle({ evento, accionInscripcion }: { evento: Evento } & EventoDetallePageProps) {
   const hoy = hoyLocal()
   const [item] = armarCatalogo([evento], hoy)
   const proxima = item?.proxima ?? null
@@ -149,11 +165,11 @@ function Detalle({ evento }: { evento: Evento }) {
                     </li>
                   )}
                 </ul>
-                <InscripcionEvento
-                  eventoId={evento.idEvento}
-                  titulo={evento.titulo}
-                  abierta={eventoAbierto(evento, hoy)}
-                />
+                {accionInscripcion?.({
+                  eventoId: evento.idEvento,
+                  titulo: evento.titulo,
+                  abierta: eventoAbierto(evento, hoy),
+                })}
                 {item?.proxima && (
                   <>
                     <Separator />

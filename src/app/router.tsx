@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import {
   CargandoSesion,
@@ -9,10 +10,29 @@ import {
   cargarSesionInicial,
 } from '@/features/auth'
 import { CatalogoPage, EventoDetallePage } from '@/features/eventos'
+import { InscripcionEvento, MisInscripcionesPage } from '@/features/inscripciones'
+import { UsuariosAdminPage } from '@/features/usuarios'
 import { RUTAS_APP } from '@/shared/config/rutas'
 import App from './App'
 import { AppLayout, type HandleRuta } from './layout/app-layout'
 import { PublicLayout } from './layout/public-layout'
+import { MODULOS } from './modulos/modulos'
+import { PantallaModulo } from './modulos/pantalla-modulo'
+
+/** Pantallas ya construidas de los modulos del panel; las demas muestran "En construccion". */
+const PANTALLAS: Partial<Record<string, ReactNode>> = {
+  'mis-inscripciones': <MisInscripcionesPage />,
+  usuarios: <UsuariosAdminPage />,
+}
+
+/** Una ruta por modulo del panel (Inicio y Eventos tienen la suya), con su titulo en el breadcrumb. */
+function rutasDeModulos(): RouteObject[] {
+  return MODULOS.filter((m) => m.ruta.startsWith(`${RUTAS_APP.panel}/`)).map((modulo) => ({
+    path: modulo.ruta,
+    element: <PantallaModulo modulo={modulo}>{PANTALLAS[modulo.id]}</PantallaModulo>,
+    handle: { titulo: modulo.titulo } satisfies HandleRuta,
+  }))
+}
 
 /**
  * La ruta raiz recupera la sesion antes de mostrar cualquier pagina, para que una recarga no
@@ -31,7 +51,12 @@ export const rutas: RouteObject[] = [
         element: <PublicLayout />,
         children: [
           { path: RUTAS_APP.catalogo, element: <CatalogoPage /> },
-          { path: RUTAS_APP.evento, element: <EventoDetallePage /> },
+          {
+            path: RUTAS_APP.evento,
+            element: (
+              <EventoDetallePage accionInscripcion={(datos) => <InscripcionEvento {...datos} />} />
+            ),
+          },
         ],
       },
       { path: RUTAS_AUTH.login, element: <LoginPage /> },
@@ -48,6 +73,7 @@ export const rutas: RouteObject[] = [
                 element: <App />,
                 handle: { titulo: 'Inicio' } satisfies HandleRuta,
               },
+              ...rutasDeModulos(),
             ],
           },
         ],

@@ -7,7 +7,6 @@ import { descargarIcs } from '../lib/ics'
 
 interface AgregarCalendarioProps {
   item: EventoCatalogo
-  /** Boton con texto (portada) o solo icono con tooltip (tarjetas). */
   conTexto?: boolean
   className?: string
 }

@@ -51,6 +51,10 @@ export function armarCatalogo(eventos: Evento[], hoy: string): EventoCatalogo[] 
   return catalogo.sort(compararPorFecha)
 }
 
+/** Proxima programacion de un evento (la mas cercana que no ha terminado), o null. */
+export const proximaDe = (evento: Evento, hoy: string) =>
+  evento.agendas ? proximaProgramacion(evento.agendas, hoy) : null
+
 function proximaProgramacion(agendas: Agenda[], hoy: string): Agenda | null {
   const vigentes = agendas.filter((agenda) => terminaEl(agenda) >= hoy)
   vigentes.sort((a, b) => momento(a).localeCompare(momento(b)))
