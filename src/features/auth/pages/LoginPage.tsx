@@ -1,4 +1,5 @@
 import { Navigate, useLocation } from 'react-router'
+import { RUTAS_APP } from '@/shared/config/rutas'
 import { LoginForm } from '../components/login-form'
 import { useSesion } from '../hooks/useSesion'
 
@@ -17,7 +18,7 @@ export function LoginPage() {
   const estado = (useLocation().state ?? {}) as EstadoLogin
 
   if (sesion) {
-    return <Navigate to={estado.desde ?? '/'} replace />
+    return <Navigate to={estado.desde ?? RUTAS_APP.panel} replace />
   }
   return (
     <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">

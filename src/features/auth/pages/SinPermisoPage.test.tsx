@@ -14,6 +14,6 @@ describe('SinPermisoPage', () => {
 
     expect(screen.getByText(/Tu cuenta de estudiante no puede ver esta página/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: 'Ir al inicio' }))
-    expect(screen.getByText('ruta /')).toBeInTheDocument()
+    expect(screen.getByText('ruta /panel')).toBeInTheDocument()
   })
 })

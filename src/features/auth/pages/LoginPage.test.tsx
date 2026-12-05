@@ -74,10 +74,10 @@ describe('LoginPage', () => {
     expect(screen.getByText('Tu sesión terminó. Inicia sesión de nuevo.')).toBeInTheDocument()
   })
 
-  it('con una sesion abierta manda al inicio', () => {
+  it('con una sesion abierta manda al panel', () => {
     tokenStore.set(token)
     renderPagina('/login', <LoginPage />)
-    expect(screen.getByText('ruta /')).toBeInTheDocument()
+    expect(screen.getByText('ruta /panel')).toBeInTheDocument()
   })
 
   it('pasa al registro con la transicion hacia adelante', async () => {

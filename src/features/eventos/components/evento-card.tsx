@@ -1,0 +1,91 @@
+import { CalendarClockIcon, ClockIcon, MapPinIcon, SunIcon, UsersIcon } from 'lucide-react'
+import { useId } from 'react'
+import { Badge } from '@/shared/ui/badge'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
+import type { EventoCatalogo } from '../lib/catalogo'
+import { hastaCuando, horario, partesFecha } from '../lib/formato'
+import type { EstadoEvento } from '../types/evento'
+
+/** Estados que el publico debe notar; PROGRAMADO y MANTENIDO no llevan aviso. */
+const AVISOS: Partial<Record<EstadoEvento, string>> = {
+  EN_RIESGO: 'Por confirmar por clima',
+  REPROGRAMADO: 'Reprogramado',
+  CAMBIO_UBICACION: 'Cambió de lugar',
+}
+
+/**
+ * Tarjeta del catalogo. La fecha va en un bloque de calendario a la izquierda porque es lo primero
+ * que se busca al elegir un evento; el resto (horario, lugar, cupo) va en una lista compacta.
+ */
+export function EventoCard({ item }: { item: EventoCatalogo }) {
+  const { evento, proxima } = item
+  const idTitulo = useId()
+  const aviso = AVISOS[evento.estado]
+  const hasta = proxima && hastaCuando(proxima)
+
+  return (
+    <article aria-labelledby={idTitulo} className="h-full">
+      <Card className="h-full">
+        <CardHeader className="flex flex-row items-start gap-4">
+          {proxima && <BloqueFecha fecha={proxima.fechaInicio} />}
+          <div className="flex min-w-0 flex-col gap-1.5">
+            {aviso && (
+              <Badge variant="outline" className="w-fit">
+                {aviso}
+              </Badge>
+            )}
+            <CardTitle>
+              <h3 id={idTitulo} className="text-base leading-snug text-balance">
+                {evento.titulo}
+              </h3>
+            </CardTitle>
+            {evento.descripcion && (
+              <CardDescription className="line-clamp-2">{evento.descripcion}</CardDescription>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent className="mt-auto">
+          <ul className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+            {proxima ? (
+              <>
+                <Dato icono={ClockIcon}>
+                  {horario(proxima)}
+                  {hasta && <span> · {hasta}</span>}
+                </Dato>
+                {proxima.nombreEspacio && <Dato icono={MapPinIcon}>{proxima.nombreEspacio}</Dato>}
+              </>
+            ) : (
+              <Dato icono={CalendarClockIcon}>Fecha por confirmar</Dato>
+            )}
+            {evento.cupoMaximo !== null && (
+              <Dato icono={UsersIcon}>Cupo de {evento.cupoMaximo}</Dato>
+            )}
+            {evento.esAlAireLibre && <Dato icono={SunIcon}>Al aire libre</Dato>}
+          </ul>
+        </CardContent>
+      </Card>
+    </article>
+  )
+}
+
+function BloqueFecha({ fecha }: { fecha: string }) {
+  const { mes, dia, diaSemana } = partesFecha(fecha)
+  return (
+    <div
+      className="flex w-14 shrink-0 flex-col overflow-hidden rounded-lg border text-center"
+      title={diaSemana}
+    >
+      <span className="bg-primary py-0.5 text-xs font-medium text-primary-foreground">{mes}</span>
+      <span className="py-1 text-2xl leading-none font-semibold tabular-nums">{dia}</span>
+    </div>
+  )
+}
+
+function Dato({ icono: Icono, children }: { icono: typeof ClockIcon; children: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-2">
+      <Icono className="size-4 shrink-0" aria-hidden />
+      <span className="truncate">{children}</span>
+    </li>
+  )
+}

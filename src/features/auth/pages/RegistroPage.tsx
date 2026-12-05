@@ -1,4 +1,5 @@
 import { Navigate } from 'react-router'
+import { RUTAS_APP } from '@/shared/config/rutas'
 import { SignupForm } from '../components/signup-form'
 import { useSesion } from '../hooks/useSesion'
 
@@ -6,7 +7,7 @@ import { useSesion } from '../hooks/useSesion'
 export function RegistroPage() {
   const sesion = useSesion()
   if (sesion) {
-    return <Navigate to="/" replace />
+    return <Navigate to={RUTAS_APP.panel} replace />
   }
   return (
     <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">

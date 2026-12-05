@@ -68,7 +68,7 @@ describe('RegistroPage', () => {
     const usuario = await llenarFormulario()
     await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
-    expect(await screen.findByText('ruta /')).toBeInTheDocument()
+    expect(await screen.findByText('ruta /panel')).toBeInTheDocument()
     expect(JSON.parse(api.history.post[0].data)).toEqual({
       nombre: 'Ana',
       apellidos: 'López Ruiz',

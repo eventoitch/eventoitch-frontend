@@ -38,19 +38,19 @@ describe('router', () => {
     expect(await screen.findByRole('heading', { name: 'Crea tu cuenta' })).toBeInTheDocument()
   })
 
-  it('sin sesion, el inicio manda al login', async () => {
-    abrir('/')
+  it('sin sesion, el panel manda al login', async () => {
+    abrir('/panel')
     expect(await screen.findByRole('heading', { name: 'Bienvenido' })).toBeInTheDocument()
   })
 
-  it('con sesion, el inicio se muestra dentro del menu lateral', async () => {
+  it('con sesion, el panel se muestra dentro del menu lateral', async () => {
     tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
-    abrir('/')
+    abrir('/panel')
 
     expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument()
     // El BreadcrumbPage de shadcn tambien tiene role="link"; el del menu es el <a>.
     const enlaces = screen.getAllByRole('link', { name: 'Inicio' })
-    expect(enlaces.find((enlace) => enlace.tagName === 'A')).toHaveAttribute('href', '/')
+    expect(enlaces.find((enlace) => enlace.tagName === 'A')).toHaveAttribute('href', '/panel')
     expect(screen.getByRole('navigation', { name: 'breadcrumb' })).toHaveTextContent('Inicio')
     expect(screen.getByRole('button', { name: /ana@itch.edu.mx/ })).toBeInTheDocument()
   })
@@ -69,7 +69,7 @@ describe('router', () => {
     })
     usuarios.onGet('/usuarios/7/fotografia').reply(200, new Blob(['png'], { type: 'image/png' }))
     tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
-    abrir('/')
+    abrir('/panel')
 
     expect(
       await screen.findByRole('button', { name: /Ana López Ramírez.*ana@itch.edu.mx/ }),
@@ -95,7 +95,7 @@ describe('router', () => {
       tipoUsuario: 'ESTUDIANTE',
     })
     tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
-    abrir('/')
+    abrir('/panel')
     const usuario = userEvent.setup()
 
     await usuario.click(await screen.findByRole('button', { name: /Ana López Ramírez/ }))
@@ -103,5 +103,28 @@ describe('router', () => {
 
     expect(await screen.findByRole('dialog', { name: 'Ana López Ramírez' })).toBeInTheDocument()
     usuarios.restore()
+  })
+
+  it('sin sesion, "/" muestra el catalogo con iniciar sesion y crear cuenta', async () => {
+    const eventos = new MockAdapter(http)
+    eventos.onGet('/eventos/buscar').reply(200, [])
+    abrir('/')
+
+    expect(await screen.findByRole('heading', { name: 'Próximos eventos' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/registro')
+    eventos.restore()
+  })
+
+  it('con sesion, "/" muestra el catalogo con el acceso al panel', async () => {
+    const eventos = new MockAdapter(http)
+    eventos.onGet('/eventos/buscar').reply(200, [])
+    tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
+    abrir('/')
+
+    expect(await screen.findByRole('heading', { name: 'Próximos eventos' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ir a mi panel' })).toHaveAttribute('href', '/panel')
+    expect(screen.queryByRole('link', { name: 'Iniciar sesión' })).not.toBeInTheDocument()
+    eventos.restore()
   })
 })

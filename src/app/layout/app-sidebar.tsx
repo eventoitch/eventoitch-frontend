@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { NavUser } from '@/features/auth'
 import { PerfilDialog, useCuentaActual } from '@/features/usuarios'
 import { NavMain } from '@/shared/components/nav-main'
+import { RUTAS_APP } from '@/shared/config/rutas'
 import {
   Sidebar,
   SidebarContent,
@@ -32,7 +33,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild tooltip="EventoITCH">
-              <Link to="/">
+              <Link to={RUTAS_APP.catalogo}>
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                   <IdCardIcon className="size-4" />
                 </div>

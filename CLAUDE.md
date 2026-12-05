@@ -58,6 +58,13 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   `NavProjects` (EventoITCH no tiene equipos ni proyectos). Las entradas del menu van en
   `src/app/layout/navegacion.ts` y el titulo del breadcrumb en el `handle` de cada ruta
   (`{ titulo }`). `TooltipProvider` envuelve la app en `main.tsx` y los helpers de prueba.
+- **Rutas:** `/` es el catalogo publico de eventos (`PublicLayout`, se ve con o sin sesion) y el area
+  con sesion vive bajo `/panel` (`AppLayout` con el menu lateral). Constantes en
+  `src/shared/config/rutas.ts` (`RUTAS_APP`); tras iniciar sesion o registrarse se entra al panel.
+- **Catalogo:** feature `eventos` sobre `GET /eventos/buscar` (publico en ms-eventos). El servicio no
+  filtra por fecha ni pagina: `lib/catalogo.ts` deja los eventos presentes y futuros, los ordena,
+  busca y filtra por fecha en el cliente. `agendas: null` significa que ms-eventos no pudo consultar
+  a ms-agenda: el evento se muestra con "Fecha por confirmar".
 - **Formularios compartidos:** `src/shared/lib/formularios.ts` tiene las reglas que se repiten
   (`textoRequerido`, `telefonoOpcional`), la nota de obligatorios y `marcarErroresDeCampo` para los
   errores por campo del servidor. Las reglas siguen a los DTO del backend.

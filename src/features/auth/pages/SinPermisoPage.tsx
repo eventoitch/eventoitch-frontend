@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { RUTAS_APP } from '@/shared/config/rutas'
 import { Button } from '@/shared/ui/button'
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/shared/ui/card'
 import { useSesion } from '../hooks/useSesion'
@@ -23,7 +24,7 @@ export function SinPermisoPage() {
           </CardHeader>
           <CardFooter>
             <Button asChild className="w-full">
-              <Link to="/">Ir al inicio</Link>
+              <Link to={RUTAS_APP.panel}>Ir al inicio</Link>
             </Button>
           </CardFooter>
         </Card>
