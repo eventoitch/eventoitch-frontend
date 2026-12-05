@@ -3,9 +3,7 @@ import { Badge } from '@/shared/ui/badge'
 import { etiquetaTemporal, type EventoCatalogo } from '../lib/catalogo'
 import { horario, partesFecha } from '../lib/formato'
 import { AgregarCalendario } from './agregar-calendario'
-
-/** PENDIENTE: reemplazar por la imagen propia de la portada (prompt de Gemini en la bitacora). */
-const IMAGEN_PORTADA = '/panel-login.webp'
+import { CarruselPortada } from './carrusel-portada'
 
 interface PortadaProps {
   destacado: EventoCatalogo | undefined
@@ -48,13 +46,9 @@ export function Portada({ destacado, vigentes, estaSemana, hoy }: PortadaProps) 
 function Destacado({ item, hoy }: { item: EventoCatalogo | undefined; hoy: string }) {
   const agenda = item?.proxima
   return (
-    <div className="relative isolate flex min-h-72 overflow-hidden rounded-2xl bg-muted sm:min-h-80">
-      <img
-        src={IMAGEN_PORTADA}
-        alt=""
-        className="absolute inset-0 -z-10 size-full object-cover object-[center_55%]"
-      />
-      <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-black/45 to-black/5" />
+    <div className="relative isolate flex min-h-96 overflow-hidden rounded-2xl bg-muted sm:min-h-80">
+      <CarruselPortada />
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-black/45 to-black/10" />
       {item && agenda ? (
         <section
           aria-label="Próximo evento"

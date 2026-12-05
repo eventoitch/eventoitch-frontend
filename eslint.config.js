@@ -84,8 +84,8 @@ export default defineConfig([
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
-    // Hooks generados por shadcn (use-mobile): se dejan identicos a la CLI, como src/shared/ui.
-    files: ['src/shared/hooks/**/*.ts'],
+    // Codigo generado por shadcn (ui/ y hooks/ como use-mobile o el Carousel): se deja identico a la CLI.
+    files: ['src/shared/hooks/**/*.ts', 'src/shared/ui/**/*.tsx'],
     rules: { 'react-hooks/set-state-in-effect': 'off' },
   },
 ])

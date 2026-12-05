@@ -23,3 +23,16 @@ window.matchMedia ??= (query: string) =>
 // jsdom no implementa URL.createObjectURL; la fotografia del perfil se muestra desde un Blob.
 URL.createObjectURL ??= () => 'blob:prueba'
 URL.revokeObjectURL ??= () => {}
+
+// jsdom no implementa IntersectionObserver; el carrusel (Embla) lo usa para saber que imagen se ve.
+globalThis.IntersectionObserver ??= class {
+  readonly root = null
+  readonly rootMargin = ''
+  readonly thresholds = []
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return []
+  }
+} as unknown as typeof IntersectionObserver

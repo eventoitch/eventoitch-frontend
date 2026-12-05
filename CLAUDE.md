@@ -68,7 +68,10 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
 - **Catalogo (diseno):** portada con el proximo evento (`components/portada.tsx`), barra de filtros
   (busqueda con `InputGroup`, periodos con `ToggleGroup`, Date Picker = `Popover` + `Calendar` con
   locale `es`, `Switch` de aire libre), eventos agrupados por mes y "Agregar a mi calendario" (.ics) con
-  toast. PENDIENTE: imagen propia de la portada (`IMAGEN_PORTADA`).
+  toast. El fondo de la portada es un `Carousel` de shadcn (Embla, plugins autoplay y fade) con las
+  imagenes de `lib/imagenes-portada.ts` y controles propios en espanol.
+- **Imagenes:** en `public/` solo WebP optimizado (`sips -Z` + `cwebp`, ~1200 px); los originales
+  de Gemini no se suben porque `public/` se copia entero al build.
 - **Toasts:** `sonner` de shadcn a traves de `shared/components/toaster.tsx`, que le pasa el tema de
   nuestro `ThemeProvider` (el generado usa `next-themes`). Se usa `toast` de `sonner`.
 - **Formularios compartidos:** `src/shared/lib/formularios.ts` tiene las reglas que se repiten
