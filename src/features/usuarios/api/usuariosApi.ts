@@ -9,11 +9,11 @@ export async function obtenerPerfil(): Promise<Usuario> {
 }
 
 /**
- * Edita nombre, apellidos y telefono propios (PATCH /usuarios/me). El telefono vacio no se envia:
- * ms-usuarios toma un campo ausente como "sin cambio".
+ * Edita nombre, apellidos y telefono propios (PATCH /usuarios/me). El telefono se manda siempre:
+ * vacio ("") le pide a ms-usuarios que lo quite.
  */
-export async function actualizarPerfil({ telefono, ...datos }: PerfilForm): Promise<Usuario> {
-  const { data } = await http.patch('/usuarios/me', telefono ? { ...datos, telefono } : datos)
+export async function actualizarPerfil(datos: PerfilForm): Promise<Usuario> {
+  const { data } = await http.patch('/usuarios/me', datos)
   return usuarioSchema.parse(data)
 }
 

@@ -60,6 +60,26 @@ describe('PerfilDialog', () => {
     })
   })
 
+  it('quitar el telefono lo envia vacio para que el servidor lo borre', async () => {
+    await abrirPerfil()
+    api.onPatch('/usuarios/me').reply(200, { ...ANA, telefono: null })
+    const usuario = userEvent.setup()
+
+    await usuario.clear(campo('Teléfono \\(opcional\\)'))
+    await usuario.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    await vi.waitFor(() => expect(api.history.patch).toHaveLength(1))
+    expect(JSON.parse(api.history.patch[0].data)).toMatchObject({ telefono: '' })
+  })
+
+  it('abre el cambio de contrasena', async () => {
+    await abrirPerfil()
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Cambiar contraseña' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Cambiar contraseña' })).toBeInTheDocument()
+  })
+
   it('cancelar cierra sin guardar', async () => {
     const { alCambiar } = await abrirPerfil()
     const usuario = userEvent.setup()

@@ -1,5 +1,6 @@
-import { XIcon } from 'lucide-react'
-import { tituloRol } from '@/features/auth'
+import { KeyRoundIcon, XIcon } from 'lucide-react'
+import { useState } from 'react'
+import { CambiarPasswordDialog, tituloRol } from '@/features/auth'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { NOTA_OBLIGATORIOS } from '@/shared/lib/formularios'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -126,6 +127,8 @@ function Perfil({ usuario, alGuardar }: { usuario: Usuario; alGuardar: () => voi
           </div>
           <PerfilForm id={ID_FORMULARIO} usuario={usuario} alGuardar={alGuardar} />
         </section>
+        <Separator />
+        <Seguridad />
       </div>
       <DialogFooter className="mx-0 mb-0">
         <DialogClose asChild>
@@ -146,5 +149,25 @@ function Dato({ termino, valor }: { termino: string; valor: string }) {
       <dt className="text-muted-foreground">{termino}</dt>
       <dd className="font-medium">{valor}</dd>
     </div>
+  )
+}
+
+/** Renglon de seguridad: abre el cambio de contrasena en un dialogo aparte. */
+function Seguridad() {
+  const [abierto, setAbierto] = useState(false)
+  return (
+    <section className="grid gap-4 sm:grid-cols-[10rem_1fr] sm:gap-6">
+      <div className="flex flex-col gap-1 text-sm">
+        <h3 className="font-medium">Seguridad</h3>
+        <p className="text-muted-foreground">Tu contraseña para iniciar sesión.</p>
+      </div>
+      <div className="flex items-start">
+        <Button variant="outline" onClick={() => setAbierto(true)}>
+          <KeyRoundIcon data-icon="inline-start" />
+          Cambiar contraseña
+        </Button>
+      </div>
+      <CambiarPasswordDialog open={abierto} onOpenChange={setAbierto} />
+    </section>
   )
 }

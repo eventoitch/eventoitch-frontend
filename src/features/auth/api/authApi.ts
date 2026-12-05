@@ -1,4 +1,5 @@
 import { http, tokenStore, type SesionResponse } from '@/shared/api'
+import type { CambioPasswordForm } from '../schemas/cambioPasswordSchema'
 import type { LoginForm } from '../schemas/loginSchema'
 import type { RegistroForm } from '../schemas/registroSchema'
 
@@ -33,6 +34,17 @@ export async function registrar(datos: RegistroForm): Promise<SesionResponse> {
   return abrirSesion(
     http.post<SesionResponse>('/auth/registro', telefono ? { ...cuerpo, telefono } : cuerpo),
   )
+}
+
+/**
+ * Cambia la contrasena del usuario de la sesion. ms-autenticacion devuelve una sesion nueva (y cierra
+ * la de otros dispositivos), asi que se guarda el access token nuevo igual que al iniciar sesion.
+ */
+export async function cambiarPassword({
+  passwordActual,
+  passwordNueva,
+}: CambioPasswordForm): Promise<SesionResponse> {
+  return abrirSesion(http.put<SesionResponse>('/auth/password', { passwordActual, passwordNueva }))
 }
 
 /** Cierra la sesion: ms-autenticacion invalida el refresh y borra su cookie. */

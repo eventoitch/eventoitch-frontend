@@ -1,4 +1,5 @@
 export { login, logout, registrar, type LoginRequest } from './api/authApi'
+export { CambiarPasswordDialog } from './components/cambiar-password-dialog'
 export { CargandoSesion } from './components/CargandoSesion'
 export { NavUser, type AccionCuenta } from './components/nav-user'
 export { RutaPrivada } from './components/RutaPrivada'
