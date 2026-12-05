@@ -1,4 +1,6 @@
 import { ClockIcon, MapPinIcon } from 'lucide-react'
+import { Link } from 'react-router'
+import { rutaEvento } from '@/shared/config/rutas'
 import { Badge } from '@/shared/ui/badge'
 import { etiquetaTemporal, type EventoCatalogo } from '../lib/catalogo'
 import { horario, partesFecha } from '../lib/formato'
@@ -60,7 +62,14 @@ function Destacado({ item, hoy }: { item: EventoCatalogo | undefined; hoy: strin
               <Badge className="bg-white text-black">{etiquetaTemporal(agenda, hoy)}</Badge>
             )}
           </div>
-          <h2 className="text-2xl font-semibold text-balance sm:text-3xl">{item.evento.titulo}</h2>
+          <h2 className="text-2xl font-semibold text-balance sm:text-3xl">
+            <Link
+              to={rutaEvento(item.evento.idEvento)}
+              className="underline-offset-4 outline-none hover:underline focus-visible:underline"
+            >
+              {item.evento.titulo}
+            </Link>
+          </h2>
           <ul className="flex flex-col gap-1 text-sm text-white/85 sm:flex-row sm:gap-4">
             <li className="flex items-center gap-1.5 first-letter:uppercase">
               {fechaLarga(agenda.fechaInicio)}

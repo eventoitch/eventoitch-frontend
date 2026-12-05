@@ -8,7 +8,7 @@ import {
   SinPermisoPage,
   cargarSesionInicial,
 } from '@/features/auth'
-import { CatalogoPage } from '@/features/eventos'
+import { CatalogoPage, EventoDetallePage } from '@/features/eventos'
 import { RUTAS_APP } from '@/shared/config/rutas'
 import App from './App'
 import { AppLayout, type HandleRuta } from './layout/app-layout'
@@ -29,7 +29,10 @@ export const rutas: RouteObject[] = [
     children: [
       {
         element: <PublicLayout />,
-        children: [{ path: RUTAS_APP.catalogo, element: <CatalogoPage /> }],
+        children: [
+          { path: RUTAS_APP.catalogo, element: <CatalogoPage /> },
+          { path: RUTAS_APP.evento, element: <EventoDetallePage /> },
+        ],
       },
       { path: RUTAS_AUTH.login, element: <LoginPage /> },
       { path: RUTAS_AUTH.registro, element: <RegistroPage /> },

@@ -131,4 +131,22 @@ describe('router', () => {
     expect(screen.queryByRole('link', { name: 'Iniciar sesión' })).not.toBeInTheDocument()
     eventos.restore()
   })
+
+  it('el detalle de un evento es publico', async () => {
+    const eventos = new MockAdapter(http)
+    eventos.onGet('/eventos/5').reply(200, {
+      idEvento: 5,
+      titulo: 'Hackathon',
+      descripcion: null,
+      cupoMaximo: 60,
+      esAlAireLibre: false,
+      estado: 'PROGRAMADO',
+      agendas: null,
+    })
+    abrir('/eventos/5')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hackathon' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toBeInTheDocument()
+    eventos.restore()
+  })
 })

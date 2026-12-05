@@ -1,5 +1,7 @@
 import { CalendarClockIcon, ClockIcon, MapPinIcon, SunIcon, UsersIcon } from 'lucide-react'
 import { useId } from 'react'
+import { Link } from 'react-router'
+import { rutaEvento } from '@/shared/config/rutas'
 import { Badge } from '@/shared/ui/badge'
 import {
   Card,
@@ -10,16 +12,10 @@ import {
   CardTitle,
 } from '@/shared/ui/card'
 import { etiquetaTemporal, type EventoCatalogo } from '../lib/catalogo'
-import { hastaCuando, horario, partesFecha } from '../lib/formato'
-import type { EstadoEvento } from '../types/evento'
+import { AVISOS } from '../lib/avisos'
+import { hastaCuando, horario } from '../lib/formato'
 import { AgregarCalendario } from './agregar-calendario'
-
-/** Estados que el publico debe notar; PROGRAMADO y MANTENIDO no llevan aviso. */
-const AVISOS: Partial<Record<EstadoEvento, string>> = {
-  EN_RIESGO: 'Por confirmar por clima',
-  REPROGRAMADO: 'Reprogramado',
-  CAMBIO_UBICACION: 'Cambió de lugar',
-}
+import { BloqueFecha } from './bloque-fecha'
 
 /**
  * Tarjeta del catalogo. La fecha va en un bloque de calendario porque es lo primero que se busca;
@@ -35,7 +31,7 @@ export function EventoCard({ item, hoy }: { item: EventoCatalogo; hoy: string })
 
   return (
     <article aria-labelledby={idTitulo} className="h-full">
-      <Card className="h-full gap-4 transition-shadow hover:shadow-md">
+      <Card className="relative h-full gap-4 transition-shadow focus-within:ring-2 focus-within:ring-ring/50 hover:shadow-md">
         <CardHeader className="flex flex-row items-start gap-4">
           {proxima ? (
             <BloqueFecha fecha={proxima.fechaInicio} resaltar={cuando !== null} />
@@ -59,7 +55,13 @@ export function EventoCard({ item, hoy }: { item: EventoCatalogo; hoy: string })
             )}
             <CardTitle>
               <h3 id={idTitulo} className="text-base leading-snug text-balance">
-                {evento.titulo}
+                {/* El enlace cubre toda la tarjeta (::after); el boton de calendario queda encima. */}
+                <Link
+                  to={rutaEvento(evento.idEvento)}
+                  className="outline-none after:absolute after:inset-0 after:rounded-xl"
+                >
+                  {evento.titulo}
+                </Link>
               </h3>
             </CardTitle>
             {evento.descripcion && (
@@ -91,28 +93,10 @@ export function EventoCard({ item, hoy }: { item: EventoCatalogo; hoy: string })
               </>
             )}
           </span>
-          <AgregarCalendario item={item} />
+          <AgregarCalendario item={item} className="relative z-10" />
         </CardFooter>
       </Card>
     </article>
-  )
-}
-
-function BloqueFecha({ fecha, resaltar }: { fecha: string; resaltar: boolean }) {
-  const { mes, dia, diaSemana } = partesFecha(fecha)
-  return (
-    <div
-      className="flex w-14 shrink-0 flex-col overflow-hidden rounded-lg border bg-background text-center"
-      title={diaSemana}
-    >
-      <span
-        data-resaltar={resaltar}
-        className="bg-muted py-0.5 text-xs font-medium text-muted-foreground data-[resaltar=true]:bg-primary data-[resaltar=true]:text-primary-foreground"
-      >
-        {mes}
-      </span>
-      <span className="py-1.5 text-2xl leading-none font-semibold tabular-nums">{dia}</span>
-    </div>
   )
 }
 

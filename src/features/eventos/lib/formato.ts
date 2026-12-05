@@ -30,3 +30,12 @@ export function hastaCuando(agenda: Agenda) {
   const { dia, mes } = partesFecha(agenda.fechaFin)
   return `Hasta el ${dia} ${mes}`
 }
+
+const COMPLETA = new Intl.DateTimeFormat('es-MX', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+})
+
+/** "sábado 14 de marzo" */
+export const fechaCompleta = (iso: string) => COMPLETA.format(fechaLocal(iso)).replace(',', '')

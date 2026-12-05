@@ -74,6 +74,13 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   de Gemini no se suben porque `public/` se copia entero al build.
 - **Toasts:** `sonner` de shadcn a traves de `shared/components/toaster.tsx`, que le pasa el tema de
   nuestro `ThemeProvider` (el generado usa `next-themes`). Se usa `toast` de `sonner`.
+- **Detalle de evento:** `/eventos/:id` publico (`EventoDetallePage`): cabecera con imagen
+  (`imagenDeEvento`: al aire libre o interior, estable por id), descripcion, todas las programaciones y
+  tarjeta de inscripcion. Las tarjetas del catalogo enlazan con un `::after` que cubre la tarjeta.
+- **Inscripciones:** feature `inscripciones` sobre ms-inscripciones (`POST /inscripciones`,
+  `GET /inscripciones/estudiante/{id}`, `DELETE /inscripciones/{id}`). `InscripcionEvento`: sin sesion
+  manda al login con `state.desde`; solo ESTUDIANTE, INVITADO y DOCENTE se inscriben; el servicio valida
+  cupo, fechas y traslapes y el front muestra su respuesta (toast segun el estado).
 - **Formularios compartidos:** `src/shared/lib/formularios.ts` tiene las reglas que se repiten
   (`textoRequerido`, `telefonoOpcional`), la nota de obligatorios y `marcarErroresDeCampo` para los
   errores por campo del servidor. Las reglas siguen a los DTO del backend.

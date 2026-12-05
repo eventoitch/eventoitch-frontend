@@ -5,19 +5,26 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { Toaster } from '@/shared/components/toaster'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 
-/** Muestra la ruta a la que se navego, para comprobar redirecciones. */
+/** Muestra la ruta a la que se navego (y de donde venia), para comprobar redirecciones. */
 function RutaActual() {
-  const { pathname } = useLocation()
-  return <p>ruta {pathname}</p>
+  const { pathname, state } = useLocation()
+  const desde = (state as { desde?: string } | null)?.desde
+  return (
+    <p>
+      ruta {pathname}
+      {desde && ` desde ${desde}`}
+    </p>
+  )
 }
 
 interface Opciones {
-  ruta: string
   state?: unknown
+  /** Patron de la ruta cuando lleva parametros, por ejemplo "/eventos/:id". */
+  patron?: string
 }
 
 /** Monta una pagina en su ruta con router, React Query, tooltips y toasts, como en la app. */
-export function renderPagina(ruta: string, pagina: ReactNode, { state }: Partial<Opciones> = {}) {
+export function renderPagina(ruta: string, pagina: ReactNode, { state, patron }: Opciones = {}) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
@@ -26,7 +33,7 @@ export function renderPagina(ruta: string, pagina: ReactNode, { state }: Partial
       <TooltipProvider>
         <MemoryRouter initialEntries={[{ pathname: ruta, state }]}>
           <Routes>
-            <Route path={ruta} element={pagina} />
+            <Route path={patron ?? ruta} element={pagina} />
             <Route path="*" element={<RutaActual />} />
           </Routes>
         </MemoryRouter>

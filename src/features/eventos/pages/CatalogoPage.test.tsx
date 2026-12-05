@@ -58,6 +58,16 @@ describe('CatalogoPage', () => {
     expect(screen.queryByText('Cancelado')).not.toBeInTheDocument()
   })
 
+  it('cada tarjeta lleva al detalle del evento', async () => {
+    await abrirCatalogo([evento(7, 'Hackathon', '2099-03-14')])
+    const tarjeta = await within(listado()).findByRole('article', { name: 'Hackathon' })
+
+    expect(within(tarjeta).getByRole('link', { name: 'Hackathon' })).toHaveAttribute(
+      'href',
+      '/eventos/7',
+    )
+  })
+
   it('destaca el proximo evento en la portada', async () => {
     await abrirCatalogo([evento(1, 'Torneo', '2099-04-01'), evento(2, 'Hackathon', '2099-03-14')])
 

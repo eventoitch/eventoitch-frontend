@@ -10,3 +10,9 @@ export async function buscarEventos(): Promise<Evento[]> {
   const { data } = await http.get('/eventos/buscar')
   return z.array(eventoSchema).parse(data)
 }
+
+/** Un evento por id (GET /eventos/{id}, publico). */
+export async function obtenerEvento(id: number): Promise<Evento> {
+  const { data } = await http.get(`/eventos/${id}`)
+  return eventoSchema.parse(data)
+}

@@ -3,6 +3,7 @@ import {
   agruparPorMes,
   armarCatalogo,
   etiquetaTemporal,
+  eventoAbierto,
   filtrarCatalogo,
   type FiltrosCatalogo,
 } from './catalogo'
@@ -174,5 +175,20 @@ describe('etiquetaTemporal', () => {
       etiquetaTemporal(agenda({ fechaInicio: '2026-12-01', fechaFin: '2026-12-09' }), HOY),
     ).toBe('En curso')
     expect(etiquetaTemporal(agenda({ fechaInicio: '2026-12-20' }), HOY)).toBeNull()
+  })
+})
+
+describe('eventoAbierto', () => {
+  it('acepta inscripciones si no esta cerrado y le queda alguna fecha', () => {
+    expect(eventoAbierto(evento({}), HOY)).toBe(true)
+    expect(eventoAbierto(evento({ estado: 'CANCELADO' }), HOY)).toBe(false)
+    expect(eventoAbierto(evento({ agendas: [agenda({ fechaInicio: '2026-11-01' })] }), HOY)).toBe(
+      false,
+    )
+    expect(eventoAbierto(evento({ agendas: [] }), HOY)).toBe(false)
+  })
+
+  it('sin agenda consultable deja decidir al servidor', () => {
+    expect(eventoAbierto(evento({ agendas: null }), HOY)).toBe(true)
   })
 })

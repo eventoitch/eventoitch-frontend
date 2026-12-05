@@ -64,6 +64,15 @@ function compararPorFecha(a: EventoCatalogo, b: EventoCatalogo) {
   return a.evento.titulo.localeCompare(b.evento.titulo)
 }
 
+/**
+ * El evento recibe inscripciones: no esta cancelado ni finalizado y le queda alguna fecha. Si la agenda
+ * no se pudo consultar (null) no se sabe, y decide ms-inscripciones, que valida las fechas.
+ */
+export function eventoAbierto(evento: Evento, hoy: string) {
+  if (ESTADOS_CERRADOS.includes(evento.estado)) return false
+  return evento.agendas === null || evento.agendas.some((agenda) => terminaEl(agenda) >= hoy)
+}
+
 /** Minusculas y sin acentos, para buscar "programacion" y encontrar "Programación". */
 const normalizar = (texto: string) =>
   texto
