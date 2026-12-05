@@ -17,7 +17,9 @@ interface Opciones {
 
 /** Monta una pagina en su ruta con router, React Query y tooltips, como en la app. */
 export function renderPagina(ruta: string, pagina: ReactNode, { state }: Partial<Opciones> = {}) {
-  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  })
   return render(
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>

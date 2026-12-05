@@ -1,16 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm, type UseFormSetError } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { cn } from 'cn'
 
 import { EtiquetaCampo } from '@/shared/components/etiqueta-campo'
 import { leerErrorApi } from '@/shared/lib/errorApi'
+import { marcarErroresDeCampo, NOTA_OBLIGATORIOS } from '@/shared/lib/formularios'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent } from '@/shared/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Spinner } from '@/shared/ui/spinner'
-import { EJEMPLOS, NOTA_OBLIGATORIOS } from '../lib/ejemplos'
+import { EJEMPLOS } from '../lib/ejemplos'
 import { useCrearCuenta } from '../queries/useSesionMutations'
 import { RUTAS_AUTH } from '../rutas'
 import { EnlacePanel } from './enlace-panel'
@@ -25,6 +26,8 @@ const VALORES_INICIALES: RegistroForm = {
   password: '',
   confirmarPassword: '',
 }
+
+const CAMPOS = Object.keys(VALORES_INICIALES) as (keyof RegistroForm)[]
 
 interface CampoConfig {
   name: keyof RegistroForm
@@ -51,7 +54,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<'div'>)
 
   function onSubmit(data: RegistroForm) {
     crearCuenta.mutate(data, {
-      onError: (e) => marcarCampos(leerErrorApi(e).campos, form.setError),
+      onError: (e) => marcarErroresDeCampo(leerErrorApi(e).campos, form.setError, CAMPOS),
     })
   }
 
@@ -183,12 +186,4 @@ export function SignupForm({ className, ...props }: React.ComponentProps<'div'>)
       </Card>
     </div>
   )
-}
-
-function marcarCampos(campos: Record<string, string>, setError: UseFormSetError<RegistroForm>) {
-  for (const [campo, mensaje] of Object.entries(campos)) {
-    if (campo in VALORES_INICIALES) {
-      setError(campo as keyof RegistroForm, { message: mensaje })
-    }
-  }
 }

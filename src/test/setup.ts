@@ -19,3 +19,7 @@ window.matchMedia ??= (query: string) =>
     removeListener() {},
     dispatchEvent: () => false,
   }) as MediaQueryList
+
+// jsdom no implementa URL.createObjectURL; la fotografia del perfil se muestra desde un Blob.
+URL.createObjectURL ??= () => 'blob:prueba'
+URL.revokeObjectURL ??= () => {}

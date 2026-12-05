@@ -58,6 +58,13 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   `NavProjects` (EventoITCH no tiene equipos ni proyectos). Las entradas del menu van en
   `src/app/layout/navegacion.ts` y el titulo del breadcrumb en el `handle` de cada ruta
   (`{ titulo }`). `TooltipProvider` envuelve la app en `main.tsx` y los helpers de prueba.
+- **Formularios compartidos:** `src/shared/lib/formularios.ts` tiene las reglas que se repiten
+  (`textoRequerido`, `telefonoOpcional`), la nota de obligatorios y `marcarErroresDeCampo` para los
+  errores por campo del servidor. Las reglas siguen a los DTO del backend.
+- **Perfil:** modal `PerfilDialog` (feature `usuarios`) sobre `GET/PATCH /usuarios/me` y la
+  fotografia (`PUT/GET /usuarios/{id}/fotografia`, descargada como Blob porque pide token). Se abre
+  desde "Mi perfil" del menu de la cuenta: `AppSidebar` le pasa a `NavUser` las `acciones` y
+  controla el modal. El menu lateral comparte la cache del perfil (`useCuentaActual`).
 - **`src/shared/hooks/` tambien es codigo generado** (`use-mobile`): fuera de Prettier y con
   override de ESLint, igual que `src/shared/ui/`.
 - **Sin piezas de diseno propias** (logos, paneles, envoltorios) salvo que el usuario las pida.

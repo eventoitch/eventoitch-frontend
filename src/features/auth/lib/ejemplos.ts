@@ -7,6 +7,3 @@ export const EJEMPLOS = {
   telefono: '7471234567',
   password: '*********',
 } as const
-
-/** Nota que explica el "*" de los campos obligatorios. */
-export const NOTA_OBLIGATORIOS = 'Los campos con * son obligatorios.'

@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import MockAdapter from 'axios-mock-adapter'
 import axios from 'axios'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { tokenStore } from '@/shared/api'
+import { http, tokenStore } from '@/shared/api'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { CLAIMS_ESTUDIANTE, jwtDePrueba } from '@/test/jwt'
 import { rutas } from './router'
@@ -52,5 +53,55 @@ describe('router', () => {
     expect(enlaces.find((enlace) => enlace.tagName === 'A')).toHaveAttribute('href', '/')
     expect(screen.getByRole('navigation', { name: 'breadcrumb' })).toHaveTextContent('Inicio')
     expect(screen.getByRole('button', { name: /ana@itch.edu.mx/ })).toBeInTheDocument()
+  })
+
+  it('el menu de la cuenta muestra el nombre y pide la fotografia del perfil', async () => {
+    const usuarios = new MockAdapter(http)
+    usuarios.onGet('/usuarios/me').reply(200, {
+      id: 7,
+      nombre: 'Ana',
+      apellidos: 'López Ramírez',
+      numeroControl: '21520001',
+      email: 'ana@itch.edu.mx',
+      telefono: null,
+      fotografia: 'ana.png',
+      tipoUsuario: 'ESTUDIANTE',
+    })
+    usuarios.onGet('/usuarios/7/fotografia').reply(200, new Blob(['png'], { type: 'image/png' }))
+    tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
+    abrir('/')
+
+    expect(
+      await screen.findByRole('button', { name: /Ana López Ramírez.*ana@itch.edu.mx/ }),
+    ).toBeInTheDocument()
+    await vi.waitFor(() =>
+      expect(usuarios.history.get.map((peticion) => peticion.url)).toContain(
+        '/usuarios/7/fotografia',
+      ),
+    )
+    usuarios.restore()
+  })
+
+  it('"Mi perfil" del menu de la cuenta abre el perfil en un modal', async () => {
+    const usuarios = new MockAdapter(http)
+    usuarios.onGet('/usuarios/me').reply(200, {
+      id: 7,
+      nombre: 'Ana',
+      apellidos: 'López Ramírez',
+      numeroControl: '21520001',
+      email: 'ana@itch.edu.mx',
+      telefono: null,
+      fotografia: null,
+      tipoUsuario: 'ESTUDIANTE',
+    })
+    tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
+    abrir('/')
+    const usuario = userEvent.setup()
+
+    await usuario.click(await screen.findByRole('button', { name: /Ana López Ramírez/ }))
+    await usuario.click(await screen.findByRole('menuitem', { name: 'Mi perfil' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Ana López Ramírez' })).toBeInTheDocument()
+    usuarios.restore()
   })
 })

@@ -1,11 +1,5 @@
 import { z } from 'zod'
-
-const requerido = (maximo: number) =>
-  z
-    .string()
-    .trim()
-    .min(1, 'Este campo es obligatorio.')
-    .max(maximo, `Usa máximo ${maximo} caracteres.`)
+import { telefonoOpcional, textoRequerido } from '@/shared/lib/formularios'
 
 /**
  * Mismas reglas que RegistroRequest de ms-autenticacion, mas la confirmacion de contrasena.
@@ -13,14 +7,11 @@ const requerido = (maximo: number) =>
  */
 export const registroSchema = z
   .object({
-    nombre: requerido(100),
-    apellidos: requerido(150),
-    numeroControl: requerido(20),
+    nombre: textoRequerido(100),
+    apellidos: textoRequerido(150),
+    numeroControl: textoRequerido(20),
     email: z.email('Escribe un correo válido.').max(150, 'Usa máximo 150 caracteres.'),
-    telefono: z.union([
-      z.literal(''),
-      z.string().regex(/^\d{10}$/, 'Escribe 10 dígitos, sin espacios.'),
-    ]),
+    telefono: telefonoOpcional,
     password: z.string().min(8, 'Usa al menos 8 caracteres.').max(72, 'Usa máximo 72 caracteres.'),
     confirmarPassword: z.string(),
   })

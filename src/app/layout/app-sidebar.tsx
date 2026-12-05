@@ -1,6 +1,8 @@
-import { IdCardIcon } from 'lucide-react'
+import { IdCardIcon, UserIcon } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { NavUser } from '@/features/auth'
+import { PerfilDialog, useCuentaActual } from '@/features/usuarios'
 import { NavMain } from '@/shared/components/nav-main'
 import {
   Sidebar,
@@ -19,6 +21,11 @@ import { NAVEGACION } from './navegacion'
  * selector de equipos del bloque, porque EventoITCH no tiene equipos.
  */
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
+  const cuenta = useCuentaActual()
+  const [perfilAbierto, setPerfilAbierto] = useState(false)
+  const acciones = [
+    { titulo: 'Mi perfil', icono: UserIcon, alElegir: () => setPerfilAbierto(true) },
+  ]
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -39,7 +46,8 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
         <NavMain etiqueta="Menú" entradas={NAVEGACION} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser />
+        <NavUser acciones={acciones} {...cuenta} />
+        <PerfilDialog open={perfilAbierto} onOpenChange={setPerfilAbierto} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
