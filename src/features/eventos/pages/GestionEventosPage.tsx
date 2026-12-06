@@ -1,0 +1,244 @@
+import { MoreHorizontalIcon, PlusIcon, SearchIcon, TicketIcon } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { toast } from 'sonner'
+import { ConfirmarDialog, type Confirmacion } from '@/shared/components/confirmar-dialog'
+import { EstadoError } from '@/shared/components/estado-error'
+import { leerErrorApi } from '@/shared/lib/errorApi'
+import { Badge } from '@/shared/ui/badge'
+import { Button } from '@/shared/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/ui/input-group'
+import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
+import { Skeleton } from '@/shared/ui/skeleton'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
+import { EventoEditarDialog, EventoNuevoDialog } from '../components/evento-dialog'
+import { ProgramacionDialog } from '../components/programacion-dialogs'
+import { hoyLocal, proximaDe } from '../lib/catalogo'
+import { modificable, nombreEstado } from '../lib/estados'
+import { fechaCompleta } from '../lib/formato'
+import { useEventos } from '../queries/useEventos'
+import {
+  useDecidirEvento,
+  useEliminarEvento,
+  useFinalizarEvento,
+  useMarcarEnRiesgo,
+} from '../queries/useGestionEventos'
+import { ESTADOS_EVENTO, type EstadoEvento, type Evento } from '../types/evento'
+
+type Dialogo = { tipo: 'nuevo' } | { tipo: 'editar' | 'programar'; evento: Evento } | null
+
+/**
+ * Gestion de eventos (organizador y administrador) sobre ms-eventos: alta, edicion, programaciones,
+ * riesgo, decision, finalizacion y baja. El servicio valida el rol y las reglas de cada accion.
+ */
+export function GestionEventosPage() {
+  const [texto, setTexto] = useState('')
+  const [estado, setEstado] = useState<EstadoEvento | ''>('')
+  const [dialogo, setDialogo] = useState<Dialogo>(null)
+  const [confirmacion, setConfirmacion] = useState<Confirmacion | null>(null)
+  const eventos = useEventos()
+  const eliminar = useEliminarEvento()
+  const finalizar = useFinalizarEvento()
+  const riesgo = useMarcarEnRiesgo()
+  const decidir = useDecidirEvento()
+
+  const avisos = (exito: string) => ({
+    onSuccess: () => toast.success(exito),
+    onError: (e: unknown) => toast.error(leerErrorApi(e).mensaje),
+  })
+
+  const acciones = (evento: Evento) => ({
+    editar: () => setDialogo({ tipo: 'editar', evento }),
+    programar: () => setDialogo({ tipo: 'programar', evento }),
+    riesgo: () => riesgo.mutate(evento.idEvento, avisos('El evento quedó en riesgo')),
+    mantener: () =>
+      decidir.mutate(
+        { id: evento.idEvento, datos: { accion: 'MANTENER' } },
+        avisos('El evento se mantiene'),
+      ),
+    cancelar: () =>
+      setConfirmacion({
+        titulo: `¿Cancelar "${evento.titulo}"?`,
+        detalle: 'Se liberan sus lugares y se avisa a los inscritos.',
+        boton: 'Sí, cancelar evento',
+        destructiva: true,
+        alConfirmar: () =>
+          decidir.mutate(
+            { id: evento.idEvento, datos: { accion: 'CANCELAR' } },
+            avisos('Se canceló el evento'),
+          ),
+      }),
+    finalizar: () =>
+      setConfirmacion({
+        titulo: `¿Finalizar "${evento.titulo}"?`,
+        detalle: 'Un evento finalizado ya no se puede modificar.',
+        boton: 'Finalizar',
+        alConfirmar: () => finalizar.mutate(evento.idEvento, avisos('Se finalizó el evento')),
+      }),
+    eliminar: () =>
+      setConfirmacion({
+        titulo: `¿Eliminar "${evento.titulo}"?`,
+        detalle: 'Se da de baja y se liberan sus lugares.',
+        boton: 'Sí, eliminar',
+        destructiva: true,
+        alConfirmar: () => eliminar.mutate(evento.idEvento, avisos('Se eliminó el evento')),
+      }),
+  })
+
+  const buscado = texto.trim().toLocaleLowerCase('es')
+  const filtrados = eventos.data?.filter(
+    (e) => (!estado || e.estado === estado) && e.titulo.toLocaleLowerCase('es').includes(buscado),
+  )
+  const cerrar = () => setDialogo(null)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <InputGroup className="sm:max-w-xs">
+          <InputGroupAddon>
+            <SearchIcon aria-hidden />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            aria-label="Buscar eventos"
+            placeholder="Título del evento"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+          />
+        </InputGroup>
+        <NativeSelect
+          aria-label="Filtrar por estado"
+          value={estado}
+          onChange={(e) => setEstado(e.target.value as EstadoEvento | '')}
+        >
+          <NativeSelectOption value="">Todos los estados</NativeSelectOption>
+          {ESTADOS_EVENTO.map((e) => (
+            <NativeSelectOption key={e} value={e}>
+              {nombreEstado(e)}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+        <Button className="sm:ml-auto" onClick={() => setDialogo({ tipo: 'nuevo' })}>
+          <PlusIcon data-icon="inline-start" />
+          Nuevo evento
+        </Button>
+      </div>
+
+      {eventos.isError ? (
+        <EstadoError error={eventos.error} alReintentar={() => eventos.refetch()} />
+      ) : !filtrados ? (
+        <Skeleton className="h-72 rounded-xl" aria-busy="true" />
+      ) : filtrados.length === 0 ? (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <TicketIcon />
+            </EmptyMedia>
+            <EmptyTitle>No hay eventos con esos filtros</EmptyTitle>
+            <EmptyDescription>Prueba con otro título o estado.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : (
+        <div className="overflow-hidden rounded-xl border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Evento</TableHead>
+                <TableHead className="hidden md:table-cell">Próxima fecha</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className="w-12">
+                  <span className="sr-only">Acciones</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody aria-busy={eventos.isFetching}>
+              {filtrados.map((evento) => (
+                <Fila key={evento.idEvento} evento={evento} acciones={acciones(evento)} />
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      {dialogo?.tipo === 'nuevo' && <EventoNuevoDialog alCerrar={cerrar} />}
+      {dialogo?.tipo === 'editar' && (
+        <EventoEditarDialog evento={dialogo.evento} alCerrar={cerrar} />
+      )}
+      {dialogo?.tipo === 'programar' && (
+        <ProgramacionDialog evento={dialogo.evento} alCerrar={cerrar} />
+      )}
+      <ConfirmarDialog confirmacion={confirmacion} alCerrar={() => setConfirmacion(null)} />
+    </div>
+  )
+}
+
+function Fila({
+  evento,
+  acciones,
+}: {
+  evento: Evento
+  acciones: Record<
+    'editar' | 'programar' | 'riesgo' | 'mantener' | 'cancelar' | 'finalizar' | 'eliminar',
+    () => void
+  >
+}) {
+  const proxima = proximaDe(evento, hoyLocal())
+  const abierto = modificable(evento)
+  return (
+    <TableRow>
+      <TableCell className="whitespace-normal">
+        <Link to={`/eventos/${evento.idEvento}`} className="font-medium hover:underline">
+          {evento.titulo}
+        </Link>
+      </TableCell>
+      <TableCell className="hidden md:table-cell">
+        {proxima ? fechaCompleta(proxima.fechaInicio) : 'Sin fecha próxima'}
+      </TableCell>
+      <TableCell>
+        <Badge variant={evento.estado === 'CANCELADO' ? 'destructive' : 'secondary'}>
+          {nombreEstado(evento.estado)}
+        </Badge>
+      </TableCell>
+      <TableCell>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon-sm" aria-label={`Acciones de ${evento.titulo}`}>
+              <MoreHorizontalIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {abierto && (
+              <>
+                <DropdownMenuItem onSelect={acciones.editar}>Editar</DropdownMenuItem>
+                <DropdownMenuItem onSelect={acciones.programar}>
+                  Agregar programación
+                </DropdownMenuItem>
+                {evento.estado === 'EN_RIESGO' ? (
+                  <DropdownMenuItem onSelect={acciones.mantener}>Mantener evento</DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem onSelect={acciones.riesgo}>Marcar en riesgo</DropdownMenuItem>
+                )}
+                <DropdownMenuItem onSelect={acciones.finalizar}>Finalizar</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="destructive" onSelect={acciones.cancelar}>
+                  Cancelar evento
+                </DropdownMenuItem>
+              </>
+            )}
+            <DropdownMenuItem variant="destructive" onSelect={acciones.eliminar}>
+              Eliminar
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TableCell>
+    </TableRow>
+  )
+}

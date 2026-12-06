@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router'
+import { AgendaPage } from '@/features/agenda'
+import { AsistenciaPage, MiAsistenciaPage } from '@/features/asistencia'
 import {
   CargandoSesion,
   LoginPage,
@@ -9,7 +11,7 @@ import {
   SinPermisoPage,
   cargarSesionInicial,
 } from '@/features/auth'
-import { CatalogoPage, EventoDetallePage } from '@/features/eventos'
+import { CatalogoPage, EventoDetallePage, GestionEventosPage } from '@/features/eventos'
 import { InscripcionEvento, MisInscripcionesPage } from '@/features/inscripciones'
 import { UsuariosAdminPage } from '@/features/usuarios'
 import { RUTAS_APP } from '@/shared/config/rutas'
@@ -23,6 +25,10 @@ import { PantallaModulo } from './modulos/pantalla-modulo'
 const PANTALLAS: Partial<Record<string, ReactNode>> = {
   'mis-inscripciones': <MisInscripcionesPage />,
   usuarios: <UsuariosAdminPage />,
+  'gestion-eventos': <GestionEventosPage />,
+  agenda: <AgendaPage />,
+  asistencia: <AsistenciaPage />,
+  'mi-asistencia': <MiAsistenciaPage />,
 }
 
 /** Una ruta por modulo del panel (Inicio y Eventos tienen la suya), con su titulo en el breadcrumb. */

@@ -3,6 +3,7 @@ import {
   CalendarDaysIcon,
   ClipboardCheckIcon,
   ClipboardListIcon,
+  CalendarCogIcon,
   CloudSunIcon,
   DoorOpenIcon,
   FileBadgeIcon,
@@ -80,7 +81,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: UserCheckIcon,
     ruta: '/panel/mi-asistencia',
     roles: ['ESTUDIANTE'],
-    pendiente: 'Falta la ruta de ms-asistencia en el gateway.',
   },
   {
     id: 'mi-qr',
@@ -113,6 +113,15 @@ export const MODULOS: readonly Modulo[] = [
     pendiente: 'Falta el servicio de notificaciones.',
   },
   {
+    id: 'gestion-eventos',
+    titulo: 'Gestión de eventos',
+    descripcion: 'Alta, edición, riesgo, cancelación y finalización de eventos.',
+    grupo: 'Gestión',
+    icono: CalendarCogIcon,
+    ruta: '/panel/eventos',
+    roles: GESTION,
+  },
+  {
     id: 'asistencia',
     titulo: 'Asistencia',
     descripcion: 'Consulta por alumno o por evento y registro manual o con QR.',
@@ -120,7 +129,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: ClipboardCheckIcon,
     ruta: '/panel/asistencia',
     roles: ['DOCENTE', ...GESTION],
-    pendiente: 'Falta portar la pantalla de asistencia y la ruta de ms-asistencia en el gateway.',
   },
   {
     id: 'agenda',
@@ -130,7 +138,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: CalendarDaysIcon,
     ruta: '/panel/agenda',
     roles: GESTION,
-    pendiente: 'Falta portar la pantalla de agenda.',
   },
   {
     id: 'inscripciones',
