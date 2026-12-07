@@ -55,8 +55,8 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   bloque es `src/app/layout/app-layout.tsx` (layout de las rutas privadas, con `Outlet`) y su
   `AppSidebar` esta en `src/app/layout/app-sidebar.tsx`. `NavMain` queda en `shared/components` con
   enlaces de React Router; `NavUser` en `features/auth` porque usa la sesion. Sin `TeamSwitcher` ni
-  `NavProjects` (EventoITCH no tiene equipos ni proyectos). Las entradas del menu van en
-  `src/app/layout/navegacion.ts` y el titulo del breadcrumb en el `handle` de cada ruta
+  `NavProjects` (EventoITCH no tiene equipos ni proyectos). Las entradas del menu salen de la
+  matriz de modulos (ver "Menu por rol") y el titulo del breadcrumb en el `handle` de cada ruta
   (`{ titulo }`). `TooltipProvider` envuelve la app en `main.tsx` y los helpers de prueba.
 - **Rutas:** `/` es el catalogo publico de eventos (`PublicLayout`, se ve con o sin sesion) y el area
   con sesion vive bajo `/panel` (`AppLayout` con el menu lateral). Constantes en
@@ -82,8 +82,9 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   manda al login con `state.desde`; solo ESTUDIANTE, INVITADO y DOCENTE se inscriben; el servicio valida
   cupo, fechas y traslapes y el front muestra su respuesta (toast segun el estado).
 - **Menu por rol:** `src/app/modulos/modulos.ts` es la matriz de modulos (de la propuesta de roles del
-  equipo). El menu lateral muestra los 15 a todos los roles, agrupados; los que el rol no puede abrir
-  llevan candado y su pagina (`PantallaModulo`) explica para quien son. Los que no tienen pantalla
+  equipo). El menu lateral muestra los 15 a todos los roles, agrupados; los de otro rol llevan
+  candado (tooltip "Para X") y se abren igual: `PantallaModulo` muestra arriba un aviso de para quien
+  es el modulo, porque el backend rechaza las acciones que no le tocan al rol. Los que no tienen pantalla
   (`pendiente`) muestran "En construccion". Las rutas del panel se generan de la matriz; las pantallas
   hechas se registran en `PANTALLAS` de `router.tsx`. El inicio (`App.tsx`) muestra accesos a los
   modulos del rol. Para cambiar un permiso se edita una linea de la matriz; el backend valida igual.
@@ -96,6 +97,21 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   fotografia (`PUT/GET /usuarios/{id}/fotografia`, descargada como Blob porque pide token). Se abre
   desde "Mi perfil" del menu de la cuenta: `AppSidebar` le pasa a `NavUser` las `acciones` y
   controla el modal. El menu lateral comparte la cache del perfil (`useCuentaActual`).
+- **Usuarios y roles:** `/panel/usuarios`, solo ADMINISTRADOR (`UsuariosAdminPage`, feature
+  `usuarios`). Tabla paginada en el servidor (10, `sort=apellidos,asc`), un buscador que decide el
+  filtro (`lib/busqueda.ts`: con "@" correo, con digitos numero de control, si no nombre), filtro por
+  rol y por estado. Alta de cualquier rol con contrasena inicial (`POST /usuarios` y luego
+  `PUT /auth/credenciales`), edicion, asignar contrasena, baja y reactivacion. El administrador no
+  puede quitarse el rol ni darse de baja (el front lo oculta y ms-usuarios responde 409).
+- **Alerta de clima:** `/panel/clima`, ORGANIZADOR y ADMINISTRADOR (feature `clima` sobre
+  ms-clima, `/consultas-clima`). `lib/programaciones.ts` deja los horarios de eventos al aire libre
+  dentro de los 16 dias de pronostico; cada tarjeta muestra la ultima consulta del evento solo si es
+  del mismo dia y hora, y "Consultar clima" la pide de nuevo (ms-clima reutiliza una de hace menos
+  de 30 min). Sin ubicacion: el servicio usa la del instituto.
+  Con riesgo, ms-clima pasa el evento a EN_RIESGO en ms-eventos y la tarjeta muestra "Decidir"
+  (`DecisionDialog`, escenario 4): Mantener, Reprogramar o Cancelar sobre esa programacion
+  (`PUT /eventos/{id}/decision`, `useDecidirEvento` en la feature `eventos`). "Cambiar ubicacion"
+  queda deshabilitado hasta que exista ms-espacios.
 - **`src/shared/hooks/` tambien es codigo generado** (`use-mobile`): fuera de Prettier y con
   override de ESLint, igual que `src/shared/ui/`.
 - **Logo:** `shared/components/logo.tsx` (gafete con patron de QR, `currentColor`, mascara con

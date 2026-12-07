@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MODULOS, entradasDelMenu, moduloPorId, puedeAbrir, rolesLegibles } from './modulos'
+import { MODULOS, entradasDelMenu, moduloPorId, esDeSuRol, rolesLegibles } from './modulos'
 
 describe('modulos', () => {
   it('cada modulo tiene una ruta propia', () => {
@@ -8,11 +8,11 @@ describe('modulos', () => {
   })
 
   it('cada rol abre solo los modulos de su rol', () => {
-    expect(puedeAbrir('ESTUDIANTE', moduloPorId('mis-inscripciones'))).toBe(true)
-    expect(puedeAbrir('ESTUDIANTE', moduloPorId('agenda'))).toBe(false)
-    expect(puedeAbrir('ORGANIZADOR', moduloPorId('agenda'))).toBe(true)
-    expect(puedeAbrir('ORGANIZADOR', moduloPorId('usuarios'))).toBe(false)
-    expect(puedeAbrir('ADMINISTRADOR', moduloPorId('usuarios'))).toBe(true)
+    expect(esDeSuRol('ESTUDIANTE', moduloPorId('mis-inscripciones'))).toBe(true)
+    expect(esDeSuRol('ESTUDIANTE', moduloPorId('agenda'))).toBe(false)
+    expect(esDeSuRol('ORGANIZADOR', moduloPorId('agenda'))).toBe(true)
+    expect(esDeSuRol('ORGANIZADOR', moduloPorId('usuarios'))).toBe(false)
+    expect(esDeSuRol('ADMINISTRADOR', moduloPorId('usuarios'))).toBe(true)
   })
 
   it('el menu muestra todos los modulos a todos, con candado en los ajenos', () => {
@@ -27,10 +27,10 @@ describe('modulos', () => {
     ])
     expect(entradas).toHaveLength(MODULOS.length)
     expect(entradas.find((e) => e.titulo === 'Agenda')).toMatchObject({
-      bloqueado: true,
-      ayuda: 'Solo para Organizador y Administrador',
+      deOtroRol: true,
+      ayuda: 'Para Organizador y Administrador',
     })
-    expect(entradas.find((e) => e.titulo === 'Mis inscripciones')?.bloqueado).toBe(false)
+    expect(entradas.find((e) => e.titulo === 'Mis inscripciones')?.deOtroRol).toBe(false)
   })
 
   it('nombra los roles en espanol', () => {
