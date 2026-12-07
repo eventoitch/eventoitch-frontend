@@ -100,7 +100,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: FileBadgeIcon,
     ruta: '/panel/constancias',
     roles: PARTICIPANTES,
-    pendiente: 'Falta la ruta de ms-constancias en el gateway.',
   },
   {
     id: 'notificaciones',
@@ -135,12 +134,11 @@ export const MODULOS: readonly Modulo[] = [
   {
     id: 'inscripciones',
     titulo: 'Inscripciones',
-    descripcion: 'Inscritos por evento y autorización de invitados y docentes.',
+    descripcion: 'Inscritos y lista de espera de cada evento.',
     grupo: 'Gestión',
     icono: UsersIcon,
     ruta: '/panel/inscripciones',
     roles: GESTION,
-    pendiente: 'Falta portar la pantalla de inscripciones.',
   },
   {
     id: 'reportes',
@@ -189,7 +187,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: TagsIcon,
     ruta: '/panel/categorias',
     roles: ['ADMINISTRADOR'],
-    pendiente: 'Falta la ruta de ms-categorias en el gateway.',
   },
 ]
 

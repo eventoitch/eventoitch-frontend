@@ -87,6 +87,17 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   (`pendiente`) muestran "En construccion". Las rutas del panel se generan de la matriz; las pantallas
   hechas se registran en `PANTALLAS` de `router.tsx`. El inicio (`App.tsx`) muestra accesos a los
   modulos del rol. Para cambiar un permiso se edita una linea de la matriz; el backend valida igual.
+- **Gestion de inscripciones:** `InscripcionesGestionPage` (ORGANIZADOR y ADMINISTRADOR) sobre
+  `GET /inscripciones/evento/{id}`, `PUT /inscripciones/{id}` (`{ estado }`, solo INSCRITO o
+  EN_LISTA_ESPERA) y `DELETE /inscripciones/{id}`. El nombre de cada participante sale de
+  `useUsuario` (feature `usuarios`, `GET /usuarios/{id}`); si el rol no puede consultarlo se muestra el id.
+- **Categorias:** feature `categorias` (ADMINISTRADOR) sobre ms-categorias: `GET /categorias`,
+  `GET /categorias/eliminadas`, `POST`, `PUT /categorias/{id}` y `DELETE` (borrado logico). Reactivar
+  es volver a hacer `POST` con el mismo nombre: el servicio recupera la categoria con su id.
+- **Constancias:** feature `constancias` (participantes) sobre ms-constancias. No hay consulta por
+  usuario: `GET /constancias` y se filtra por `estudianteId`. Se piden con `POST /constancias`
+  (`{ eventoId, estudianteId }`) para eventos FINALIZADOS con inscripcion INSCRITO; el servicio decide
+  la plantilla y valida la asistencia. El PDF (`GET /constancias/{id}/pdf`) se baja como Blob.
 - **Dependencias entre features:** `inscripciones` usa `eventos`, no al reves: el detalle de evento
   recibe la tarjeta de inscripcion por prop (`accionInscripcion`) desde el router.
 - **Formularios compartidos:** `src/shared/lib/formularios.ts` tiene las reglas que se repiten

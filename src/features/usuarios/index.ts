@@ -1,3 +1,5 @@
 export { PerfilDialog } from './components/perfil-dialog'
 export { useCuentaActual, type CuentaActual } from './queries/usePerfil'
 export { UsuariosAdminPage } from './pages/UsuariosAdminPage'
+export { useUsuario } from './queries/useUsuario'
+export type { Usuario } from './types/usuario'
