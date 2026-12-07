@@ -9,9 +9,15 @@ import {
   SinPermisoPage,
   cargarSesionInicial,
 } from '@/features/auth'
+import { CategoriasAdminPage } from '@/features/categorias'
+import { MisConstanciasPage } from '@/features/constancias'
 import { AlertaClimaPage } from '@/features/clima'
 import { CatalogoPage, EventoDetallePage } from '@/features/eventos'
-import { InscripcionEvento, MisInscripcionesPage } from '@/features/inscripciones'
+import {
+  InscripcionEvento,
+  InscripcionesGestionPage,
+  MisInscripcionesPage,
+} from '@/features/inscripciones'
 import { UsuariosAdminPage } from '@/features/usuarios'
 import { RUTAS_APP } from '@/shared/config/rutas'
 import App from './App'
@@ -23,7 +29,10 @@ import { PantallaModulo } from './modulos/pantalla-modulo'
 /** Pantallas ya construidas de los modulos del panel; las demas muestran "En construccion". */
 const PANTALLAS: Partial<Record<string, ReactNode>> = {
   'mis-inscripciones': <MisInscripcionesPage />,
+  inscripciones: <InscripcionesGestionPage />,
+  constancias: <MisConstanciasPage />,
   usuarios: <UsuariosAdminPage />,
+  categorias: <CategoriasAdminPage />,
   clima: <AlertaClimaPage />,
 }
 

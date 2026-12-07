@@ -84,3 +84,9 @@ export async function reactivarUsuario(id: number): Promise<Usuario> {
   const { data } = await http.post(`/usuarios/${id}/reactivacion`)
   return usuarioSchema.parse(data)
 }
+
+/** Un usuario por id (GET /usuarios/{id}); ms-usuarios lo permite al administrador o al dueño. */
+export async function obtenerUsuario(id: number): Promise<Usuario> {
+  const { data } = await http.get(`/usuarios/${id}`)
+  return usuarioSchema.parse(data)
+}
