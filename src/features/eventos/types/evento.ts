@@ -15,6 +15,7 @@ export type EstadoEvento = (typeof ESTADOS_EVENTO)[number]
 /** Programacion que ms-eventos toma de ms-agenda: una fecha (o rango) y un lugar. */
 export const agendaSchema = z.object({
   idAgenda: z.number(),
+  espacioId: z.number().nullish(),
   nombreEspacio: z.string().nullable(),
   fechaInicio: z.iso.date(),
   fechaFin: z.iso.date().nullable(),
@@ -28,6 +29,10 @@ export const agendaSchema = z.object({
  */
 export const eventoSchema = z.object({
   idEvento: z.number(),
+  categoriaId: z.number().nullish(),
+  organizadorId: z.number().nullish(),
+  ciclo: z.string().nullish(),
+  porcentajeAsistenciaMinimo: z.number().nullish(),
   titulo: z.string(),
   descripcion: z.string().nullable(),
   cupoMaximo: z.number().nullable(),

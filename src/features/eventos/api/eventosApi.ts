@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { http } from '@/shared/api'
+import type { Decision, EventoEdicion, EventoNuevo, Programacion } from '../schemas/eventoSchema'
 import { eventoSchema, type Evento } from '../types/evento'
 
 export async function buscarEventos(): Promise<Evento[]> {
@@ -12,6 +13,41 @@ export async function obtenerEvento(id: number): Promise<Evento> {
   return eventoSchema.parse(data)
 }
 
+const categoriaSchema = z.object({ id: z.number(), nombre: z.string() })
+
+export type Categoria = z.infer<typeof categoriaSchema>
+
+export async function listarCategorias(): Promise<Categoria[]> {
+  const { data } = await http.get('/categorias')
+  return z.array(categoriaSchema).parse(data)
+}
+
+export async function crearEvento(datos: EventoNuevo) {
+  await http.post('/eventos/save', datos)
+}
+
+export async function editarEvento(id: number, datos: EventoEdicion) {
+  await http.put(`/eventos/${id}`, datos)
+}
+
+export async function eliminarEvento(id: number) {
+  await http.delete(`/eventos/${id}`)
+}
+
+export async function agregarProgramacion(id: number, datos: Programacion) {
+  await http.post(`/eventos/${id}/programacion`, datos)
+}
+
+export async function marcarEnRiesgo(id: number) {
+  await http.put(`/eventos/${id}/en-riesgo`)
+}
+
+export async function decidirEvento(id: number, datos: Decision) {
+  await http.put(`/eventos/${id}/decision`, datos)
+}
+
+export async function finalizarEvento(id: number) {
+  await http.put(`/eventos/${id}/finalizar`)
 /** DecisionRequestDTO de ms-eventos: lo que el organizador decide sobre un evento en riesgo. */
 export interface DecisionEvento {
   accion: 'MANTENER' | 'REPROGRAMAR' | 'CAMBIAR_UBICACION' | 'CANCELAR'

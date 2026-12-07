@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router'
+import { AgendaPage } from '@/features/agenda'
+import { AsistenciaPage, MiAsistenciaPage } from '@/features/asistencia'
 import {
   CargandoSesion,
   LoginPage,
@@ -9,6 +11,8 @@ import {
   SinPermisoPage,
   cargarSesionInicial,
 } from '@/features/auth'
+import { CatalogoPage, EventoDetallePage, GestionEventosPage } from '@/features/eventos'
+import { InscripcionEvento, MisInscripcionesPage } from '@/features/inscripciones'
 import { CategoriasAdminPage } from '@/features/categorias'
 import { MisConstanciasPage } from '@/features/constancias'
 import { AlertaClimaPage } from '@/features/clima'
@@ -32,6 +36,10 @@ const PANTALLAS: Partial<Record<string, ReactNode>> = {
   inscripciones: <InscripcionesGestionPage />,
   constancias: <MisConstanciasPage />,
   usuarios: <UsuariosAdminPage />,
+  'gestion-eventos': <GestionEventosPage />,
+  agenda: <AgendaPage />,
+  asistencia: <AsistenciaPage />,
+  'mi-asistencia': <MiAsistenciaPage />,
   categorias: <CategoriasAdminPage />,
   clima: <AlertaClimaPage />,
 }

@@ -191,3 +191,13 @@ export function hoyLocal(ahora = new Date()) {
   const dos = (n: number) => String(n).padStart(2, '0')
   return `${ahora.getFullYear()}-${dos(ahora.getMonth() + 1)}-${dos(ahora.getDate())}`
 }
+
+/** Eventos vigentes que ocurren ese dia, con las programaciones que lo cubren. */
+export const eventosDelDia = (eventos: Evento[], dia: string) =>
+  eventos
+    .filter((evento) => !ESTADOS_CERRADOS.includes(evento.estado))
+    .map((evento) => ({
+      evento,
+      agendas: (evento.agendas ?? []).filter((a) => a.fechaInicio <= dia && dia <= terminaEl(a)),
+    }))
+    .filter(({ agendas }) => agendas.length > 0)
