@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { tituloRol, useSesion } from '@/features/auth'
 import { Badge } from '@/shared/ui/badge'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
-import { MODULOS, puedeAbrir } from './modulos/modulos'
+import { MODULOS, esDeSuRol } from './modulos/modulos'
 
 /**
  * Inicio del panel: accesos a los modulos que el rol puede abrir (sin el propio Inicio). Los que aun
@@ -12,7 +12,7 @@ import { MODULOS, puedeAbrir } from './modulos/modulos'
 export default function App() {
   const sesion = useSesion()
   if (!sesion) return null
-  const modulos = MODULOS.filter((m) => m.id !== 'inicio' && puedeAbrir(sesion.rol, m))
+  const modulos = MODULOS.filter((m) => m.id !== 'inicio' && esDeSuRol(sesion.rol, m))
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 py-2">

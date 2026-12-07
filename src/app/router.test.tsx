@@ -150,28 +150,36 @@ describe('router', () => {
     eventos.restore()
   })
 
-  it('el menu muestra todos los modulos y marca con candado los de otros roles', async () => {
+  it('el menu muestra todos los modulos y marca con candado los de otro rol', async () => {
     tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
     abrir('/panel')
 
     expect(await screen.findByText('Mi actividad')).toBeInTheDocument()
     expect(screen.getByText('Administración')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Agenda, sin acceso' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Agenda, de otro rol' })).toHaveAttribute(
       'href',
       '/panel/agenda',
     )
     expect(screen.getByRole('link', { name: 'Mis inscripciones' })).toBeInTheDocument()
   })
 
-  it('un modulo de otro rol explica para quien es', async () => {
+  it('un modulo de otro rol se abre con un aviso de para quien es', async () => {
+    const usuarios = new MockAdapter(http)
+    usuarios.onGet('/usuarios').reply(403, { mensaje: 'Acceso denegado' })
     tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
-    abrir('/panel/agenda')
+    abrir('/panel/usuarios')
 
-    expect(await screen.findByRole('heading', { name: 'Agenda' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Usuarios y roles' })).toBeInTheDocument()
     expect(
-      screen.getByText('Este módulo es solo para Organizador y Administrador.'),
+      screen.getByText(
+        'Este módulo es para Administrador. Tu cuenta es de Estudiante: puedes verlo, pero el servidor rechazará las acciones que no te corresponden.',
+      ),
     ).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'breadcrumb' })).toHaveTextContent('Agenda')
+    expect(screen.getByRole('searchbox', { name: 'Buscar usuarios' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'breadcrumb' })).toHaveTextContent(
+      'Usuarios y roles',
+    )
+    usuarios.restore()
   })
 
   it('un modulo permitido que aun no tiene pantalla dice que esta en construccion', async () => {

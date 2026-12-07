@@ -1,4 +1,8 @@
 import '@testing-library/jest-dom/vitest'
+import { configure } from '@testing-library/react'
+
+// Con todos los archivos en paralelo, montar la app completa puede pasar del segundo por defecto.
+configure({ asyncUtilTimeout: 3000 })
 
 // jsdom no implementa ResizeObserver; los componentes de Radix lo usan para medir.
 globalThis.ResizeObserver ??= class {

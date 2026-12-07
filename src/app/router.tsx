@@ -11,6 +11,7 @@ import {
 } from '@/features/auth'
 import { CategoriasAdminPage } from '@/features/categorias'
 import { MisConstanciasPage } from '@/features/constancias'
+import { AlertaClimaPage } from '@/features/clima'
 import { CatalogoPage, EventoDetallePage } from '@/features/eventos'
 import {
   InscripcionEvento,
@@ -32,6 +33,7 @@ const PANTALLAS: Partial<Record<string, ReactNode>> = {
   constancias: <MisConstanciasPage />,
   usuarios: <UsuariosAdminPage />,
   categorias: <CategoriasAdminPage />,
+  clima: <AlertaClimaPage />,
 }
 
 /** Una ruta por modulo del panel (Inicio y Eventos tienen la suya), con su titulo en el breadcrumb. */
