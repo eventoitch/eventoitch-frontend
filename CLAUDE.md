@@ -123,6 +123,12 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   (`DecisionDialog`, escenario 4): Mantener, Reprogramar o Cancelar sobre esa programacion
   (`PUT /eventos/{id}/decision`, `useDecidirEvento` en la feature `eventos`). "Cambiar ubicacion"
   queda deshabilitado hasta que exista ms-espacios.
+- **Mi codigo QR:** `/panel/mi-qr`, ESTUDIANTE (feature `qr` sobre ms-qr, `/codigos-qr`). Un pase por
+  inscripcion INSCRITO de eventos proximos (`clasificarInscripciones` de `inscripciones`). Cada pase
+  pide `GET /codigos-qr/inscripciones/{id}` (404 = sin codigo) y genera con `POST /codigos-qr`
+  (`{ inscripcionId }`), que invalida el anterior: por eso "Generar uno nuevo" pide confirmar. El
+  codigo vence al terminar su programacion (se puede pedir otro) y, ya usado, ms-qr no da otro. La
+  imagen va sobre fondo blanco en ambos temas para que el lector la lea.
 - **`src/shared/hooks/` tambien es codigo generado** (`use-mobile`): fuera de Prettier y con
   override de ESLint, igual que `src/shared/ui/`.
 - **Logo:** `shared/components/logo.tsx` (gafete con patron de QR, `currentColor`, mascara con

@@ -20,6 +20,7 @@ import {
   InscripcionesGestionPage,
   MisInscripcionesPage,
 } from '@/features/inscripciones'
+import { MiCodigoQrPage } from '@/features/qr'
 import { UsuariosAdminPage } from '@/features/usuarios'
 import { RUTAS_APP } from '@/shared/config/rutas'
 import App from './App'
@@ -40,6 +41,7 @@ const PANTALLAS: Partial<Record<string, ReactNode>> = {
   'mi-asistencia': <MiAsistenciaPage />,
   categorias: <CategoriasAdminPage />,
   clima: <AlertaClimaPage />,
+  'mi-qr': <MiCodigoQrPage />,
 }
 
 /** Una ruta por modulo del panel (Inicio y Eventos tienen la suya), con su titulo en el breadcrumb. */

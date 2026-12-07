@@ -17,7 +17,10 @@ describe('Inicio del panel', () => {
       'href',
       '/panel/mis-inscripciones',
     )
-    expect(within(accesos).getByRole('link', { name: /Mi código QR/ })).toHaveTextContent(
+    expect(within(accesos).getByRole('link', { name: /Mi código QR/ })).not.toHaveTextContent(
+      'Próximamente',
+    )
+    expect(within(accesos).getByRole('link', { name: /Notificaciones/ })).toHaveTextContent(
       'Próximamente',
     )
     expect(within(accesos).queryByRole('link', { name: /Agenda/ })).not.toBeInTheDocument()

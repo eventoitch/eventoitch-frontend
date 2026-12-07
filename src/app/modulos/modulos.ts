@@ -90,7 +90,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: QrCodeIcon,
     ruta: '/panel/mi-qr',
     roles: ['ESTUDIANTE'],
-    pendiente: 'Falta la pantalla sobre ms-qr.',
   },
   {
     id: 'constancias',

@@ -184,10 +184,10 @@ describe('router', () => {
 
   it('un modulo permitido que aun no tiene pantalla dice que esta en construccion', async () => {
     tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
-    abrir('/panel/mi-qr')
+    abrir('/panel/notificaciones')
 
-    expect(await screen.findByRole('heading', { name: 'Mi código QR' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Notificaciones' })).toBeInTheDocument()
     expect(screen.getByText('En construcción')).toBeInTheDocument()
-    expect(screen.getByText('Falta la pantalla sobre ms-qr.')).toBeInTheDocument()
+    expect(screen.getByText('Falta el servicio de notificaciones.')).toBeInTheDocument()
   })
 })
