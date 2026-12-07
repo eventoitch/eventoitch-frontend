@@ -1,7 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
-import { fechaCompleta, horario, SelectorFecha, useDecidirEvento } from '@/features/eventos'
+import {
+  fechaCompleta,
+  horario,
+  SelectorFecha,
+  useDecidirEvento,
+  type Decision,
+} from '@/features/eventos'
 import { EtiquetaCampo } from '@/shared/components/etiqueta-campo'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -31,7 +37,7 @@ import { Textarea } from '@/shared/ui/textarea'
 import type { Programacion } from '../lib/programaciones'
 import { aDecision, decisionSchema, type DecisionForm } from '../schemas/decisionSchema'
 
-type Accion = DecisionForm['accion']
+type Accion = Decision['accion']
 
 /** Opciones del PDF (escenario 4), con el boton y el aviso que corresponden a cada una. */
 const OPCIONES: {
@@ -119,7 +125,7 @@ function Formulario({
   alTerminar: () => void
 }) {
   const { evento, agenda } = programacion
-  const decidir = useDecidirEvento(evento.idEvento)
+  const decidir = useDecidirEvento()
   const form = useForm<DecisionForm>({
     resolver: zodResolver(decisionSchema),
     defaultValues: VACIO,
@@ -127,12 +133,15 @@ function Formulario({
   const opcion = opcionDe(useWatch({ control: form.control, name: 'accion' }))
 
   function onSubmit(datos: DecisionForm) {
-    decidir.mutate(aDecision(datos, agenda.idAgenda), {
-      onSuccess: () => {
-        toast.success(`${opcionDe(datos.accion).hecho} ${evento.titulo}`)
-        alTerminar()
+    decidir.mutate(
+      { id: evento.idEvento, datos: aDecision(datos, agenda.idAgenda) },
+      {
+        onSuccess: () => {
+          toast.success(`${opcionDe(datos.accion).hecho} ${evento.titulo}`)
+          alTerminar()
+        },
       },
-    })
+    )
   }
 
   return (

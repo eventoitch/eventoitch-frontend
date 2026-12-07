@@ -1,9 +1,10 @@
 import { z } from 'zod'
-import type { DecisionEvento } from '@/features/eventos'
+import type { Decision } from '@/features/eventos'
 
 export const decisionSchema = z
   .object({
-    accion: z.enum(['MANTENER', 'REPROGRAMAR', 'CAMBIAR_UBICACION', 'CANCELAR']),
+    /** Cambiar ubicacion pide el espacio nuevo, que no se puede elegir mientras no exista ms-espacios. */
+    accion: z.enum(['MANTENER', 'REPROGRAMAR', 'CANCELAR']),
     fecha: z.string(),
     horaInicio: z.string(),
     horaFin: z.string(),
@@ -24,19 +25,15 @@ export const decisionSchema = z
 export type DecisionForm = z.infer<typeof decisionSchema>
 
 /** Cuerpo para ms-eventos: siempre sobre la programacion de la tarjeta; sin campos vacios. */
-export function aDecision(datos: DecisionForm, agendaId: number): DecisionEvento {
-  const reprogramar =
-    datos.accion === 'REPROGRAMAR'
-      ? {
-          nuevaFechaInicio: datos.fecha,
-          nuevaHoraInicio: datos.horaInicio,
-          nuevaHoraFin: datos.horaFin,
-        }
-      : {}
+export function aDecision(datos: DecisionForm, agendaId: number): Decision {
+  const motivo = datos.motivo ? { motivo: datos.motivo } : {}
+  if (datos.accion !== 'REPROGRAMAR') return { accion: datos.accion, agendaId, ...motivo }
   return {
-    accion: datos.accion,
+    accion: 'REPROGRAMAR',
     agendaId,
-    ...reprogramar,
-    ...(datos.motivo && { motivo: datos.motivo }),
+    nuevaFechaInicio: datos.fecha,
+    nuevaHoraInicio: datos.horaInicio,
+    nuevaHoraFin: datos.horaFin,
+    ...motivo,
   }
 }

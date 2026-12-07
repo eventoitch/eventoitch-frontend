@@ -11,12 +11,10 @@ import {
   SinPermisoPage,
   cargarSesionInicial,
 } from '@/features/auth'
-import { CatalogoPage, EventoDetallePage, GestionEventosPage } from '@/features/eventos'
-import { InscripcionEvento, MisInscripcionesPage } from '@/features/inscripciones'
 import { CategoriasAdminPage } from '@/features/categorias'
 import { MisConstanciasPage } from '@/features/constancias'
 import { AlertaClimaPage } from '@/features/clima'
-import { CatalogoPage, EventoDetallePage } from '@/features/eventos'
+import { CatalogoPage, EventoDetallePage, GestionEventosPage } from '@/features/eventos'
 import {
   InscripcionEvento,
   InscripcionesGestionPage,

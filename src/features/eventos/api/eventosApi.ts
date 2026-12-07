@@ -48,17 +48,4 @@ export async function decidirEvento(id: number, datos: Decision) {
 
 export async function finalizarEvento(id: number) {
   await http.put(`/eventos/${id}/finalizar`)
-/** DecisionRequestDTO de ms-eventos: lo que el organizador decide sobre un evento en riesgo. */
-export interface DecisionEvento {
-  accion: 'MANTENER' | 'REPROGRAMAR' | 'CAMBIAR_UBICACION' | 'CANCELAR'
-  /** Programacion afectada; con una sola es opcional. */
-  agendaId?: number
-  nuevaFechaInicio?: string
-  nuevaHoraInicio?: string
-  nuevaHoraFin?: string
-  motivo?: string
-}
-
-export async function decidirEvento(idEvento: number, decision: DecisionEvento): Promise<void> {
-  await http.put(`/eventos/${idEvento}/decision`, decision)
 }
