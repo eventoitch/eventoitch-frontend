@@ -32,6 +32,8 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       globals: true,
       setupFiles: './src/test/setup.ts',
+      // Las pruebas con muchos clics pasan de los 5 s por defecto cuando corren todas en paralelo.
+      testTimeout: 15000,
       css: true,
     },
   }

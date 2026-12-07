@@ -100,7 +100,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: FileBadgeIcon,
     ruta: '/panel/constancias',
     roles: PARTICIPANTES,
-    pendiente: 'Falta la ruta de ms-constancias en el gateway.',
   },
   {
     id: 'notificaciones',
@@ -142,12 +141,11 @@ export const MODULOS: readonly Modulo[] = [
   {
     id: 'inscripciones',
     titulo: 'Inscripciones',
-    descripcion: 'Inscritos por evento y autorización de invitados y docentes.',
+    descripcion: 'Inscritos y lista de espera de cada evento.',
     grupo: 'Gestión',
     icono: UsersIcon,
     ruta: '/panel/inscripciones',
     roles: GESTION,
-    pendiente: 'Falta portar la pantalla de inscripciones.',
   },
   {
     id: 'reportes',
@@ -167,7 +165,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: CloudSunIcon,
     ruta: '/panel/clima',
     roles: GESTION,
-    pendiente: 'Falta la pantalla sobre ms-clima.',
   },
   {
     id: 'usuarios',
@@ -196,7 +193,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: TagsIcon,
     ruta: '/panel/categorias',
     roles: ['ADMINISTRADOR'],
-    pendiente: 'Falta la ruta de ms-categorias en el gateway.',
   },
 ]
 
@@ -208,7 +204,7 @@ export const moduloPorId = (id: string) => {
   return modulo
 }
 
-export const puedeAbrir = (rol: Rol, modulo: Modulo) => modulo.roles.includes(rol)
+export const esDeSuRol = (rol: Rol, modulo: Modulo) => modulo.roles.includes(rol)
 
 /** "Docente, Organizador y Administrador" */
 export function rolesLegibles(roles: readonly Rol[]) {
@@ -217,20 +213,20 @@ export function rolesLegibles(roles: readonly Rol[]) {
 }
 
 /**
- * Menu lateral del rol: todos los modulos, agrupados. Los que el rol no puede abrir llevan candado y
- * dicen para quien son; se pueden pulsar y su pagina explica por que no hay acceso.
+ * Menu lateral del rol: todos los modulos, agrupados. Los de otro rol llevan candado y dicen para
+ * quien son; se abren igual, con un aviso (el backend sigue validando cada accion).
  */
 export function entradasDelMenu(rol: Rol): { grupo: Grupo; entradas: EntradaNav[] }[] {
   return GRUPOS.map((grupo) => ({
     grupo,
     entradas: MODULOS.filter((m) => m.grupo === grupo).map((m) => {
-      const bloqueado = !puedeAbrir(rol, m)
+      const deOtroRol = !esDeSuRol(rol, m)
       return {
         titulo: m.titulo,
         ruta: m.ruta,
         icono: m.icono,
-        bloqueado,
-        ayuda: bloqueado ? `Solo para ${rolesLegibles(m.roles)}` : undefined,
+        deOtroRol,
+        ayuda: deOtroRol ? `Para ${rolesLegibles(m.roles)}` : undefined,
       }
     }),
   }))

@@ -22,7 +22,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/ui/alert-dialog'
-import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import {
@@ -42,6 +42,7 @@ import { AsignarContrasenaDialog } from '../components/asignar-contrasena-dialog
 import { UsuarioDialog } from '../components/usuario-dialog'
 import { parametrosDeBusqueda } from '../lib/busqueda'
 import { useDarDeBaja, useReactivar, useUsuarios } from '../queries/useAdminUsuarios'
+import { useFotografia } from '../queries/usePerfil'
 import type { Usuario } from '../types/usuario'
 
 const nombreCompleto = (u: Usuario) => `${u.nombre} ${u.apellidos}`
@@ -283,6 +284,7 @@ function Fila({
       <TableCell>
         <div className="flex items-center gap-3">
           <Avatar className="size-8">
+            <AvatarImage src={useFotografia(usuario)} alt="" className="object-cover" />
             <AvatarFallback className="text-xs">
               {usuario.nombre.charAt(0)}
               {usuario.apellidos.charAt(0)}

@@ -66,6 +66,21 @@ describe('UsuariosAdminPage', () => {
   })
   afterEach(() => tokenStore.set(null))
 
+  it('descarga la fotografia de quien tiene una', async () => {
+    api.onGet('/usuarios/7/fotografia').reply(200, new Blob(['foto'], { type: 'image/jpeg' }))
+    await abrir([
+      persona(1, 'Lucía', 'ADMINISTRADOR'),
+      persona(7, 'Ana', 'ESTUDIANTE', { fotografia: 'ana.jpg' }),
+    ])
+
+    await vi.waitFor(() =>
+      expect(api.history.get.map((peticion) => peticion.url)).toEqual([
+        '/usuarios',
+        '/usuarios/7/fotografia',
+      ]),
+    )
+  })
+
   it('lista los usuarios con su rol y el total', async () => {
     await abrir()
 

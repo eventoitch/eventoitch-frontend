@@ -18,16 +18,16 @@ export interface EntradaNav {
   icono: LucideIcon
   /** Con subentradas, la entrada se vuelve un grupo que se despliega (patron de sidebar-07). */
   subentradas?: { titulo: string; ruta: string }[]
-  /** Se muestra con candado: el usuario no tiene acceso, pero puede abrirla para ver por que. */
-  bloqueado?: boolean
-  /** Texto del tooltip, por ejemplo para quien es una entrada bloqueada. */
+  /** Se muestra con candado: es de otro rol. Se abre igual; su pagina avisa para quien es. */
+  deOtroRol?: boolean
+  /** Texto del tooltip, por ejemplo para quien es una entrada de otro rol. */
   ayuda?: string
 }
 
 /**
  * NavMain del bloque sidebar-07 con enlaces de React Router. Marca como activa la entrada de la
- * ruta actual y abre el grupo que la contiene. Las entradas bloqueadas llevan candado y siguen siendo
- * enlaces: su pagina explica por que no hay acceso.
+ * ruta actual y abre el grupo que la contiene. Las entradas de otro rol llevan candado y siguen siendo
+ * enlaces: su pagina avisa para quien es el modulo.
  */
 export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: EntradaNav[] }) {
   const { pathname } = useLocation()
@@ -44,16 +44,16 @@ export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: En
                 asChild
                 isActive={pathname === entrada.ruta}
                 tooltip={entrada.ayuda ?? entrada.titulo}
-                data-bloqueado={entrada.bloqueado}
-                className="data-[bloqueado=true]:text-muted-foreground"
+                data-deOtroRol={entrada.deOtroRol}
+                className="data-[deOtroRol=true]:text-muted-foreground"
               >
                 <NavLink to={entrada.ruta} end>
                   <entrada.icono />
                   <span>{entrada.titulo}</span>
-                  {entrada.bloqueado && (
+                  {entrada.deOtroRol && (
                     <>
                       <LockIcon className="ml-auto size-3.5 opacity-70" aria-hidden />
-                      <span className="sr-only">, sin acceso</span>
+                      <span className="sr-only">, de otro rol</span>
                     </>
                   )}
                 </NavLink>
