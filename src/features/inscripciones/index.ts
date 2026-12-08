@@ -1,5 +1,6 @@
 export { InscripcionEvento } from './components/inscripcion-evento'
 export { InscripcionesGestionPage } from './pages/InscripcionesGestionPage'
 export { MisInscripcionesPage } from './pages/MisInscripcionesPage'
+export { useInscripcionesDeEvento } from './queries/useInscripcionesEvento'
 export { useMisInscripciones } from './queries/useInscripciones'
 export { clasificarInscripciones, type FilaInscripcion } from './lib/mis-inscripciones'

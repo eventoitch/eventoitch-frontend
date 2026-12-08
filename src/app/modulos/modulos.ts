@@ -107,8 +107,7 @@ export const MODULOS: readonly Modulo[] = [
     grupo: 'Mi actividad',
     icono: BellIcon,
     ruta: '/panel/notificaciones',
-    roles: [...PARTICIPANTES, 'ORGANIZADOR'],
-    pendiente: 'Aquí verás los avisos de tus eventos.',
+    roles: [...PARTICIPANTES, 'ORGANIZADOR', 'ADMINISTRADOR'],
   },
   {
     id: 'gestion-eventos',

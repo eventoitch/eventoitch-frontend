@@ -1,4 +1,7 @@
 import { Outlet, useMatches } from 'react-router'
+import { useSesion } from '@/features/auth'
+import { Campana } from '@/features/notificaciones'
+import { moduloPorId } from '../modulos/modulos'
 import { AvisoDeEspera } from '@/shared/components/aviso-de-espera'
 import { ModeToggle } from '@/shared/components/mode-toggle'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/shared/ui/breadcrumb'
@@ -39,7 +42,8 @@ export function AppLayout() {
               </BreadcrumbList>
             </Breadcrumb>
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
+            <CampanaDeSesion />
             <ModeToggle />
           </div>
         </header>
@@ -50,6 +54,13 @@ export function AppLayout() {
         <AvisoDeEspera />
       </SidebarInset>
     </SidebarProvider>
+  )
+}
+
+function CampanaDeSesion() {
+  const sesion = useSesion()
+  return (
+    sesion && <Campana usuarioId={sesion.usuarioId} ruta={moduloPorId('notificaciones').ruta} />
   )
 }
 

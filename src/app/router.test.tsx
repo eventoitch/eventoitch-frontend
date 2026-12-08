@@ -178,13 +178,4 @@ describe('router', () => {
     )
     usuarios.restore()
   })
-
-  it('un modulo permitido que aun no tiene pantalla dice que esta en construccion', async () => {
-    tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
-    abrir('/panel/notificaciones')
-
-    expect(await screen.findByRole('heading', { name: 'Notificaciones' })).toBeInTheDocument()
-    expect(screen.getByText('Muy pronto')).toBeInTheDocument()
-    expect(screen.getByText('Aquí verás los avisos de tus eventos.')).toBeInTheDocument()
-  })
 })

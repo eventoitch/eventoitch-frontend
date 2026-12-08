@@ -21,6 +21,7 @@ import {
   InscripcionesGestionPage,
   MisInscripcionesPage,
 } from '@/features/inscripciones'
+import { NotificacionesPage } from '@/features/notificaciones'
 import { MiCodigoQrPage } from '@/features/qr'
 import { ReportesPage } from '@/features/reportes'
 import { UsuariosAdminPage } from '@/features/usuarios'
@@ -47,6 +48,7 @@ const PANTALLAS: Partial<Record<string, ReactNode>> = {
   'mi-qr': <MiCodigoQrPage />,
   reportes: <ReportesPage />,
   lugares: <LugaresPage />,
+  notificaciones: <NotificacionesPage />,
 }
 
 /** Una ruta por modulo del panel (Inicio y Eventos tienen la suya), con su titulo en el breadcrumb. */
