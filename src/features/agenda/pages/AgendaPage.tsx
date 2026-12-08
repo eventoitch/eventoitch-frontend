@@ -147,7 +147,7 @@ export function AgendaPage() {
                     <TableBody>
                       {reservas.map((reserva) => (
                         <TableRow key={reserva.idAgenda}>
-                          <TableCell className="w-36 border-l-4 border-l-primary">
+                          <TableCell className="w-36 pl-4">
                             <span className="flex items-center gap-1.5 text-sm font-medium text-primary">
                               <ClockIcon className="size-4" aria-hidden />
                               {horario(reserva)}

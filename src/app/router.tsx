@@ -53,7 +53,11 @@ const PANTALLAS: Partial<Record<string, ReactNode>> = {
 function rutasDeModulos(): RouteObject[] {
   return MODULOS.filter((m) => m.ruta.startsWith(`${RUTAS_APP.panel}/`)).map((modulo) => ({
     path: modulo.ruta,
-    element: <PantallaModulo modulo={modulo}>{PANTALLAS[modulo.id]}</PantallaModulo>,
+    element: (
+      <PantallaModulo key={modulo.id} modulo={modulo}>
+        {PANTALLAS[modulo.id]}
+      </PantallaModulo>
+    ),
     handle: { titulo: modulo.titulo } satisfies HandleRuta,
   }))
 }

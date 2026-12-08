@@ -1,14 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
-import {
-  ChartColumnIcon,
-  DownloadIcon,
-  FileTextIcon,
-  PercentIcon,
-  UserCheckIcon,
-  UsersIcon,
-  UserXIcon,
-} from 'lucide-react'
+import { DownloadIcon, FileTextIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useEventos } from '@/features/eventos'
@@ -16,7 +8,6 @@ import { EsqueletoLista } from '@/shared/components/esqueletos'
 import { EstadoError } from '@/shared/components/estado-error'
 import { guardarArchivo } from '@/shared/lib/archivo'
 import { Button } from '@/shared/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/shared/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
 import { Spinner } from '@/shared/ui/spinner'
@@ -38,13 +29,6 @@ function leerMensaje(texto: string): string | undefined {
     return undefined
   }
 }
-
-const INCLUYE = [
-  { icono: UsersIcon, texto: 'Inscritos' },
-  { icono: UserCheckIcon, texto: 'Asistentes' },
-  { icono: UserXIcon, texto: 'Ausencias' },
-  { icono: PercentIcon, texto: 'Porcentaje' },
-]
 
 /** Reporte de participacion en PDF por evento y los ya generados. */
 export function ReportesPage() {
@@ -76,53 +60,28 @@ export function ReportesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Card className="border-primary/30 bg-linear-to-br from-accent to-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-3 text-lg">
-            <span className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <ChartColumnIcon className="size-5" aria-hidden />
-            </span>
-            Generar reporte
-          </CardTitle>
-          <CardDescription>Elige un evento y descarga su resumen en PDF.</CardDescription>
-          <ul className="flex flex-wrap gap-2 pt-1">
-            {INCLUYE.map(({ icono: Icono, texto }) => (
-              <li
-                key={texto}
-                className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-xs font-medium"
-              >
-                <Icono className="size-3.5 text-primary" aria-hidden />
-                {texto}
-              </li>
-            ))}
-          </ul>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 sm:flex-row">
-          <NativeSelect
-            aria-label="Evento"
-            value={eventoId}
-            onChange={(e) => setEventoId(Number(e.target.value))}
-          >
-            <NativeSelectOption value={0}>Elige un evento</NativeSelectOption>
-            {eventos.data?.map((evento) => (
-              <NativeSelectOption key={evento.idEvento} value={evento.idEvento}>
-                {evento.titulo}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-          <Button
-            disabled={!eventoId || generar.isPending}
-            onClick={() => generar.mutate(eventoId)}
-          >
-            {generar.isPending ? (
-              <Spinner data-icon="inline-start" />
-            ) : (
-              <FileTextIcon data-icon="inline-start" />
-            )}
-            Generar PDF
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <NativeSelect
+          aria-label="Evento"
+          value={eventoId}
+          onChange={(e) => setEventoId(Number(e.target.value))}
+        >
+          <NativeSelectOption value={0}>Elige un evento</NativeSelectOption>
+          {eventos.data?.map((evento) => (
+            <NativeSelectOption key={evento.idEvento} value={evento.idEvento}>
+              {evento.titulo}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+        <Button disabled={!eventoId || generar.isPending} onClick={() => generar.mutate(eventoId)}>
+          {generar.isPending ? (
+            <Spinner data-icon="inline-start" />
+          ) : (
+            <FileTextIcon data-icon="inline-start" />
+          )}
+          Generar PDF
+        </Button>
+      </div>
 
       <section aria-labelledby="generados" className="flex flex-col gap-3">
         <h2 id="generados" className="text-lg font-semibold">
