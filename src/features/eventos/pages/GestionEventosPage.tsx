@@ -1,5 +1,14 @@
 import { EsqueletoTabla } from '@/shared/components/esqueletos'
-import { MoreHorizontalIcon, PlusIcon, SearchIcon, TicketIcon } from 'lucide-react'
+import {
+  CalendarCheckIcon,
+  CloudRainIcon,
+  FlagIcon,
+  MoreHorizontalIcon,
+  PlusIcon,
+  SearchIcon,
+  TicketIcon,
+  type LucideIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -19,6 +28,8 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/ui/input-group'
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
+import { ChipsCategoria } from '../components/chips-categoria'
+import { imagenDeEvento } from '../lib/imagenes-portada'
 import { EventoEditarDialog, EventoNuevoDialog } from '../components/evento-dialog'
 import { ProgramacionDialog } from '../components/programacion-dialogs'
 import { hoyLocal, proximaDe } from '../lib/catalogo'
@@ -44,6 +55,7 @@ export function GestionEventosPage() {
   const [estado, setEstado] = useState<EstadoEvento | ''>('')
   const [dialogo, setDialogo] = useState<Dialogo>(null)
   const [confirmacion, setConfirmacion] = useState<Confirmacion | null>(null)
+  const [categoria, setCategoria] = useState(0)
   const eventos = useEventos()
   const eliminar = useEliminarEvento()
   const finalizar = useFinalizarEvento()
@@ -95,7 +107,10 @@ export function GestionEventosPage() {
 
   const buscado = texto.trim().toLocaleLowerCase('es')
   const filtrados = eventos.data?.filter(
-    (e) => (!estado || e.estado === estado) && e.titulo.toLocaleLowerCase('es').includes(buscado),
+    (e) =>
+      (!estado || e.estado === estado) &&
+      (!categoria || e.categoriaId === categoria) &&
+      e.titulo.toLocaleLowerCase('es').includes(buscado),
   )
   const cerrar = () => setDialogo(null)
 
@@ -132,6 +147,10 @@ export function GestionEventosPage() {
         </Button>
       </div>
 
+      <ChipsCategoria valor={categoria} alCambiar={setCategoria} />
+
+      {eventos.data && <Resumen eventos={eventos.data} activo={estado} alElegir={setEstado} />}
+
       {eventos.isError ? (
         <EstadoError error={eventos.error} alReintentar={() => eventos.refetch()} />
       ) : !filtrados ? (
@@ -147,7 +166,7 @@ export function GestionEventosPage() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <div className="overflow-hidden rounded-xl border">
+        <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
           <Table>
             <TableHeader>
               <TableRow>
@@ -195,9 +214,23 @@ function Fila({
   return (
     <TableRow>
       <TableCell className="whitespace-normal">
-        <Link to={`/eventos/${evento.idEvento}`} className="font-medium hover:underline">
-          {evento.titulo}
-        </Link>
+        <div className="flex items-center gap-3">
+          <img
+            src={imagenDeEvento(evento).src}
+            alt=""
+            loading="lazy"
+            className="size-12 shrink-0 rounded-lg object-cover"
+          />
+          <div className="flex min-w-0 flex-col">
+            <Link to={`/eventos/${evento.idEvento}`} className="font-medium hover:underline">
+              {evento.titulo}
+            </Link>
+            <span className="text-xs text-muted-foreground">
+              {evento.cupoMaximo !== null && `Cupo de ${evento.cupoMaximo}`}
+              {evento.esAlAireLibre && ' · Al aire libre'}
+            </span>
+          </div>
+        </div>
       </TableCell>
       <TableCell className="hidden md:table-cell">
         {proxima ? fechaCompleta(proxima.fechaInicio) : 'Sin fecha próxima'}
@@ -238,6 +271,48 @@ function Fila({
         </DropdownMenu>
       </TableCell>
     </TableRow>
+  )
+}
+
+const RESUMEN: { estado: EstadoEvento | ''; etiqueta: string; icono: LucideIcon }[] = [
+  { estado: '', etiqueta: 'Todos', icono: TicketIcon },
+  { estado: 'PROGRAMADO', etiqueta: 'Programados', icono: CalendarCheckIcon },
+  { estado: 'EN_RIESGO', etiqueta: 'En riesgo', icono: CloudRainIcon },
+  { estado: 'FINALIZADO', etiqueta: 'Finalizados', icono: FlagIcon },
+]
+
+/** Cuantos eventos hay en cada estado; al elegir uno se filtra la tabla. */
+function Resumen({
+  eventos,
+  activo,
+  alElegir,
+}: {
+  eventos: Evento[]
+  activo: EstadoEvento | ''
+  alElegir: (estado: EstadoEvento | '') => void
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {RESUMEN.map(({ estado, etiqueta, icono: Icono }) => (
+        <button
+          key={etiqueta}
+          type="button"
+          aria-pressed={activo === estado}
+          onClick={() => alElegir(estado)}
+          className="flex cursor-pointer items-center gap-3 rounded-xl border bg-card p-3 text-left shadow-sm transition-all outline-none hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-accent"
+        >
+          <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Icono className="size-5" aria-hidden />
+          </span>
+          <span className="flex flex-col">
+            <span className="text-2xl font-semibold tabular-nums">
+              {eventos.filter((e) => !estado || e.estado === estado).length}
+            </span>
+            <span className="text-xs text-muted-foreground">{etiqueta}</span>
+          </span>
+        </button>
+      ))}
+    </div>
   )
 }
 

@@ -14,7 +14,7 @@ import {
 import { CategoriasAdminPage } from '@/features/categorias'
 import { MisConstanciasPage } from '@/features/constancias'
 import { LugaresPage } from '@/features/espacios'
-import { AlertaClimaPage } from '@/features/clima'
+import { AlertaClimaPage, ClimaDeEvento } from '@/features/clima'
 import { CatalogoPage, EventoDetallePage, GestionEventosPage } from '@/features/eventos'
 import {
   InscripcionEvento,
@@ -84,7 +84,10 @@ export const rutas: RouteObject[] = [
             path: RUTAS_APP.evento,
             handle: { titulo: 'Detalle del evento' } satisfies HandleRuta,
             element: (
-              <EventoDetallePage accionInscripcion={(datos) => <InscripcionEvento {...datos} />} />
+              <EventoDetallePage
+                accionInscripcion={(datos) => <InscripcionEvento {...datos} />}
+                complemento={(evento) => <ClimaDeEvento evento={evento} />}
+              />
             ),
           },
         ],

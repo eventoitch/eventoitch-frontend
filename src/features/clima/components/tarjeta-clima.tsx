@@ -1,4 +1,4 @@
-import { DropletsIcon, MapPinIcon, ThermometerIcon, WindIcon } from 'lucide-react'
+import { MapPinIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 import { toast } from 'sonner'
 import { BloqueFecha, horario } from '@/features/eventos'
@@ -6,6 +6,7 @@ import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Spinner } from '@/shared/ui/spinner'
+import { WidgetClima } from './widget-clima'
 import { DecisionDialog } from './decision-dialog'
 import type { Programacion } from '../lib/programaciones'
 import { useConsultarClima, useUltimaConsulta } from '../queries/useClima'
@@ -97,23 +98,10 @@ export function TarjetaClima({ programacion }: { programacion: Programacion }) {
 function Pronostico({ consulta }: { consulta: ConsultaClima }) {
   return (
     <div className="mt-2 flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <Badge variant={consulta.alertaRiesgo ? 'destructive' : 'secondary'}>
-          {consulta.alertaRiesgo ? 'En riesgo' : 'Sin riesgo'}
-        </Badge>
-        <span className="flex items-center gap-1">
-          <ThermometerIcon className="size-4 text-muted-foreground" aria-hidden />
-          {consulta.condicionClimatica}, {Math.round(consulta.temperatura)} °C
-        </span>
-        <span className="flex items-center gap-1">
-          <DropletsIcon className="size-4 text-muted-foreground" aria-hidden />
-          {consulta.probabilidadLluvia} % de lluvia
-        </span>
-        <span className="flex items-center gap-1">
-          <WindIcon className="size-4 text-muted-foreground" aria-hidden />
-          Viento de {Math.round(consulta.velocidadViento)} km/h
-        </span>
-      </div>
+      <Badge variant={consulta.alertaRiesgo ? 'destructive' : 'secondary'}>
+        {consulta.alertaRiesgo ? 'En riesgo' : 'Sin riesgo'}
+      </Badge>
+      <WidgetClima consulta={consulta} titulo="Pronóstico" />
       {consulta.motivosRiesgo.length > 0 && (
         <ul className="list-disc pl-5 text-sm text-destructive">
           {consulta.motivosRiesgo.map((motivo) => (

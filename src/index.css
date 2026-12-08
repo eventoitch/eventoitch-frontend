@@ -203,3 +203,14 @@ html[data-transicion-panel='atras']::view-transition-new(panel-auth) {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Relieve comun a todas las pestanas: tarjetas con sombra y cabeceras de tabla con tinte. */
+[data-slot='card'] {
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.08);
+}
+[data-slot='table-header'] {
+  background: var(--accent);
+}
+[data-slot='table-row'] {
+  transition: background-color 150ms ease;
+}

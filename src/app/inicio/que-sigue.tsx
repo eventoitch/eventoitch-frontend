@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import type { Sesion } from '@/features/auth'
+import { ClimaDeEvento } from '@/features/clima'
 import {
   fechaCompleta,
   horario,
@@ -100,12 +101,15 @@ export function QueSigue({ sesion }: { sesion: Sesion }) {
   const { proximas } = clasificarInscripciones(inscripciones.data ?? [], eventos.data, hoy)
   const siguiente = proximas.find((fila) => fila.evento && fila.proxima)
   return siguiente ? (
-    <Proximo
-      evento={siguiente.evento!}
-      agenda={siguiente.proxima!}
-      invitado={sesion.rol === 'INVITADO'}
-      conQr={sesion.rol === 'ESTUDIANTE' && siguiente.inscripcion.estado === 'INSCRITO'}
-    />
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-start [&>:first-child]:flex-1">
+      <Proximo
+        evento={siguiente.evento!}
+        agenda={siguiente.proxima!}
+        invitado={sesion.rol === 'INVITADO'}
+        conQr={sesion.rol === 'ESTUDIANTE' && siguiente.inscripcion.estado === 'INSCRITO'}
+      />
+      <ClimaDeEvento evento={siguiente.evento!} />
+    </div>
   ) : (
     <Destacado etiqueta="Sin eventos próximos" titulo="Encuentra tu siguiente evento">
       <Button variant="secondary" asChild>

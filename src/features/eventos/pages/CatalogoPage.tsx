@@ -14,6 +14,7 @@ import {
 } from '@/shared/ui/empty'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { BarraFiltros } from '../components/barra-filtros'
+import { ChipsCategoria } from '../components/chips-categoria'
 import { EventoCard } from '../components/evento-card'
 import { Portada } from '../components/portada'
 import {
@@ -74,7 +75,13 @@ export function CatalogoPage() {
 
       <div className="border-y bg-background/85 backdrop-blur lg:sticky lg:top-14 lg:z-10">
         <div className="mx-auto w-full max-w-6xl px-4 py-3 sm:px-6">
-          <BarraFiltros filtros={filtros} alCambiar={cambiarFiltros} />
+          <div className="flex flex-col gap-3">
+            <BarraFiltros filtros={filtros} alCambiar={cambiarFiltros} />
+            <ChipsCategoria
+              valor={filtros.categoria}
+              alCambiar={(categoria) => cambiarFiltros({ categoria })}
+            />
+          </div>
         </div>
       </div>
 

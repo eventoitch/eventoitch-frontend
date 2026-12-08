@@ -15,6 +15,8 @@ export interface FiltrosCatalogo {
   /** AAAA-MM-DD elegida en el calendario; si hay, tiene prioridad sobre el periodo. */
   fecha: string
   soloAireLibre: boolean
+  /** 0 es cualquier categoria. */
+  categoria: number
 }
 
 export const SIN_FILTROS: FiltrosCatalogo = {
@@ -22,6 +24,7 @@ export const SIN_FILTROS: FiltrosCatalogo = {
   periodo: 'todos',
   fecha: '',
   soloAireLibre: false,
+  categoria: 0,
 }
 
 const ESTADOS_CERRADOS: readonly EstadoEvento[] = ['CANCELADO', 'FINALIZADO']
@@ -96,7 +99,8 @@ export function filtrarCatalogo(catalogo: EventoCatalogo[], filtros: FiltrosCata
     ({ evento }) =>
       (!texto || normalizar(textoBuscable(evento)).includes(texto)) &&
       (!rango || ocurreEntre(evento, rango)) &&
-      (!filtros.soloAireLibre || evento.esAlAireLibre === true),
+      (!filtros.soloAireLibre || evento.esAlAireLibre === true) &&
+      (!filtros.categoria || evento.categoriaId === filtros.categoria),
   )
 }
 
@@ -104,7 +108,8 @@ export const hayFiltros = (filtros: FiltrosCatalogo) =>
   filtros.texto.trim() !== '' ||
   filtros.periodo !== 'todos' ||
   filtros.fecha !== '' ||
-  filtros.soloAireLibre
+  filtros.soloAireLibre ||
+  filtros.categoria !== 0
 
 interface Rango {
   desde: string
