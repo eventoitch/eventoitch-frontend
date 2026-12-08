@@ -12,13 +12,16 @@ export interface HandleRuta {
   titulo: string
 }
 
+/** SidebarProvider guarda el estado en esta cookie pero no la lee: sin esto el menu se reabre. */
+const menuAbierto = () => !document.cookie.includes('sidebar_state=false')
+
 /**
  * Pagina del bloque sidebar-07 como layout de las rutas privadas: menu lateral, encabezado con
  * el boton del menu, el titulo de la ruta y el selector de tema, y la pagina en el Outlet.
  */
 export function AppLayout() {
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={menuAbierto()}>
       <AppSidebar />
       <SidebarInset>
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 pr-4 backdrop-blur">

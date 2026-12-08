@@ -33,7 +33,10 @@ export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: En
   const { pathname } = useLocation()
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>{etiqueta}</SidebarGroupLabel>
+      {/* Contraido queda invisible sobre el icono anterior: no debe atrapar sus clics. */}
+      <SidebarGroupLabel className="group-data-[collapsible=icon]:pointer-events-none">
+        {etiqueta}
+      </SidebarGroupLabel>
       <SidebarMenu>
         {entradas.map((entrada) =>
           entrada.subentradas ? (
