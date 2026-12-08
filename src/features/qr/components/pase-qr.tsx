@@ -1,5 +1,5 @@
 import { DownloadIcon, MaximizeIcon, QrCodeIcon, RefreshCwIcon } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { FilaInscripcion } from '@/features/inscripciones'
 import { ConfirmarDialog, type Confirmacion } from '@/shared/components/confirmar-dialog'
@@ -44,6 +44,17 @@ function Talon({ fila, titulo }: { fila: FilaInscripcion; titulo: string }) {
   const codigo = useCodigoQr(inscripcionId)
   const generar = useGenerarCodigo(inscripcionId)
   const [confirmacion, setConfirmacion] = useState<Confirmacion | null>(null)
+
+  // Quien entra por lista de espera o autorizacion aun no tiene codigo: se genera al abrir el pase.
+  // Solo cuando no existe ninguno, porque generar invalida el anterior.
+  const pedido = useRef(false)
+  const sinCodigo = codigo.isSuccess && codigo.data === null
+  const { mutate } = generar
+  useEffect(() => {
+    if (!sinCodigo || pedido.current) return
+    pedido.current = true
+    mutate(undefined, { onError: (error) => toast.error(leerErrorApi(error).mensaje) })
+  }, [sinCodigo, mutate])
 
   if (codigo.isPending) return <Skeleton className="size-52 rounded-lg" aria-busy="true" />
   if (codigo.isError) return <EstadoError error={codigo.error} alReintentar={codigo.refetch} />

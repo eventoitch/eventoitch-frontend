@@ -72,7 +72,9 @@ export function EnviarAviso() {
       />
       {eventoId > 0 && inscripciones.data && (
         <p className="text-sm text-muted-foreground">
-          {usuarios.length ? `Lo recibirán los inscritos: ${usuarios.length}.` : 'No hay inscritos.'}
+          {usuarios.length
+            ? `Lo recibirán los inscritos: ${usuarios.length}.`
+            : 'No hay inscritos.'}
         </p>
       )}
       <Button

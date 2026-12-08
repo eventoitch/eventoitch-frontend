@@ -16,13 +16,10 @@ import { MisConstanciasPage } from '@/features/constancias'
 import { LugaresPage } from '@/features/espacios'
 import { AlertaClimaPage, ClimaDeEvento } from '@/features/clima'
 import { CatalogoPage, EventoDetallePage, GestionEventosPage } from '@/features/eventos'
-import {
-  InscripcionEvento,
-  InscripcionesGestionPage,
-  MisInscripcionesPage,
-} from '@/features/inscripciones'
+import { InscripcionesGestionPage, MisInscripcionesPage } from '@/features/inscripciones'
 import { NotificacionesPage } from '@/features/notificaciones'
 import { MiCodigoQrPage } from '@/features/qr'
+import { InscripcionConQr } from './inscripcion-con-qr'
 import { ReportesPage } from '@/features/reportes'
 import { UsuariosAdminPage } from '@/features/usuarios'
 import { RUTAS_APP } from '@/shared/config/rutas'
@@ -91,7 +88,7 @@ export const rutas: RouteObject[] = [
             handle: { titulo: 'Detalle del evento' } satisfies HandleRuta,
             element: (
               <EventoDetallePage
-                accionInscripcion={(datos) => <InscripcionEvento {...datos} />}
+                accionInscripcion={(datos) => <InscripcionConQr {...datos} />}
                 complemento={(evento) => <ClimaDeEvento evento={evento} />}
               />
             ),

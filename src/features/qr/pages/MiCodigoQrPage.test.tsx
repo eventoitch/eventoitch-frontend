@@ -100,13 +100,12 @@ describe('MiCodigoQrPage', () => {
     expect(screen.queryByRole('article', { name: 'Congreso' })).not.toBeInTheDocument()
   })
 
-  it('genera el codigo cuando aun no tiene uno', async () => {
+  it('genera solo el codigo cuando aun no tiene uno', async () => {
     api.onGet('/codigos-qr/inscripciones/10').reply(404, SIN_CODIGO)
     api.onPost('/codigos-qr').reply(201, codigo(6, 10, { codigo: 'texto-del-qr' }))
-    const usuario = await abrir()
+    await abrir()
 
     const taller = await pase('Taller de React')
-    await usuario.click(await within(taller).findByRole('button', { name: 'Generar código QR' }))
 
     expect(
       await within(taller).findByRole('img', { name: 'Código QR de Taller de React' }),
@@ -161,10 +160,7 @@ describe('MiCodigoQrPage', () => {
       mensaje: 'El evento no tiene una agenda vigente; no se puede generar el código QR',
       detalles: [],
     })
-    const usuario = await abrir()
-
-    const taller = await pase('Taller de React')
-    await usuario.click(await within(taller).findByRole('button', { name: 'Generar código QR' }))
+    await abrir()
 
     expect(
       await screen.findByText(
