@@ -59,7 +59,7 @@ export function CatalogoPage() {
   const limpiar = () => cambiarFiltros(SIN_FILTROS)
 
   return (
-    <div className="flex flex-col gap-10 pb-16">
+    <div className="flex flex-col gap-10 pb-16 duration-500 animate-in fade-in-0 slide-in-from-bottom-2">
       <div className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
         {eventos.isPending ? (
           <Skeleton className="h-80 rounded-2xl" />
@@ -127,8 +127,12 @@ export function CatalogoPage() {
                   {grupo.titulo}
                 </h2>
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {grupo.items.map((item) => (
-                    <li key={item.evento.idEvento}>
+                  {grupo.items.map((item, i) => (
+                    <li
+                      key={item.evento.idEvento}
+                      className="fill-mode-both duration-500 animate-in fade-in-0 slide-in-from-bottom-4"
+                      style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
+                    >
                       <EventoCard item={item} hoy={hoy} />
                     </li>
                   ))}

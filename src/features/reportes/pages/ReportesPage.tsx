@@ -1,16 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
-import { DownloadIcon, FileTextIcon } from 'lucide-react'
+import {
+  ChartColumnIcon,
+  DownloadIcon,
+  FileTextIcon,
+  PercentIcon,
+  UserCheckIcon,
+  UsersIcon,
+  UserXIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useEventos } from '@/features/eventos'
+import { EsqueletoLista } from '@/shared/components/esqueletos'
 import { EstadoError } from '@/shared/components/estado-error'
 import { guardarArchivo } from '@/shared/lib/archivo'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/shared/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
-import { Skeleton } from '@/shared/ui/skeleton'
 import { Spinner } from '@/shared/ui/spinner'
 import { descargarReporte, generarReporte, listarReportes, type Reporte } from '../api/reportesApi'
 
@@ -30,6 +38,13 @@ function leerMensaje(texto: string): string | undefined {
     return undefined
   }
 }
+
+const INCLUYE = [
+  { icono: UsersIcon, texto: 'Inscritos' },
+  { icono: UserCheckIcon, texto: 'Asistentes' },
+  { icono: UserXIcon, texto: 'Ausencias' },
+  { icono: PercentIcon, texto: 'Porcentaje' },
+]
 
 /** Reporte de participacion en PDF por evento y los ya generados. */
 export function ReportesPage() {
@@ -61,10 +76,26 @@ export function ReportesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Card>
+      <Card className="border-primary/30 bg-linear-to-br from-accent to-card">
         <CardHeader>
-          <CardTitle>Generar reporte</CardTitle>
-          <CardDescription>Inscritos, asistentes, ausencias y porcentaje, en PDF.</CardDescription>
+          <CardTitle className="flex items-center gap-3 text-lg">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <ChartColumnIcon className="size-5" aria-hidden />
+            </span>
+            Generar reporte
+          </CardTitle>
+          <CardDescription>Elige un evento y descarga su resumen en PDF.</CardDescription>
+          <ul className="flex flex-wrap gap-2 pt-1">
+            {INCLUYE.map(({ icono: Icono, texto }) => (
+              <li
+                key={texto}
+                className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-xs font-medium"
+              >
+                <Icono className="size-3.5 text-primary" aria-hidden />
+                {texto}
+              </li>
+            ))}
+          </ul>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 sm:flex-row">
           <NativeSelect
@@ -98,7 +129,7 @@ export function ReportesPage() {
           Reportes generados
         </h2>
         {reportes.isLoading ? (
-          <Skeleton className="h-32" />
+          <EsqueletoLista />
         ) : reportes.isError ? (
           <EstadoError error={reportes.error} alReintentar={() => void reportes.refetch()} />
         ) : !reportes.data?.length ? (
@@ -109,12 +140,18 @@ export function ReportesPage() {
             </EmptyHeader>
           </Empty>
         ) : (
-          <ul className="flex flex-col divide-y rounded-xl border">
+          <ul className="grid gap-3 sm:grid-cols-2">
             {[...reportes.data]
               .sort((a, b) => b.fechaGeneracion.localeCompare(a.fechaGeneracion))
               .map((reporte) => (
-                <li key={reporte.id} className="flex items-center justify-between gap-3 p-3">
-                  <div className="min-w-0">
+                <li
+                  key={reporte.id}
+                  className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none"
+                >
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <FileTextIcon className="size-5" aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{nombreDe(reporte)}</p>
                     <p className="text-sm text-muted-foreground">
                       {reporte.tipoReporte} ·{' '}

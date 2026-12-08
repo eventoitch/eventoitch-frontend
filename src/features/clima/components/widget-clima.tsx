@@ -25,7 +25,7 @@ export function WidgetClima({ consulta, titulo }: { consulta: ConsultaClima; tit
   const { Icono, fondo } = aspecto(consulta)
   return (
     <div
-      className={`flex w-full max-w-xs flex-col gap-3 rounded-3xl bg-linear-to-br p-5 text-white shadow-lg ${fondo}`}
+      className={`flex w-full flex-col gap-3 rounded-3xl bg-linear-to-br p-5 text-white shadow-lg ${fondo}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

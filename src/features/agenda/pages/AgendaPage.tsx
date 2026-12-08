@@ -1,8 +1,16 @@
 import { EsqueletoTabla } from '@/shared/components/esqueletos'
-import { CalendarDaysIcon, MoreHorizontalIcon, PlusIcon, SearchIcon } from 'lucide-react'
+import {
+  CalendarDaysIcon,
+  ClockIcon,
+  MapPinIcon,
+  MoreHorizontalIcon,
+  PlusIcon,
+  SearchIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import {
+  BloqueFecha,
   CambiarLugarDialog,
   fechaCompleta,
   horario,
@@ -28,7 +36,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { Input } from '@/shared/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/ui/input-group'
 import { Spinner } from '@/shared/ui/spinner'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
+import { Table, TableBody, TableCell, TableRow } from '@/shared/ui/table'
 import type { Reserva } from '../api/agendaApi'
 import { useAgendas, useDisponibilidad } from '../queries/useAgenda'
 
@@ -126,58 +134,72 @@ export function AgendaPage() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <div className="overflow-hidden rounded-xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Evento</TableHead>
-                <TableHead>Fecha</TableHead>
-                <TableHead className="hidden md:table-cell">Lugar</TableHead>
-                <TableHead className="w-12">
-                  <span className="sr-only">Acciones</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody aria-busy={agendas.isFetching}>
-              {ordenadas.map((reserva) => (
-                <TableRow key={reserva.idAgenda}>
-                  <TableCell className="font-medium whitespace-normal">{titulo(reserva)}</TableCell>
-                  <TableCell className="whitespace-normal">
-                    <span className="block">{fechaCompleta(reserva.fechaInicio)}</span>
-                    <span className="text-xs text-muted-foreground">{horario(reserva)}</span>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">{lugar(reserva)}</TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`Acciones de ${titulo(reserva)}`}
-                        >
-                          <MoreHorizontalIcon />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onSelect={() => setDialogo({ tipo: 'reprogramar', reserva })}
-                        >
-                          Reprogramar
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => setDialogo({ tipo: 'lugar', reserva })}>
-                          Cambiar lugar
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem variant="destructive" onSelect={() => quitar(reserva)}>
-                          Quitar programación
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <div className="flex flex-col gap-6" aria-busy={agendas.isFetching}>
+          {porDia(ordenadas).map(([fecha, reservas]) => (
+            <section key={fecha} aria-label={fechaCompleta(fecha)} className="flex gap-4">
+              <div className="hidden sm:block">
+                <BloqueFecha fecha={fecha} />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <h2 className="font-semibold first-letter:uppercase">{fechaCompleta(fecha)}</h2>
+                <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+                  <Table>
+                    <TableBody>
+                      {reservas.map((reserva) => (
+                        <TableRow key={reserva.idAgenda}>
+                          <TableCell className="w-36 border-l-4 border-l-primary">
+                            <span className="flex items-center gap-1.5 text-sm font-medium text-primary">
+                              <ClockIcon className="size-4" aria-hidden />
+                              {horario(reserva)}
+                            </span>
+                          </TableCell>
+                          <TableCell className="whitespace-normal">
+                            <span className="block font-medium">{titulo(reserva)}</span>
+                            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                              <MapPinIcon className="size-3.5" aria-hidden />
+                              {lugar(reserva)}
+                            </span>
+                          </TableCell>
+                          <TableCell className="w-12">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  aria-label={`Acciones de ${titulo(reserva)}`}
+                                >
+                                  <MoreHorizontalIcon />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                  onSelect={() => setDialogo({ tipo: 'reprogramar', reserva })}
+                                >
+                                  Reprogramar
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onSelect={() => setDialogo({ tipo: 'lugar', reserva })}
+                                >
+                                  Cambiar lugar
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  variant="destructive"
+                                  onSelect={() => quitar(reserva)}
+                                >
+                                  Quitar programación
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+            </section>
+          ))}
         </div>
       )}
 
@@ -204,6 +226,15 @@ export function AgendaPage() {
       <ConfirmarDialog confirmacion={confirmacion} alCerrar={() => setConfirmacion(null)} />
     </div>
   )
+}
+
+/** Reservas ya ordenadas, agrupadas por su dia de inicio. */
+function porDia(reservas: Reserva[]) {
+  const dias = new Map<string, Reserva[]>()
+  for (const reserva of reservas) {
+    dias.set(reserva.fechaInicio, [...(dias.get(reserva.fechaInicio) ?? []), reserva])
+  }
+  return [...dias]
 }
 
 /** Pregunta a ms-agenda si el lugar esta libre en la franja capturada. */
