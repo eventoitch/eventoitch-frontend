@@ -45,7 +45,7 @@ export function LugaresPage() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1800px]:grid-cols-5">
           {visibles.map((e) => (
             <li key={e.id}>
               <Card className="h-full">

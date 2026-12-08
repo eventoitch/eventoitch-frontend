@@ -134,7 +134,10 @@ export function AgendaPage() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <div className="flex flex-col gap-6" aria-busy={agendas.isFetching}>
+        <div
+          className="grid items-start gap-x-6 gap-y-5 xl:grid-cols-2 min-[1800px]:grid-cols-3"
+          aria-busy={agendas.isFetching}
+        >
           {porDia(ordenadas).map(([fecha, reservas]) => (
             <section key={fecha} aria-label={fechaCompleta(fecha)} className="flex gap-4">
               <div className="hidden sm:block">

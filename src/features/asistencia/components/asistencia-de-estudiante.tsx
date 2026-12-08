@@ -65,7 +65,7 @@ export function AsistenciaDeEstudiante({ estudianteId }: { estudianteId: number 
   }
 
   return (
-    <ul className="flex flex-col gap-4">
+    <ul className="grid gap-4 2xl:grid-cols-2">
       {consulta.data.map((evento) => (
         <li key={evento.inscripcionId}>
           <TarjetaAsistencia evento={evento} propia={propia} />

@@ -60,7 +60,7 @@ export function CatalogoPage() {
 
   return (
     <div className="flex flex-col gap-6 pb-16 duration-500 animate-in fade-in-0 slide-in-from-bottom-2">
-      <div className="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6 in-data-[slot=sidebar-inset]:px-0 sm:in-data-[slot=sidebar-inset]:px-0 in-data-[slot=sidebar-inset]:pt-2">
+      <div className="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6 in-data-[slot=sidebar-inset]:max-w-[112rem] in-data-[slot=sidebar-inset]:px-0 sm:in-data-[slot=sidebar-inset]:px-0 in-data-[slot=sidebar-inset]:pt-2">
         {eventos.isPending ? (
           <Skeleton className="h-80 rounded-xl" />
         ) : (
@@ -73,7 +73,7 @@ export function CatalogoPage() {
         )}
       </div>
 
-      <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 in-data-[slot=sidebar-inset]:px-0 sm:in-data-[slot=sidebar-inset]:px-0">
+      <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 in-data-[slot=sidebar-inset]:max-w-[112rem] in-data-[slot=sidebar-inset]:px-0 sm:in-data-[slot=sidebar-inset]:px-0">
         <div className="rounded-xl border bg-card p-4">
           <div className="flex flex-col gap-3">
             <BarraFiltros filtros={filtros} alCambiar={cambiarFiltros} />
@@ -87,7 +87,7 @@ export function CatalogoPage() {
 
       <section
         aria-label="Eventos"
-        className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 sm:px-6 in-data-[slot=sidebar-inset]:px-0 sm:in-data-[slot=sidebar-inset]:px-0"
+        className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 sm:px-6 in-data-[slot=sidebar-inset]:max-w-[112rem] in-data-[slot=sidebar-inset]:px-0 sm:in-data-[slot=sidebar-inset]:px-0"
       >
         {eventos.isPending ? (
           <Cargando />
@@ -126,7 +126,7 @@ export function CatalogoPage() {
                 >
                   {grupo.titulo}
                 </h2>
-                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1800px]:grid-cols-5">
                   {grupo.items.map((item, i) => (
                     <li
                       key={item.evento.idEvento}

@@ -94,7 +94,7 @@ export function MisInscripcionesPage() {
 
 function Lista({ filas }: { filas: FilaInscripcion[] }) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="grid gap-3 xl:grid-cols-2">
       {filas.map((fila) => (
         <li key={fila.inscripcion.id}>
           <Fila fila={fila} />

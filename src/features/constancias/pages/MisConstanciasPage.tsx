@@ -77,7 +77,7 @@ export function MisConstanciasPage() {
               Pide tu constancia; se emite si cumples el porcentaje de asistencia del evento.
             </p>
           </div>
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-3 xl:grid-cols-2">
             {porSolicitar.map((evento) => (
               <li key={evento.idEvento}>
                 <PorSolicitar evento={evento} usuarioId={usuarioId} />
@@ -91,7 +91,7 @@ export function MisConstanciasPage() {
           Tus constancias
         </h2>
         {constancias.data.length > 0 ? (
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-3 xl:grid-cols-2">
             {constancias.data.map((constancia) => (
               <li key={constancia.id}>
                 <Emitida

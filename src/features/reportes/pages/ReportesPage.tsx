@@ -99,7 +99,7 @@ export function ReportesPage() {
             </EmptyHeader>
           </Empty>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4">
             {[...reportes.data]
               .sort((a, b) => b.fechaGeneracion.localeCompare(a.fechaGeneracion))
               .map((reporte) => (

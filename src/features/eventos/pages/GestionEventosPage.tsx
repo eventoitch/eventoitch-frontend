@@ -34,7 +34,7 @@ import { EventoEditarDialog, EventoNuevoDialog } from '../components/evento-dial
 import { ProgramacionDialog } from '../components/programacion-dialogs'
 import { hoyLocal, proximaDe } from '../lib/catalogo'
 import { modificable, nombreEstado } from '../lib/estados'
-import { fechaCompleta } from '../lib/formato'
+import { fechaCompleta, horario } from '../lib/formato'
 import { useEventos } from '../queries/useEventos'
 import {
   useDecidirEvento,
@@ -147,9 +147,10 @@ export function GestionEventosPage() {
         </Button>
       </div>
 
-      <ChipsCategoria valor={categoria} alCambiar={setCategoria} />
-
-      {eventos.data && <Resumen eventos={eventos.data} activo={estado} alElegir={setEstado} />}
+      <div className="flex flex-col gap-3 2xl:flex-row-reverse 2xl:items-center 2xl:justify-between">
+        {eventos.data && <Resumen eventos={eventos.data} activo={estado} alElegir={setEstado} />}
+        <ChipsCategoria valor={categoria} alCambiar={setCategoria} />
+      </div>
 
       {eventos.isError ? (
         <EstadoError error={eventos.error} alReintentar={() => eventos.refetch()} />
@@ -172,6 +173,8 @@ export function GestionEventosPage() {
               <TableRow>
                 <TableHead>Evento</TableHead>
                 <TableHead className="hidden md:table-cell">Próxima fecha</TableHead>
+                <TableHead className="hidden xl:table-cell">Horario</TableHead>
+                <TableHead className="hidden xl:table-cell">Lugar</TableHead>
                 <TableHead>Estado</TableHead>
                 <TableHead className="w-12">
                   <span className="sr-only">Acciones</span>
@@ -219,7 +222,7 @@ function Fila({
             src={imagenDeEvento(evento).src}
             alt=""
             loading="lazy"
-            className="size-12 shrink-0 rounded-lg object-cover"
+            className="size-9 shrink-0 rounded-lg object-cover"
           />
           <div className="flex min-w-0 flex-col">
             <Link to={`/eventos/${evento.idEvento}`} className="font-medium hover:underline">
@@ -235,6 +238,8 @@ function Fila({
       <TableCell className="hidden md:table-cell">
         {proxima ? fechaCompleta(proxima.fechaInicio) : 'Sin fecha próxima'}
       </TableCell>
+      <TableCell className="hidden xl:table-cell">{proxima ? horario(proxima) : '—'}</TableCell>
+      <TableCell className="hidden xl:table-cell">{proxima?.nombreEspacio ?? '—'}</TableCell>
       <TableCell>
         <EstadoBadge tono={tonoEstado(evento.estado)}>{nombreEstado(evento.estado)}</EstadoBadge>
       </TableCell>

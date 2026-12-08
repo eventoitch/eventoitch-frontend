@@ -16,13 +16,19 @@ export default function App() {
   const modulos = MODULOS.filter((m) => m.id !== 'inicio' && esDeSuRol(sesion.rol, m))
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 py-2 duration-500 animate-in fade-in-0 slide-in-from-bottom-2">
+    <div className="mx-auto flex w-full max-w-[112rem] flex-col gap-6 py-2 duration-500 animate-in fade-in-0 slide-in-from-bottom-2">
       <Saludo sesion={sesion} />
-      <QueSigue sesion={sesion} />
-      {sesion.rol === 'ADMINISTRADOR' && <UsuariosPorRol />}
+      {sesion.rol === 'ADMINISTRADOR' ? (
+        <div className="grid items-start gap-6 xl:grid-cols-2">
+          <QueSigue sesion={sesion} />
+          <UsuariosPorRol />
+        </div>
+      ) : (
+        <QueSigue sesion={sesion} />
+      )}
       <section aria-label="Tus módulos" className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Accesos rápidos</h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1800px]:grid-cols-6">
           {modulos.map((modulo) => (
             <li key={modulo.id}>
               <Link to={modulo.ruta} className="group block h-full rounded-xl outline-none">

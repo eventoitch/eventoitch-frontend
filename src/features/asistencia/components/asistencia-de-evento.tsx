@@ -79,9 +79,13 @@ export function AsistenciaDeEvento() {
         <h2 id="evento-elegido" className="text-lg font-semibold">
           {actual.titulo}
         </h2>
-        <Inscritos key={`i${actual.idEvento}`} eventoId={actual.idEvento} />
-        <h3 className="font-medium">Registros por día</h3>
-        <Registros key={`r${actual.idEvento}`} eventoId={actual.idEvento} />
+        <div className="grid items-start gap-4 2xl:grid-cols-2">
+          <Inscritos key={`i${actual.idEvento}`} eventoId={actual.idEvento} />
+          <div className="flex min-w-0 flex-col gap-2">
+            <h3 className="font-medium">Registros por día</h3>
+            <Registros key={`r${actual.idEvento}`} eventoId={actual.idEvento} />
+          </div>
+        </div>
       </section>
     </div>
   )
