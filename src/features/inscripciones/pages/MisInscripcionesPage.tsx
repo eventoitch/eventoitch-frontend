@@ -1,5 +1,11 @@
 import { EsqueletoLista } from '@/shared/components/esqueletos'
-import { CalendarClockIcon, ClipboardListIcon, MapPinIcon } from 'lucide-react'
+import {
+  ArrowRightIcon,
+  CalendarClockIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  MapPinIcon,
+} from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router'
 import { useSesion } from '@/features/auth'
@@ -7,7 +13,6 @@ import { BloqueFecha, horario, hoyLocal, useEventos } from '@/features/eventos'
 import { RUTAS_APP, rutaEvento } from '@/shared/config/rutas'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
-import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import {
   Empty,
@@ -18,10 +23,12 @@ import {
   EmptyTitle,
 } from '@/shared/ui/empty'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
+import { EstadoBadge } from '@/shared/components/estado-badge'
+import { TarjetaBoleto } from '@/shared/components/tarjeta-boleto'
+import { EstadoInscripcionBadge } from '../components/estado-inscripcion-badge'
 import { ESTADOS } from '../lib/estados'
 import { clasificarInscripciones, type FilaInscripcion } from '../lib/mis-inscripciones'
 import { useMisInscripciones } from '../queries/useInscripciones'
-import type { EstadoInscripcion } from '../types/inscripcion'
 
 /**
  * Inscripciones del usuario de la sesion, separadas en proximas e historial. El nombre, la fecha y el
@@ -97,58 +104,60 @@ function Lista({ filas }: { filas: FilaInscripcion[] }) {
   )
 }
 
-const VARIANTES: Partial<Record<EstadoInscripcion, 'default' | 'secondary' | 'outline'>> = {
-  INSCRITO: 'default',
-  EN_LISTA_ESPERA: 'secondary',
-  PENDIENTE: 'secondary',
-}
-
 function Fila({ fila }: { fila: FilaInscripcion }) {
   const idTitulo = useId()
   const { inscripcion, evento, proxima, motivo } = fila
   const fecha = proxima?.fechaInicio ?? evento?.agendas?.[0]?.fechaInicio
-  const etiqueta =
-    motivo && motivo !== inscripcion.estado ? motivo : ESTADOS[inscripcion.estado].etiqueta
 
   return (
-    <article
+    <TarjetaBoleto
       aria-labelledby={idTitulo}
-      data-historial={motivo !== null}
-      className="flex items-center gap-4 rounded-xl border bg-card p-3 data-[historial=true]:opacity-75"
+      talon={
+        fecha ? (
+          <BloqueFecha fecha={fecha} resaltar={motivo === null} />
+        ) : (
+          <CalendarClockIcon className="size-6 text-muted-foreground" aria-hidden />
+        )
+      }
     >
-      {fecha ? (
-        <BloqueFecha fecha={fecha} />
-      ) : (
-        <div className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-dashed text-muted-foreground">
-          <CalendarClockIcon className="size-5" aria-hidden />
-        </div>
-      )}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 id={idTitulo} className="truncate font-medium">
-          {evento ? (
-            <Link to={rutaEvento(evento.idEvento)} className="hover:underline">
-              {evento.titulo}
-            </Link>
-          ) : (
-            `Evento ${inscripcion.eventoId}`
-          )}
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <h3 id={idTitulo} className="text-base font-semibold text-balance">
+          {evento?.titulo ?? `Evento ${inscripcion.eventoId}`}
         </h3>
         {proxima && (
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
-            <span>{horario(proxima)}</span>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <ClockIcon className="size-4" aria-hidden />
+              {horario(proxima)}
+            </span>
             {proxima.nombreEspacio && (
-              <span className="flex items-center gap-1">
-                <MapPinIcon className="size-3.5" aria-hidden />
+              <span className="flex items-center gap-1.5">
+                <MapPinIcon className="size-4" aria-hidden />
                 {proxima.nombreEspacio}
               </span>
             )}
           </p>
         )}
+        {motivo === null && (
+          <p className="text-sm text-primary">{ESTADOS[inscripcion.estado].detalle}</p>
+        )}
       </div>
-      <Badge variant={motivo ? 'outline' : (VARIANTES[inscripcion.estado] ?? 'outline')}>
-        {etiqueta}
-      </Badge>
-    </article>
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-end">
+        {motivo && motivo !== inscripcion.estado ? (
+          <EstadoBadge tono="neutro">{motivo}</EstadoBadge>
+        ) : (
+          <EstadoInscripcionBadge estado={inscripcion.estado} />
+        )}
+        {evento && (
+          <Button variant="outline" size="sm" asChild>
+            <Link to={rutaEvento(evento.idEvento)}>
+              Ver evento
+              <ArrowRightIcon data-icon="inline-end" />
+            </Link>
+          </Button>
+        )}
+      </div>
+    </TarjetaBoleto>
   )
 }
 

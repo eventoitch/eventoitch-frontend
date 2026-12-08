@@ -14,6 +14,7 @@ const CORTOS: Record<string, string> = {
   'mi-qr': 'Mi QR',
   'mis-inscripciones': 'Inscritos',
   'gestion-eventos': 'Gestionar',
+  usuarios: 'Usuarios',
 }
 
 /** Accesos principales del rol al alcance del pulgar; el resto sigue en el menu lateral. */

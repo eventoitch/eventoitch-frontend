@@ -36,7 +36,7 @@ export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: En
   return (
     <SidebarGroup>
       {/* Contraido queda invisible sobre el icono anterior: no debe atrapar sus clics. */}
-      <SidebarGroupLabel className="group-data-[collapsible=icon]:pointer-events-none">
+      <SidebarGroupLabel className="text-[0.7rem] tracking-wider uppercase group-data-[collapsible=icon]:pointer-events-none">
         {etiqueta}
       </SidebarGroupLabel>
       <SidebarMenu>
@@ -50,7 +50,7 @@ export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: En
                 isActive={pathname === entrada.ruta}
                 tooltip={entrada.ayuda ?? entrada.titulo}
                 data-deOtroRol={entrada.deOtroRol}
-                className="data-[deOtroRol=true]:text-muted-foreground"
+                className="h-9 transition-colors data-active:bg-sidebar-primary data-active:text-sidebar-primary-foreground data-active:shadow-sm data-[deOtroRol=true]:opacity-60"
               >
                 <NavLink to={entrada.ruta} end onClick={() => setOpenMobile(false)}>
                   <entrada.icono />

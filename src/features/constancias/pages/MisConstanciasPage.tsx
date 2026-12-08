@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { useSesion } from '@/features/auth'
 import { useEventos, type Evento } from '@/features/eventos'
 import { useMisInscripciones } from '@/features/inscripciones'
+import { TarjetaBoleto } from '@/shared/components/tarjeta-boleto'
 import { RUTAS_APP } from '@/shared/config/rutas'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -157,13 +158,10 @@ function Emitida({ constancia, titulo }: { constancia: Constancia; titulo: strin
   }
 
   return (
-    <article
+    <TarjetaBoleto
       aria-labelledby={idTitulo}
-      className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center"
+      talon={<FileBadgeIcon className="size-8 text-primary" aria-hidden />}
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
-        <FileBadgeIcon className="size-5" aria-hidden />
-      </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h3 id={idTitulo} className="truncate font-medium">
           {titulo}
@@ -186,7 +184,7 @@ function Emitida({ constancia, titulo }: { constancia: Constancia; titulo: strin
         )}
         Descargar PDF
       </Button>
-    </article>
+    </TarjetaBoleto>
   )
 }
 
