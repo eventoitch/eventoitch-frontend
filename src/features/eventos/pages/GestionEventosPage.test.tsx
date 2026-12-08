@@ -35,9 +35,14 @@ describe('GestionEventosPage', () => {
     api.reset()
     tokenStore.set(jwtDePrueba({ ...CLAIMS_ESTUDIANTE, rol: 'ORGANIZADOR' }))
   })
-  afterEach(() => tokenStore.set(null))
+  afterEach(() => {
+    tokenStore.set(null)
+    vi.useRealTimers()
+  })
 
   it('crea un evento con su programacion y ciclo, sin organizador', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2027, 1, 1, 9, 0))
     const usuario = await abrir()
     api.onPost('/eventos/save').reply(201, {})
 
@@ -46,7 +51,8 @@ describe('GestionEventosPage', () => {
     await usuario.selectOptions(await screen.findByLabelText(/^Categoría/), '1')
     await usuario.type(campo('Cupo máximo'), '20')
     await usuario.type(campo('Id del lugar'), '3')
-    await usuario.type(campo('Fecha'), '2027-02-10')
+    await usuario.click(campo('Fecha'))
+    await usuario.click(screen.getByRole('button', { name: /10 de febrero/ }))
     await usuario.type(campo('Inicio'), '10:00')
     await usuario.type(campo('Fin'), '12:00')
     expect(screen.queryByLabelText(/Id del organizador/)).not.toBeInTheDocument()

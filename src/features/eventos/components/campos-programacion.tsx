@@ -4,6 +4,7 @@ import { CampoTexto } from '@/shared/components/campo-texto'
 import { EtiquetaCampo } from '@/shared/components/etiqueta-campo'
 import { Field, FieldError } from '@/shared/ui/field'
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
+import { SelectorFecha } from './selector-fecha'
 
 const par = 'grid gap-4 sm:grid-cols-2'
 
@@ -17,20 +18,49 @@ export function CamposHorario<T extends FieldValues>({
   return (
     <>
       <Field className={par}>
-        <CampoTexto control={control} name={nombre('fechaInicio')} etiqueta="Fecha" type="date" />
-        <CampoTexto
-          control={control}
-          name={nombre('fechaFin')}
-          etiqueta="Hasta (opcional)"
-          type="date"
-          opcional
-        />
+        <CampoFecha control={control} name={nombre('fechaInicio')} etiqueta="Fecha" />
+        <CampoFecha control={control} name={nombre('fechaFin')} etiqueta="Hasta" opcional />
       </Field>
       <Field className={par}>
         <CampoTexto control={control} name={nombre('horaInicio')} etiqueta="Inicio" type="time" />
         <CampoTexto control={control} name={nombre('horaFin')} etiqueta="Fin" type="time" />
       </Field>
     </>
+  )
+}
+
+/** Date Picker conectado a react-hook-form, con su etiqueta y error. */
+function CampoFecha<T extends FieldValues>({
+  control,
+  name,
+  etiqueta,
+  opcional = false,
+}: {
+  control: Control<T, unknown, FieldValues>
+  name: Path<T>
+  etiqueta: string
+  opcional?: boolean
+}) {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field, fieldState }) => (
+        <Field data-invalid={fieldState.invalid}>
+          <EtiquetaCampo htmlFor={field.name} obligatorio={!opcional}>
+            {opcional ? `${etiqueta} (opcional)` : etiqueta}
+          </EtiquetaCampo>
+          <SelectorFecha
+            id={field.name}
+            nombre={etiqueta}
+            valor={field.value ?? ''}
+            alCambiar={field.onChange}
+            invalido={fieldState.invalid}
+          />
+          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+        </Field>
+      )}
+    />
   )
 }
 

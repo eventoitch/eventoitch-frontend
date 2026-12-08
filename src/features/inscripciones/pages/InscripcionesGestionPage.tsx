@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useEventos, type Evento } from '@/features/eventos'
 import { NombreEstudiante } from '@/features/usuarios'
-import { EsqueletoTabla } from '@/shared/components/esqueletos'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import {
@@ -16,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/ui/alert-dialog'
+import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import {
   DropdownMenu,
@@ -26,10 +26,9 @@ import {
 } from '@/shared/ui/dropdown-menu'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
+import { Skeleton } from '@/shared/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
-import { Progress } from '@/shared/ui/progress'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
-import { EstadoInscripcionBadge } from '../components/estado-inscripcion-badge'
 import { ESTADOS } from '../lib/estados'
 import {
   contarPorEstado,
@@ -43,7 +42,7 @@ import {
   useInscripcionesDeEvento,
   useResolverSolicitud,
 } from '../queries/useInscripcionesEvento'
-import type { Inscripcion } from '../types/inscripcion'
+import type { EstadoInscripcion, Inscripcion } from '../types/inscripcion'
 
 const FILTROS: { valor: FiltroEstado; etiqueta: string }[] = [
   { valor: 'TODOS', etiqueta: 'Todas' },
@@ -52,6 +51,12 @@ const FILTROS: { valor: FiltroEstado; etiqueta: string }[] = [
   { valor: 'EN_LISTA_ESPERA', etiqueta: 'Lista de espera' },
   { valor: 'CANCELADO', etiqueta: 'Canceladas' },
 ]
+
+const VARIANTES: Partial<Record<EstadoInscripcion, 'default' | 'secondary' | 'outline'>> = {
+  INSCRITO: 'default',
+  EN_LISTA_ESPERA: 'secondary',
+  PENDIENTE: 'secondary',
+}
 
 /**
  * Inscritos por evento para organizadores y administradores (ms-inscripciones): elegir el evento,
@@ -74,7 +79,7 @@ export function InscripcionesGestionPage() {
       </Alert>
     )
   }
-  if (!eventos.data) return <EsqueletoTabla />
+  if (!eventos.data) return <Skeleton className="h-72 rounded-xl" aria-busy="true" />
 
   const ordenados = [...eventos.data].sort((a, b) => a.titulo.localeCompare(b.titulo, 'es'))
   const evento = ordenados.find((e) => e.idEvento === eventoId)
@@ -159,7 +164,7 @@ function InscritosDelEvento({ evento }: { evento: Evento }) {
       </Alert>
     )
   }
-  if (!inscripciones.data) return <EsqueletoTabla />
+  if (!inscripciones.data) return <Skeleton className="h-72 rounded-xl" aria-busy="true" />
 
   const conteo = contarPorEstado(inscripciones.data)
   const visibles = filtrarPorEstado(inscripciones.data, filtro)
@@ -185,13 +190,6 @@ function InscritosDelEvento({ evento }: { evento: Evento }) {
           {conteo.EN_LISTA_ESPERA ?? 0} en lista de espera
         </p>
       </div>
-
-      {evento.cupoMaximo ? (
-        <Progress
-          value={Math.min(100, ((conteo.INSCRITO ?? 0) / evento.cupoMaximo) * 100)}
-          aria-label="Cupo ocupado"
-        />
-      ) : null}
 
       {visibles.length === 0 ? (
         <Empty className="border">
@@ -232,7 +230,9 @@ function InscritosDelEvento({ evento }: { evento: Evento }) {
                     {fechaInscripcion(inscripcion.fechaInscripcion)}
                   </TableCell>
                   <TableCell>
-                    <EstadoInscripcionBadge estado={inscripcion.estado} />
+                    <Badge variant={VARIANTES[inscripcion.estado] ?? 'outline'}>
+                      {ESTADOS[inscripcion.estado].etiqueta}
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     {inscripcion.estado === 'PENDIENTE' ? (

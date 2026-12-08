@@ -7,7 +7,7 @@ import App from './App'
 describe('Inicio del panel', () => {
   afterEach(() => tokenStore.set(null))
 
-  it('ofrece accesos solo a los modulos del rol, y marca los que aun no estan listos', () => {
+  it('ofrece accesos solo a los modulos del rol', () => {
     tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
     renderPagina('/panel', <App />)
 

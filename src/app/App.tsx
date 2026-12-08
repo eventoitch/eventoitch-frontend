@@ -1,9 +1,8 @@
+import { ArrowRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
-import { useSesion } from '@/features/auth'
-import { UsuariosPorRol } from '@/features/usuarios'
+import { tituloRol, useSesion } from '@/features/auth'
 import { Badge } from '@/shared/ui/badge'
-import { Saludo } from './inicio/saludo'
-import { QueSigue } from './inicio/que-sigue'
+import { Card, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { MODULOS, esDeSuRol } from './modulos/modulos'
 
 /**
@@ -16,27 +15,37 @@ export default function App() {
   const modulos = MODULOS.filter((m) => m.id !== 'inicio' && esDeSuRol(sesion.rol, m))
 
   return (
-    <div className="mx-auto flex w-full max-w-[112rem] flex-col gap-6 py-2 duration-500 animate-in fade-in-0 slide-in-from-bottom-2">
-      <Saludo sesion={sesion} />
-      {sesion.rol === 'ADMINISTRADOR' ? (
-        <div className="grid items-start gap-6 xl:grid-cols-2">
-          <QueSigue sesion={sesion} />
-          <UsuariosPorRol />
-        </div>
-      ) : (
-        <QueSigue sesion={sesion} />
-      )}
-      <section aria-label="Tus módulos" className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Accesos rápidos</h2>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1800px]:grid-cols-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 py-2">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Inicio</h1>
+        <p className="text-muted-foreground">
+          Tu cuenta de {tituloRol(sesion.rol)}. Elige por dónde empezar.
+        </p>
+      </header>
+      <section aria-label="Tus módulos">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {modulos.map((modulo) => (
             <li key={modulo.id}>
               <Link to={modulo.ruta} className="group block h-full rounded-xl outline-none">
-                <span className="flex h-full items-center gap-3 rounded-xl border bg-card p-3 transition-colors group-hover:bg-muted group-focus-visible:ring-2 group-focus-visible:ring-ring">
-                  <modulo.icono className="size-5 shrink-0 text-primary" aria-hidden />
-                  <span className="flex-1 text-sm font-medium">{modulo.titulo}</span>
-                  {modulo.pendiente && <Badge variant="outline">Próximamente</Badge>}
-                </span>
+                <Card className="h-full transition-shadow group-hover:shadow-md group-focus-visible:ring-2 group-focus-visible:ring-ring/50">
+                  <CardHeader className="gap-3">
+                    <div className="flex items-center justify-between">
+                      <span className="flex size-9 items-center justify-center rounded-lg bg-muted">
+                        <modulo.icono className="size-4" aria-hidden />
+                      </span>
+                      {modulo.pendiente ? (
+                        <Badge variant="outline">Próximamente</Badge>
+                      ) : (
+                        <ArrowRightIcon
+                          className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                          aria-hidden
+                        />
+                      )}
+                    </div>
+                    <CardTitle>{modulo.titulo}</CardTitle>
+                    <CardDescription>{modulo.descripcion}</CardDescription>
+                  </CardHeader>
+                </Card>
               </Link>
             </li>
           ))}

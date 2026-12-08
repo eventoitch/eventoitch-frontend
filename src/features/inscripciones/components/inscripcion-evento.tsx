@@ -1,5 +1,4 @@
 import { EstadoError } from '@/shared/components/estado-error'
-import { EstadoInscripcionBadge } from './estado-inscripcion-badge'
 import { QrCodeIcon } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
@@ -18,6 +17,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/shared/ui/alert-dialog'
+import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Spinner } from '@/shared/ui/spinner'
@@ -171,9 +171,12 @@ function EstadoActual({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
-        <span className="w-fit">
-          <EstadoInscripcionBadge estado={inscripcion.estado} />
-        </span>
+        <Badge
+          variant={inscripcion.estado === 'INSCRITO' ? 'default' : 'secondary'}
+          className="w-fit"
+        >
+          {estado.etiqueta}
+        </Badge>
         <p className="text-sm text-muted-foreground">{estado.detalle}</p>
       </div>
       {rutaQr && inscripcion.estado === 'INSCRITO' && (

@@ -85,7 +85,8 @@ describe('AsistenciaPage', () => {
     const usuario = userEvent.setup()
 
     await usuario.click(screen.getByRole('tab', { name: 'Por evento' }))
-    await usuario.click(await screen.findByRole('button', { name: /Feria/ }))
+    await screen.findByRole('option', { name: 'Feria' })
+    await usuario.selectOptions(screen.getByRole('combobox', { name: 'Evento' }), '5')
     await screen.findByText('Presente')
 
     expect(screen.queryByRole('button', { name: 'Marcar falta' }) !== null).toBe(puede)

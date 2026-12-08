@@ -104,9 +104,7 @@ function Cuenta({ sesion, nombre, fotografia }: CuentaProps) {
     <>
       <Avatar className="h-8 w-8 rounded-lg">
         <AvatarImage src={fotografia} alt="" className="object-cover" />
-        <AvatarFallback className="rounded-lg bg-accent font-semibold text-accent-foreground">
-          {iniciales(nombre ?? sesion.email)}
-        </AvatarFallback>
+        <AvatarFallback className="rounded-lg">{iniciales(nombre ?? sesion.email)}</AvatarFallback>
       </Avatar>
       <div className="grid flex-1 text-left text-sm leading-tight">
         <span className="truncate font-medium">{nombre ?? tituloRol(sesion.rol)}</span>

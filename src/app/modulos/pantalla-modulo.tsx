@@ -30,10 +30,10 @@ export function PantallaModulo({ modulo, children }: PantallaModuloProps) {
   const deOtroRol = sesion !== null && !esDeSuRol(sesion.rol, modulo)
 
   return (
-    <div className="mx-auto flex w-full max-w-[112rem] flex-col gap-6 py-2 duration-300 animate-in fade-in-0 slide-in-from-bottom-2">
-      <header className="flex flex-col gap-1 border-b pb-4">
-        <h1 className="text-2xl font-bold tracking-tight">{modulo.titulo}</h1>
-        <p className="text-sm text-muted-foreground">{modulo.descripcion}</p>
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 py-2">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">{modulo.titulo}</h1>
+        <p className="text-muted-foreground">{modulo.descripcion}</p>
       </header>
       {deOtroRol && (
         <Alert>
@@ -48,7 +48,7 @@ export function PantallaModulo({ modulo, children }: PantallaModuloProps) {
       {modulo.pendiente || !children ? (
         <Aviso
           icono={<ConstructionIcon />}
-          titulo="Muy pronto"
+          titulo="En construcción"
           detalle={modulo.pendiente ?? 'Esta pantalla estará disponible pronto.'}
         />
       ) : (

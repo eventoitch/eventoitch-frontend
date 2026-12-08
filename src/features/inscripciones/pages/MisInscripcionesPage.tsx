@@ -1,18 +1,12 @@
-import { EsqueletoLista } from '@/shared/components/esqueletos'
-import {
-  ArrowRightIcon,
-  CalendarClockIcon,
-  ClipboardListIcon,
-  ClockIcon,
-  MapPinIcon,
-} from 'lucide-react'
+import { CalendarClockIcon, ClipboardListIcon, MapPinIcon } from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router'
 import { useSesion } from '@/features/auth'
-import { horario, hoyLocal, partesFecha, useEventos } from '@/features/eventos'
+import { BloqueFecha, horario, hoyLocal, useEventos } from '@/features/eventos'
 import { RUTAS_APP, rutaEvento } from '@/shared/config/rutas'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
+import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import {
   Empty,
@@ -22,13 +16,12 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/shared/ui/empty'
+import { Skeleton } from '@/shared/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
-import { EstadoBadge } from '@/shared/components/estado-badge'
-import { BoletoFeria } from '../components/boleto-feria'
-import { EstadoInscripcionBadge } from '../components/estado-inscripcion-badge'
 import { ESTADOS } from '../lib/estados'
 import { clasificarInscripciones, type FilaInscripcion } from '../lib/mis-inscripciones'
 import { useMisInscripciones } from '../queries/useInscripciones'
+import type { EstadoInscripcion } from '../types/inscripcion'
 
 /**
  * Inscripciones del usuario de la sesion, separadas en proximas e historial. El nombre, la fecha y el
@@ -94,7 +87,7 @@ export function MisInscripcionesPage() {
 
 function Lista({ filas }: { filas: FilaInscripcion[] }) {
   return (
-    <ul className="grid gap-3 xl:grid-cols-2">
+    <ul className="flex flex-col gap-3">
       {filas.map((fila) => (
         <li key={fila.inscripcion.id}>
           <Fila fila={fila} />
@@ -104,67 +97,58 @@ function Lista({ filas }: { filas: FilaInscripcion[] }) {
   )
 }
 
+const VARIANTES: Partial<Record<EstadoInscripcion, 'default' | 'secondary' | 'outline'>> = {
+  INSCRITO: 'default',
+  EN_LISTA_ESPERA: 'secondary',
+  PENDIENTE: 'secondary',
+}
+
 function Fila({ fila }: { fila: FilaInscripcion }) {
   const idTitulo = useId()
   const { inscripcion, evento, proxima, motivo } = fila
   const fecha = proxima?.fechaInicio ?? evento?.agendas?.[0]?.fechaInicio
+  const etiqueta =
+    motivo && motivo !== inscripcion.estado ? motivo : ESTADOS[inscripcion.estado].etiqueta
 
   return (
-    <BoletoFeria
+    <article
       aria-labelledby={idTitulo}
-      numero={inscripcion.id}
-      talon={
-        fecha ? (
-          <>
-            <span className="text-sm font-medium">{partesFecha(fecha).diaSemana}</span>
-            <span className="text-4xl leading-none font-bold tabular-nums">
-              {partesFecha(fecha).dia}
-            </span>
-            <span className="text-sm">{partesFecha(fecha).mes}</span>
-          </>
-        ) : (
-          <CalendarClockIcon className="size-6" aria-hidden />
-        )
-      }
+      data-historial={motivo !== null}
+      className="flex items-center gap-4 rounded-xl border bg-card p-3 data-[historial=true]:opacity-75"
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <h3 id={idTitulo} className="text-base font-semibold text-balance">
-          {evento?.titulo ?? `Evento ${inscripcion.eventoId}`}
+      {fecha ? (
+        <BloqueFecha fecha={fecha} />
+      ) : (
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-dashed text-muted-foreground">
+          <CalendarClockIcon className="size-5" aria-hidden />
+        </div>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <h3 id={idTitulo} className="truncate font-medium">
+          {evento ? (
+            <Link to={rutaEvento(evento.idEvento)} className="hover:underline">
+              {evento.titulo}
+            </Link>
+          ) : (
+            `Evento ${inscripcion.eventoId}`
+          )}
         </h3>
         {proxima && (
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <ClockIcon className="size-4" aria-hidden />
-              {horario(proxima)}
-            </span>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
+            <span>{horario(proxima)}</span>
             {proxima.nombreEspacio && (
-              <span className="flex items-center gap-1.5">
-                <MapPinIcon className="size-4" aria-hidden />
+              <span className="flex items-center gap-1">
+                <MapPinIcon className="size-3.5" aria-hidden />
                 {proxima.nombreEspacio}
               </span>
             )}
           </p>
         )}
-        {motivo === null && (
-          <p className="text-sm text-primary">{ESTADOS[inscripcion.estado].detalle}</p>
-        )}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-end">
-        {motivo && motivo !== inscripcion.estado ? (
-          <EstadoBadge tono="neutro">{motivo}</EstadoBadge>
-        ) : (
-          <EstadoInscripcionBadge estado={inscripcion.estado} />
-        )}
-        {evento && (
-          <Button variant="outline" size="sm" asChild>
-            <Link to={rutaEvento(evento.idEvento)}>
-              Ver evento
-              <ArrowRightIcon data-icon="inline-end" />
-            </Link>
-          </Button>
-        )}
-      </div>
-    </BoletoFeria>
+      <Badge variant={motivo ? 'outline' : (VARIANTES[inscripcion.estado] ?? 'outline')}>
+        {etiqueta}
+      </Badge>
+    </article>
   )
 }
 
@@ -192,5 +176,12 @@ function SinInscripciones({ conHistorial }: { conHistorial: boolean }) {
 }
 
 function Cargando() {
-  return <EsqueletoLista />
+  return (
+    <div className="flex flex-col gap-3" aria-busy="true">
+      <Skeleton className="h-8 w-56" />
+      {Array.from({ length: 3 }, (_, i) => (
+        <Skeleton key={i} className="h-20 rounded-xl" />
+      ))}
+    </div>
+  )
 }

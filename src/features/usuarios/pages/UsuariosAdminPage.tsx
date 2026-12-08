@@ -1,4 +1,3 @@
-import { EsqueletoTabla } from '@/shared/components/esqueletos'
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -36,6 +35,7 @@ import {
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/ui/input-group'
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
+import { Skeleton } from '@/shared/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 import { AsignarContrasenaDialog } from '../components/asignar-contrasena-dialog'
@@ -151,7 +151,7 @@ export function UsuariosAdminPage() {
           </AlertDescription>
         </Alert>
       ) : !datos ? (
-        <EsqueletoTabla />
+        <Skeleton className="h-72 rounded-xl" aria-busy="true" />
       ) : datos.content.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>

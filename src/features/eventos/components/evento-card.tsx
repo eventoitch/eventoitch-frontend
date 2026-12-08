@@ -13,7 +13,6 @@ import {
 } from '@/shared/ui/card'
 import { etiquetaTemporal, type EventoCatalogo } from '../lib/catalogo'
 import { AVISOS } from '../lib/avisos'
-import { imagenDeEvento } from '../lib/imagenes-portada'
 import { hastaCuando, horario } from '../lib/formato'
 import { AgregarCalendario } from './agregar-calendario'
 import { BloqueFecha } from './bloque-fecha'
@@ -29,18 +28,10 @@ export function EventoCard({ item, hoy }: { item: EventoCatalogo; hoy: string })
   const cuando = proxima && etiquetaTemporal(proxima, hoy)
   const aviso = AVISOS[evento.estado]
   const hasta = proxima && hastaCuando(proxima)
-  const imagen = imagenDeEvento(evento)
 
   return (
     <article aria-labelledby={idTitulo} className="h-full">
-      <Card className="relative h-full gap-4 pt-0 transition focus-within:ring-2 focus-within:ring-ring/50">
-        <img
-          src={imagen.src}
-          alt=""
-          loading="lazy"
-          className="h-36 w-full object-cover"
-          style={{ objectPosition: imagen.foco }}
-        />
+      <Card className="relative h-full gap-4 transition-shadow focus-within:ring-2 focus-within:ring-ring/50 hover:shadow-md">
         <CardHeader className="flex flex-row items-start gap-4">
           {proxima ? (
             <BloqueFecha fecha={proxima.fechaInicio} resaltar={cuando !== null} />

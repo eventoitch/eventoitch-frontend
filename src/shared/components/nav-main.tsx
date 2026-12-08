@@ -50,7 +50,7 @@ export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: En
                 isActive={pathname === entrada.ruta}
                 tooltip={entrada.ayuda ?? entrada.titulo}
                 data-deOtroRol={entrada.deOtroRol}
-                className="h-9 transition-colors data-active:bg-sidebar-primary data-active:text-sidebar-primary-foreground data-active:shadow-sm data-[deOtroRol=true]:opacity-60"
+                className="data-[deOtroRol=true]:text-muted-foreground"
               >
                 <NavLink to={entrada.ruta} end onClick={() => setOpenMobile(false)}>
                   <entrada.icono />

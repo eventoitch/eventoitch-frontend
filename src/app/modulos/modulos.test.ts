@@ -15,13 +15,22 @@ describe('modulos', () => {
     expect(esDeSuRol('ADMINISTRADOR', moduloPorId('usuarios'))).toBe(true)
   })
 
-  it('el menu solo muestra los modulos del rol', () => {
+  it('el menu muestra todos los modulos a todos, con candado en los ajenos', () => {
     const grupos = entradasDelMenu('ESTUDIANTE')
-    const titulos = grupos.flatMap((g) => g.entradas).map((e) => e.titulo)
+    const entradas = grupos.flatMap((g) => g.entradas)
 
-    expect(grupos.map((g) => g.grupo)).toEqual(['Principal', 'Mi actividad'])
-    expect(titulos).toContain('Mis inscripciones')
-    expect(titulos).not.toContain('Agenda')
+    expect(grupos.map((g) => g.grupo)).toEqual([
+      'Principal',
+      'Mi actividad',
+      'Gestión',
+      'Administración',
+    ])
+    expect(entradas).toHaveLength(MODULOS.length)
+    expect(entradas.find((e) => e.titulo === 'Agenda')).toMatchObject({
+      deOtroRol: true,
+      ayuda: 'Para Organizador y Administrador',
+    })
+    expect(entradas.find((e) => e.titulo === 'Mis inscripciones')?.deOtroRol).toBe(false)
   })
 
   it('nombra los roles en espanol', () => {

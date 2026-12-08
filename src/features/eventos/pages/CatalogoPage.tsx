@@ -1,4 +1,3 @@
-import { EsqueletoTarjetas } from '@/shared/components/esqueletos'
 import { CalendarXIcon, SearchXIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { leerErrorApi } from '@/shared/lib/errorApi'
@@ -14,7 +13,6 @@ import {
 } from '@/shared/ui/empty'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { BarraFiltros } from '../components/barra-filtros'
-import { ChipsCategoria } from '../components/chips-categoria'
 import { EventoCard } from '../components/evento-card'
 import { Portada } from '../components/portada'
 import {
@@ -59,10 +57,10 @@ export function CatalogoPage() {
   const limpiar = () => cambiarFiltros(SIN_FILTROS)
 
   return (
-    <div className="flex flex-col gap-6 pb-16 duration-500 animate-in fade-in-0 slide-in-from-bottom-2">
-      <div className="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6 in-data-[slot=sidebar-inset]:max-w-[112rem] in-data-[slot=sidebar-inset]:px-0 sm:in-data-[slot=sidebar-inset]:px-0 in-data-[slot=sidebar-inset]:pt-2">
+    <div className="flex flex-col gap-10 pb-16">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
         {eventos.isPending ? (
-          <Skeleton className="h-80 rounded-xl" />
+          <Skeleton className="h-80 rounded-2xl" />
         ) : (
           <Portada
             destacado={catalogo.find((item) => item.proxima)}
@@ -73,21 +71,15 @@ export function CatalogoPage() {
         )}
       </div>
 
-      <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 in-data-[slot=sidebar-inset]:max-w-[112rem] in-data-[slot=sidebar-inset]:px-0 sm:in-data-[slot=sidebar-inset]:px-0">
-        <div className="rounded-xl border bg-card p-4">
-          <div className="flex flex-col gap-3">
-            <BarraFiltros filtros={filtros} alCambiar={cambiarFiltros} />
-            <ChipsCategoria
-              valor={filtros.categoria}
-              alCambiar={(categoria) => cambiarFiltros({ categoria })}
-            />
-          </div>
+      <div className="border-y bg-background/85 backdrop-blur lg:sticky lg:top-14 lg:z-10">
+        <div className="mx-auto w-full max-w-6xl px-4 py-3 sm:px-6">
+          <BarraFiltros filtros={filtros} alCambiar={cambiarFiltros} />
         </div>
       </div>
 
       <section
         aria-label="Eventos"
-        className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 sm:px-6 in-data-[slot=sidebar-inset]:max-w-[112rem] in-data-[slot=sidebar-inset]:px-0 sm:in-data-[slot=sidebar-inset]:px-0"
+        className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 sm:px-6"
       >
         {eventos.isPending ? (
           <Cargando />
@@ -126,13 +118,9 @@ export function CatalogoPage() {
                 >
                   {grupo.titulo}
                 </h2>
-                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1800px]:grid-cols-5">
-                  {grupo.items.map((item, i) => (
-                    <li
-                      key={item.evento.idEvento}
-                      className="fill-mode-both duration-500 animate-in fade-in-0 slide-in-from-bottom-4"
-                      style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
-                    >
+                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {grupo.items.map((item) => (
+                    <li key={item.evento.idEvento}>
                       <EventoCard item={item} hoy={hoy} />
                     </li>
                   ))}
@@ -156,7 +144,13 @@ export function CatalogoPage() {
 }
 
 function Cargando() {
-  return <EsqueletoTarjetas />
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+      {Array.from({ length: 6 }, (_, i) => (
+        <Skeleton key={i} className="h-48 rounded-xl" />
+      ))}
+    </div>
+  )
 }
 
 function SinResultados({ conFiltros, alLimpiar }: { conFiltros: boolean; alLimpiar: () => void }) {

@@ -14,7 +14,7 @@ import {
 import { CategoriasAdminPage } from '@/features/categorias'
 import { MisConstanciasPage } from '@/features/constancias'
 import { LugaresPage } from '@/features/espacios'
-import { AlertaClimaPage, ClimaDeEvento } from '@/features/clima'
+import { AlertaClimaPage } from '@/features/clima'
 import { CatalogoPage, EventoDetallePage, GestionEventosPage } from '@/features/eventos'
 import { InscripcionesGestionPage, MisInscripcionesPage } from '@/features/inscripciones'
 import { NotificacionesPage } from '@/features/notificaciones'
@@ -25,7 +25,7 @@ import { UsuariosAdminPage } from '@/features/usuarios'
 import { RUTAS_APP } from '@/shared/config/rutas'
 import App from './App'
 import { AppLayout, type HandleRuta } from './layout/app-layout'
-import { CatalogoLayout } from './layout/catalogo-layout'
+import { PublicLayout } from './layout/public-layout'
 import { MODULOS } from './modulos/modulos'
 import { PantallaModulo } from './modulos/pantalla-modulo'
 import { PaginaError } from './pagina-error'
@@ -52,11 +52,7 @@ const PANTALLAS: Partial<Record<string, ReactNode>> = {
 function rutasDeModulos(): RouteObject[] {
   return MODULOS.filter((m) => m.ruta.startsWith(`${RUTAS_APP.panel}/`)).map((modulo) => ({
     path: modulo.ruta,
-    element: (
-      <PantallaModulo key={modulo.id} modulo={modulo}>
-        {PANTALLAS[modulo.id]}
-      </PantallaModulo>
-    ),
+    element: <PantallaModulo modulo={modulo}>{PANTALLAS[modulo.id]}</PantallaModulo>,
     handle: { titulo: modulo.titulo } satisfies HandleRuta,
   }))
 }
@@ -76,21 +72,13 @@ export const rutas: RouteObject[] = [
     errorElement: <PaginaError />,
     children: [
       {
-        element: <CatalogoLayout />,
+        element: <PublicLayout />,
         children: [
-          {
-            path: RUTAS_APP.catalogo,
-            element: <CatalogoPage />,
-            handle: { titulo: 'Eventos' } satisfies HandleRuta,
-          },
+          { path: RUTAS_APP.catalogo, element: <CatalogoPage /> },
           {
             path: RUTAS_APP.evento,
-            handle: { titulo: 'Detalle del evento' } satisfies HandleRuta,
             element: (
-              <EventoDetallePage
-                accionInscripcion={(datos) => <InscripcionConQr {...datos} />}
-                complemento={(evento) => <ClimaDeEvento evento={evento} />}
-              />
+              <EventoDetallePage accionInscripcion={(datos) => <InscripcionConQr {...datos} />} />
             ),
           },
         ],

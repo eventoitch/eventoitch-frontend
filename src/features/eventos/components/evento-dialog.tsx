@@ -1,5 +1,3 @@
-import { CalendarDaysIcon, TicketIcon } from 'lucide-react'
-import { SeccionFormulario } from '@/shared/components/seccion-formulario'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, type Control, type FieldValues } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -67,33 +65,29 @@ export function EventoNuevoDialog({ alCerrar }: { alCerrar: () => void }) {
       alEnviar={enviar}
       alCerrar={alCerrar}
     >
-      <SeccionFormulario titulo="Datos del evento" icono={TicketIcon}>
-        <CamposDatos control={form.control} />
-        <Controller
-          name="esAlAireLibre"
-          control={form.control}
-          render={({ field }) => (
-            <Field orientation="horizontal">
-              <Switch id={field.name} checked={field.value} onCheckedChange={field.onChange} />
-              <FieldLabel htmlFor={field.name}>Es al aire libre</FieldLabel>
-            </Field>
-          )}
-        />
-        {esAdmin && (
-          <CampoTexto
-            control={form.control}
-            name="organizadorId"
-            etiqueta="Id del organizador (opcional)"
-            inputMode="numeric"
-            ayuda="Vacío: el evento queda a tu nombre."
-            opcional
-          />
+      <CamposDatos control={form.control} />
+      <Controller
+        name="esAlAireLibre"
+        control={form.control}
+        render={({ field }) => (
+          <Field orientation="horizontal">
+            <Switch id={field.name} checked={field.value} onCheckedChange={field.onChange} />
+            <FieldLabel htmlFor={field.name}>Es al aire libre</FieldLabel>
+          </Field>
         )}
-      </SeccionFormulario>
-      <SeccionFormulario titulo="Fecha y lugar" icono={CalendarDaysIcon}>
-        <CampoEspacio control={form.control} />
-        <CamposHorario control={form.control} />
-      </SeccionFormulario>
+      />
+      {esAdmin && (
+        <CampoTexto
+          control={form.control}
+          name="organizadorId"
+          etiqueta="Id del organizador (opcional)"
+          inputMode="numeric"
+          ayuda="Vacío: el evento queda a tu nombre."
+          opcional
+        />
+      )}
+      <CampoEspacio control={form.control} />
+      <CamposHorario control={form.control} />
       <FieldDescription>{NOTA_OBLIGATORIOS}</FieldDescription>
     </FormularioDialog>
   )

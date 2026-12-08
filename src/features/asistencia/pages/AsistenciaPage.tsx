@@ -57,13 +57,7 @@ function PorAlumno() {
           Consultar
         </Button>
       </form>
-      {id > 0 ? (
-        <AsistenciaDeEstudiante estudianteId={id} />
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Escribe el id del estudiante para ver su avance en cada evento.
-        </p>
-      )}
+      {id > 0 && <AsistenciaDeEstudiante estudianteId={id} />}
     </div>
   )
 }

@@ -1,4 +1,3 @@
-import { EsqueletoTabla } from '@/shared/components/esqueletos'
 import { MoreHorizontalIcon, PlusIcon, SearchIcon, TagsIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -24,6 +23,7 @@ import {
 } from '@/shared/ui/dropdown-menu'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/ui/input-group'
+import { Skeleton } from '@/shared/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 import { CategoriaDialog } from '../components/categoria-dialog'
@@ -118,7 +118,7 @@ export function CategoriasAdminPage() {
           </AlertDescription>
         </Alert>
       ) : !visibles ? (
-        <EsqueletoTabla />
+        <Skeleton className="h-72 rounded-xl" aria-busy="true" />
       ) : visibles.length === 0 ? (
         <SinCategorias eliminadas={eliminadas} conBusqueda={texto.trim() !== ''} />
       ) : (

@@ -1,7 +1,7 @@
 import { UserIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { NavUser, tituloRol, useSesion } from '@/features/auth'
+import { NavUser, useSesion } from '@/features/auth'
 import { PerfilDialog, useCuentaActual } from '@/features/usuarios'
 import { Logo } from '@/shared/components/logo'
 import { NavMain } from '@/shared/components/nav-main'
@@ -38,12 +38,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenuButton size="lg" asChild tooltip="EventoITCH">
               <Link to={RUTAS_APP.catalogo}>
                 <Logo className="size-8 shrink-0" />
-                <span className="grid leading-tight">
-                  <span className="truncate font-semibold">EventoITCH</span>
-                  {sesion && (
-                    <span className="truncate text-xs opacity-70">{tituloRol(sesion.rol)}</span>
-                  )}
-                </span>
+                <span className="truncate font-medium">EventoITCH</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
