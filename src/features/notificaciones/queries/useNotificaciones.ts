@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { bandejaDe, enviarAviso, marcarLeida } from '../api/notificacionesApi'
+import { toast } from 'sonner'
+import { bandejaDe, enviarAviso, marcarLeida, type Notificacion } from '../api/notificacionesApi'
 
 const CLAVE = ['notificaciones']
 
@@ -12,11 +13,19 @@ export function useBandeja(usuarioId: number | undefined) {
   })
 }
 
-export function useMarcarLeida() {
+/** Marca uno o varios avisos. El contador baja al instante y regresa si el servidor falla. */
+export function useMarcarLeidas() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: marcarLeida,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CLAVE }),
+    mutationFn: (ids: number[]) => Promise.all(ids.map(marcarLeida)),
+    onMutate: async (ids) => {
+      await queryClient.cancelQueries({ queryKey: CLAVE })
+      queryClient.setQueriesData<Notificacion[]>({ queryKey: CLAVE }, (avisos) =>
+        avisos?.map((a) => (ids.includes(a.id) ? { ...a, leido: true } : a)),
+      )
+    },
+    onError: () => toast.error('No se pudo marcar como leído. Intenta de nuevo.'),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: CLAVE }),
   })
 }
 

@@ -1,26 +1,42 @@
-import { BellIcon, CheckIcon } from 'lucide-react'
+import { BellIcon, CheckCheckIcon, CheckIcon } from 'lucide-react'
 import { useSesion } from '@/features/auth'
 import { EsqueletoLista } from '@/shared/components/esqueletos'
 import { EstadoError } from '@/shared/components/estado-error'
 import { Button } from '@/shared/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/shared/ui/empty'
 import { EnviarAviso } from '../components/enviar-aviso'
-import { useBandeja, useMarcarLeida } from '../queries/useNotificaciones'
+import { useBandeja, useMarcarLeidas } from '../queries/useNotificaciones'
 
 const fecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' })
 
 export function NotificacionesPage() {
   const sesion = useSesion()
   const bandeja = useBandeja(sesion?.usuarioId)
-  const marcar = useMarcarLeida()
+  const marcar = useMarcarLeidas()
   const envia = sesion?.rol === 'ORGANIZADOR' || sesion?.rol === 'ADMINISTRADOR'
   const avisos = [...(bandeja.data ?? [])].sort((a, b) =>
     (b.fechaEnvio ?? '').localeCompare(a.fechaEnvio ?? ''),
   )
 
+  const sinLeer = avisos.filter((a) => !a.leido).map((a) => a.id)
+
   return (
     <div className={envia ? 'grid items-start gap-6 lg:grid-cols-[1fr_22rem]' : 'max-w-3xl'}>
       <section aria-label="Tus avisos">
+        {sinLeer.length > 0 && (
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">Sin leer: {sinLeer.length}</p>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={marcar.isPending}
+              onClick={() => marcar.mutate(sinLeer)}
+            >
+              <CheckCheckIcon data-icon="inline-start" />
+              Marcar todas como leídas
+            </Button>
+          </div>
+        )}
         {bandeja.isLoading ? (
           <EsqueletoLista />
         ) : bandeja.isError ? (
@@ -55,7 +71,7 @@ export function NotificacionesPage() {
                     size="sm"
                     aria-label={`Marcar como leído: ${aviso.titulo}`}
                     disabled={marcar.isPending}
-                    onClick={() => marcar.mutate(aviso.id)}
+                    onClick={() => marcar.mutate([aviso.id])}
                   >
                     <CheckIcon data-icon="inline-start" />
                     Leído
