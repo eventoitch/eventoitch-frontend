@@ -1,6 +1,7 @@
 export { NombreEstudiante } from './components/nombre-estudiante'
 export { PerfilDialog } from './components/perfil-dialog'
 export { useCuentaActual, type CuentaActual } from './queries/usePerfil'
+export { UsuariosPorRol } from './components/usuarios-por-rol'
 export { UsuariosAdminPage } from './pages/UsuariosAdminPage'
 export { useUsuario } from './queries/useUsuario'
 export type { Usuario } from './types/usuario'

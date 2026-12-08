@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useAsistenciaDeEstudiante } from '../queries/useAsistencia'
+import type { Avance } from '../types/asistencia'
 import { BarraAvance } from './avance'
 
 const SITUACION = {
@@ -13,6 +14,17 @@ const SITUACION = {
   FALTA: { nombre: 'Falta', variante: 'destructive' },
   PENDIENTE: { nombre: 'Pendiente', variante: 'outline' },
 } as const
+
+const PUNTO = { PRESENTE: 'bg-primary', FALTA: 'bg-destructive', PENDIENTE: 'bg-muted' }
+
+function mensajeConstancia(a: Avance) {
+  if (a.cumple) return 'Ya cumples la asistencia para tu constancia.'
+  if (a.definitivo) return 'No se alcanzó la asistencia mínima.'
+  const faltan = Math.ceil((a.porcentajeMinimo / 100) * a.diasDelEvento) - a.diasAsistidos
+  return faltan === 1
+    ? 'Te falta 1 día para tu constancia.'
+    : `Te faltan ${faltan} días para tu constancia.`
+}
 
 /** Asistencia de un estudiante en cada evento en el que esta inscrito. */
 export function AsistenciaDeEstudiante({ estudianteId }: { estudianteId: number }) {
@@ -45,6 +57,12 @@ export function AsistenciaDeEstudiante({ estudianteId }: { estudianteId: number 
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <BarraAvance avance={evento} nombre={evento.titulo} />
+            <p className="text-sm font-medium text-primary">{mensajeConstancia(evento)}</p>
+            <div className="flex flex-wrap gap-1.5" aria-hidden>
+              {evento.dias.map((dia) => (
+                <span key={dia.fecha} className={`size-3 rounded-full ${PUNTO[dia.situacion]}`} />
+              ))}
+            </div>
             <ul className="flex flex-col gap-1 text-sm">
               {evento.dias.map((dia) => (
                 <li key={dia.fecha} className="flex items-center justify-between gap-3">

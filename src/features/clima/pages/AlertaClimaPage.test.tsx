@@ -214,10 +214,17 @@ describe('AlertaClimaPage', () => {
       expect(cuerpo()).toEqual({ accion: 'MANTENER', agendaId: 11 })
     })
 
-    it('cambiar de ubicacion queda deshabilitado mientras no exista ms-espacios', async () => {
-      await decidir('Mantener')
+    it('cambia de ubicacion con el lugar elegido por nombre', async () => {
+      api.onGet('/espacios').reply(200, [{ id: 7, nombre: 'Auditorio', permiteReservas: true }])
+      const usuario = await decidir('Cambiar ubicación')
+      await screen.findByRole('option', { name: 'Auditorio' })
+      await usuario.selectOptions(screen.getByLabelText(/^Nuevo lugar/), '7')
+      await usuario.click(screen.getByRole('button', { name: 'Cambiar ubicación' }))
 
-      expect(screen.getByRole('radio', { name: /Cambiar ubicación/ })).toBeDisabled()
+      expect(
+        await screen.findByText('Se cambió la ubicación de Torneo de futbol'),
+      ).toBeInTheDocument()
+      expect(cuerpo()).toEqual({ accion: 'CAMBIAR_UBICACION', agendaId: 11, nuevoEspacioId: 7 })
     })
   })
 })

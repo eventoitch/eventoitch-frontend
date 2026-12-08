@@ -12,6 +12,7 @@ import {
 } from '@/features/eventos'
 import { clasificarInscripciones, useMisInscripciones } from '@/features/inscripciones'
 import { EsqueletoCifras } from '@/shared/components/esqueletos'
+import { EstadoBadge } from '@/shared/components/estado-badge'
 import { EstadoError } from '@/shared/components/estado-error'
 import { RUTAS_APP, rutaEvento } from '@/shared/config/rutas'
 import { Button } from '@/shared/ui/button'
@@ -38,12 +39,37 @@ export function QueSigue({ sesion }: { sesion: Sesion }) {
     )
     const deHoy = vigentes.filter((e) => proximaDe(e, hoy)!.fechaInicio <= hoy).length
     const enRiesgo = vigentes.filter((e) => e.estado === 'EN_RIESGO').length
-    return (
+    const atencion = vigentes.filter(
+      (e) => e.estado === 'EN_RIESGO' || !proximaDe(e, hoy)!.nombreEspacio,
+    )
+    const cifras = (
       <ul className="grid grid-cols-3 gap-3">
         <Cifra valor={deHoy} texto="Eventos hoy" ruta={moduloPorId('asistencia').ruta} />
         <Cifra valor={vigentes.length} texto="Por realizarse" ruta={RUTAS_APP.catalogo} />
         <Cifra valor={enRiesgo} texto="En riesgo por clima" ruta={moduloPorId('clima').ruta} />
       </ul>
+    )
+    return (
+      <div className="flex flex-col gap-4">
+        {cifras}
+        {atencion.length > 0 && (
+          <section aria-label="Requiere atención" className="rounded-xl border p-4">
+            <h2 className="font-medium">Requiere atención</h2>
+            <ul className="divide-y">
+              {atencion.slice(0, 5).map((e) => (
+                <li key={e.idEvento} className="flex items-center justify-between gap-3 py-2">
+                  <Link to={rutaEvento(e.idEvento)} className="truncate text-sm hover:underline">
+                    {e.titulo}
+                  </Link>
+                  <EstadoBadge tono={e.estado === 'EN_RIESGO' ? 'riesgo' : 'espera'}>
+                    {e.estado === 'EN_RIESGO' ? 'En riesgo' : 'Sin lugar'}
+                  </EstadoBadge>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     )
   }
 
@@ -53,6 +79,7 @@ export function QueSigue({ sesion }: { sesion: Sesion }) {
     <Proximo
       evento={siguiente.evento!}
       agenda={siguiente.proxima!}
+      invitado={sesion.rol === 'INVITADO'}
       conQr={sesion.rol === 'ESTUDIANTE' && siguiente.inscripcion.estado === 'INSCRITO'}
     />
   ) : (
@@ -64,9 +91,23 @@ export function QueSigue({ sesion }: { sesion: Sesion }) {
   )
 }
 
-function Proximo({ evento, agenda, conQr }: { evento: Evento; agenda: Agenda; conQr: boolean }) {
+function Proximo({
+  evento,
+  agenda,
+  conQr,
+  invitado,
+}: {
+  evento: Evento
+  agenda: Agenda
+  conQr: boolean
+  invitado: boolean
+}) {
   return (
     <Destacado etiqueta="Tu próximo evento" titulo={evento.titulo}>
+      <p className="text-3xl font-semibold">{cuentaRegresiva(agenda.fechaInicio, hoyLocal())}</p>
+      {invitado && (
+        <p className="text-sm">Tu asistencia la registra el organizador en la entrada.</p>
+      )}
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <span className="flex items-center gap-1.5">
           <CalendarDaysIcon className="size-4" aria-hidden />
@@ -118,4 +159,11 @@ function Cifra({ valor, texto, ruta }: { valor: number; texto: string; ruta: str
       </Link>
     </li>
   )
+}
+
+/** "Hoy", "Mañana" o "Faltan 5 días", contando dias de calendario. */
+function cuentaRegresiva(fecha: string, hoy: string) {
+  const dias = Math.round((Date.parse(fecha) - Date.parse(hoy)) / 86_400_000)
+  if (dias <= 0) return 'Es hoy'
+  return dias === 1 ? 'Es mañana' : `Faltan ${dias} días`
 }

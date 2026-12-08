@@ -181,7 +181,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: DoorOpenIcon,
     ruta: '/panel/lugares',
     roles: ['ADMINISTRADOR'],
-    pendiente: 'Aquí podrás administrar los lugares de los eventos.',
   },
   {
     id: 'categorias',

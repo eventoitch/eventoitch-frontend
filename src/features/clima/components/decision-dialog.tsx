@@ -1,3 +1,5 @@
+import { opcionesDeEspacio, useEspacios } from '@/features/espacios'
+import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -46,7 +48,6 @@ const OPCIONES: {
   descripcion: string
   boton: string
   hecho: string
-  deshabilitada?: boolean
 }[] = [
   {
     accion: 'MANTENER',
@@ -65,10 +66,9 @@ const OPCIONES: {
   {
     accion: 'CAMBIAR_UBICACION',
     titulo: 'Cambiar ubicación',
-    descripcion: 'Disponible cuando el servicio de espacios esté publicado.',
+    descripcion: 'Mueve esta fecha a otro lugar.',
     boton: 'Cambiar ubicación',
     hecho: 'Se cambió la ubicación de',
-    deshabilitada: true,
   },
   {
     accion: 'CANCELAR',
@@ -83,6 +83,7 @@ const opcionDe = (accion: Accion) => OPCIONES.find((opcion) => opcion.accion ===
 
 const VACIO: DecisionForm = {
   accion: 'MANTENER',
+  espacioId: '',
   fecha: '',
   horaInicio: '',
   horaFin: '',
@@ -126,6 +127,7 @@ function Formulario({
 }) {
   const { evento, agenda } = programacion
   const decidir = useDecidirEvento()
+  const espacios = useEspacios()
   const form = useForm<DecisionForm>({
     resolver: zodResolver(decisionSchema),
     defaultValues: VACIO,
@@ -159,28 +161,38 @@ function Formulario({
               className="grid gap-2 sm:grid-cols-2"
             >
               {OPCIONES.map((op) => (
-                <FieldLabel
-                  key={op.accion}
-                  htmlFor={`decision-${op.accion}`}
-                  data-disabled={op.deshabilitada}
-                  className="data-[disabled=true]:opacity-60"
-                >
+                <FieldLabel key={op.accion} htmlFor={`decision-${op.accion}`}>
                   <Field orientation="horizontal">
                     <FieldContent>
                       <FieldTitle>{op.titulo}</FieldTitle>
                       <FieldDescription>{op.descripcion}</FieldDescription>
                     </FieldContent>
-                    <RadioGroupItem
-                      value={op.accion}
-                      id={`decision-${op.accion}`}
-                      disabled={op.deshabilitada}
-                    />
+                    <RadioGroupItem value={op.accion} id={`decision-${op.accion}`} />
                   </Field>
                 </FieldLabel>
               ))}
             </RadioGroup>
           )}
         />
+
+        {opcion.accion === 'CAMBIAR_UBICACION' && (
+          <Controller
+            name="espacioId"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <EtiquetaCampo htmlFor={field.name} obligatorio>
+                  Nuevo lugar
+                </EtiquetaCampo>
+                <NativeSelect {...field} id={field.name} className="w-full">
+                  <NativeSelectOption value="">Elige un lugar</NativeSelectOption>
+                  {opcionesDeEspacio(espacios.data ?? [])}
+                </NativeSelect>
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+        )}
 
         {opcion.accion === 'REPROGRAMAR' && (
           <div className="grid gap-4 sm:grid-cols-3">

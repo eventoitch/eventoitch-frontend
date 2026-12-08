@@ -1,6 +1,9 @@
-import type { Control, FieldValues, Path } from 'react-hook-form'
+import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form'
+import { opcionesDeEspacio, useEspacios } from '@/features/espacios'
 import { CampoTexto } from '@/shared/components/campo-texto'
-import { Field } from '@/shared/ui/field'
+import { EtiquetaCampo } from '@/shared/components/etiqueta-campo'
+import { Field, FieldError } from '@/shared/ui/field'
+import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
 
 const par = 'grid gap-4 sm:grid-cols-2'
 
@@ -31,19 +34,50 @@ export function CamposHorario<T extends FieldValues>({
   )
 }
 
-/** ms-espacios aun no esta en el gateway: el lugar se captura por su id. */
+/** Lugar por nombre; si ms-espacios no responde, se puede capturar su id. */
 export function CampoEspacio<T extends FieldValues>({
   control,
 }: {
   control: Control<T, unknown, FieldValues>
 }) {
+  const espacios = useEspacios()
+  const name = 'espacioId' as Path<T>
+
+  if (espacios.isError) {
+    return (
+      <CampoTexto
+        control={control}
+        name={name}
+        etiqueta="Id del lugar"
+        inputMode="numeric"
+        ayuda="No se pudo cargar el catálogo de lugares."
+      />
+    )
+  }
+
   return (
-    <CampoTexto
+    <Controller
+      name={name}
       control={control}
-      name={'espacioId' as Path<T>}
-      etiqueta="Id del lugar"
-      inputMode="numeric"
-      ayuda="El catálogo de lugares aún no está disponible."
+      render={({ field, fieldState }) => (
+        <Field data-invalid={fieldState.invalid}>
+          <EtiquetaCampo htmlFor={field.name} obligatorio>
+            Lugar
+          </EtiquetaCampo>
+          <NativeSelect
+            {...field}
+            id={field.name}
+            className="w-full"
+            aria-invalid={fieldState.invalid}
+          >
+            <NativeSelectOption value="">
+              {espacios.data ? 'Elige un lugar' : 'Cargando lugares...'}
+            </NativeSelectOption>
+            {opcionesDeEspacio(espacios.data ?? [])}
+          </NativeSelect>
+          {fieldState.invalid && <FieldError>Elige un lugar.</FieldError>}
+        </Field>
+      )}
     />
   )
 }

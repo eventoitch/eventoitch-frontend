@@ -63,8 +63,12 @@ function Inscritos({ eventoId }: { eventoId: number }) {
   if (inscritos.data.length === 0) {
     return <p className="text-sm text-muted-foreground">Este evento no tiene inscritos.</p>
   }
+  const cumplen = inscritos.data.filter((i) => i.cumple).length
   return (
     <div className="overflow-hidden rounded-xl border">
+      <p className="border-b bg-accent px-3 py-2 font-medium text-accent-foreground">
+        {cumplen} de {inscritos.data.length} cumplen la asistencia mínima
+      </p>
       <Table>
         <TableHeader>
           <TableRow>

@@ -13,6 +13,7 @@ import {
 } from '@/features/auth'
 import { CategoriasAdminPage } from '@/features/categorias'
 import { MisConstanciasPage } from '@/features/constancias'
+import { LugaresPage } from '@/features/espacios'
 import { AlertaClimaPage } from '@/features/clima'
 import { CatalogoPage, EventoDetallePage, GestionEventosPage } from '@/features/eventos'
 import {
@@ -45,6 +46,7 @@ const PANTALLAS: Partial<Record<string, ReactNode>> = {
   clima: <AlertaClimaPage />,
   'mi-qr': <MiCodigoQrPage />,
   reportes: <ReportesPage />,
+  lugares: <LugaresPage />,
 }
 
 /** Una ruta por modulo del panel (Inicio y Eventos tienen la suya), con su titulo en el breadcrumb. */

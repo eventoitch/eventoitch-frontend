@@ -27,6 +27,7 @@ import {
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
+import { Progress } from '@/shared/ui/progress'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 import { EstadoInscripcionBadge } from '../components/estado-inscripcion-badge'
 import { ESTADOS } from '../lib/estados'
@@ -184,6 +185,13 @@ function InscritosDelEvento({ evento }: { evento: Evento }) {
           {conteo.EN_LISTA_ESPERA ?? 0} en lista de espera
         </p>
       </div>
+
+      {evento.cupoMaximo ? (
+        <Progress
+          value={Math.min(100, ((conteo.INSCRITO ?? 0) / evento.cupoMaximo) * 100)}
+          aria-label="Cupo ocupado"
+        />
+      ) : null}
 
       {visibles.length === 0 ? (
         <Empty className="border">

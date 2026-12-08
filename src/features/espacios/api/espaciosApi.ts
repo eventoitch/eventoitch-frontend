@@ -1,0 +1,22 @@
+import { z } from 'zod'
+import { http } from '@/shared/api'
+
+/** EspacioDto de ms-espacios, con lo que usa el front. */
+const espacioSchema = z.object({
+  id: z.number(),
+  nombre: z.string(),
+  tipo: z.string().nullish(),
+  capacidad: z.number().nullish(),
+  esAlAireLibre: z.boolean().nullish(),
+  ubicacionFisica: z.string().nullish(),
+  estado: z.string().nullish(),
+  permiteReservas: z.boolean().nullish(),
+})
+
+export type Espacio = z.infer<typeof espacioSchema>
+
+export async function listarEspacios(): Promise<Espacio[]> {
+  const { data } = await http.get('/espacios')
+  // Sin registros el servicio responde un objeto con un mensaje en lugar de una lista.
+  return Array.isArray(data) ? z.array(espacioSchema).parse(data) : []
+}

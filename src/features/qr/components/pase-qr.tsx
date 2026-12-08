@@ -1,4 +1,4 @@
-import { DownloadIcon, MapPinIcon, QrCodeIcon, RefreshCwIcon } from 'lucide-react'
+import { DownloadIcon, MapPinIcon, MaximizeIcon, QrCodeIcon, RefreshCwIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 import { toast } from 'sonner'
 import { BloqueFecha, horario } from '@/features/eventos'
@@ -8,6 +8,14 @@ import { EstadoError } from '@/shared/components/estado-error'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/shared/ui/dialog'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Spinner } from '@/shared/ui/spinner'
 import { estadoCodigo, fechaHora, nombreArchivo } from '../lib/vigencia'
@@ -103,6 +111,27 @@ function Talon({ inscripcionId, titulo }: { inscripcionId: number; titulo: strin
           <p className="text-center text-xs text-muted-foreground">
             Vale hasta el {fechaHora(actual.fechaExpiracion)}
           </p>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button size="sm">
+                <MaximizeIcon data-icon="inline-start" />
+                Mostrar en la entrada
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="flex flex-col items-center">
+              <DialogHeader>
+                <DialogTitle className="text-center">{titulo}</DialogTitle>
+                <DialogDescription className="text-center">
+                  Sube el brillo de tu pantalla.
+                </DialogDescription>
+              </DialogHeader>
+              <img
+                src={`data:image/png;base64,${actual.qrImagenBase64}`}
+                alt={`Código QR ampliado de ${titulo}`}
+                className="aspect-square w-full max-w-80 rounded-lg bg-white p-4 [image-rendering:pixelated]"
+              />
+            </DialogContent>
+          </Dialog>
           <div className="flex flex-wrap justify-center gap-2">
             <Button size="sm" variant="outline" asChild>
               <a

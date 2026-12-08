@@ -1,6 +1,7 @@
 import { ArrowRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { tituloRol, useSesion } from '@/features/auth'
+import { UsuariosPorRol } from '@/features/usuarios'
 import { Badge } from '@/shared/ui/badge'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { QueSigue } from './inicio/que-sigue'
@@ -24,6 +25,7 @@ export default function App() {
         </p>
       </header>
       <QueSigue sesion={sesion} />
+      {sesion.rol === 'ADMINISTRADOR' && <UsuariosPorRol />}
       <section aria-label="Tus módulos">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {modulos.map((modulo) => (
