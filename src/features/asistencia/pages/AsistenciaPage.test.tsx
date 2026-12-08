@@ -45,7 +45,7 @@ describe('AsistenciaPage', () => {
   afterEach(() => tokenStore.set(null))
 
   it('registra hoy a un inscrito', async () => {
-    tokenStore.set(jwtDePrueba({ ...CLAIMS_ESTUDIANTE, rol: 'DOCENTE' }))
+    tokenStore.set(jwtDePrueba({ ...CLAIMS_ESTUDIANTE, rol: 'ORGANIZADOR' }))
     api
       .onGet('/asistencias/evento/5/inscritos')
       .reply(200, [{ ...avance, id: 31, estudianteId: 7, registros: [] }])
@@ -63,6 +63,13 @@ describe('AsistenciaPage', () => {
       inscripcionId: 31,
       metodoValidacion: 'MANUAL',
     })
+  })
+
+  it('el docente no tiene la pestaña de registro', () => {
+    tokenStore.set(jwtDePrueba({ ...CLAIMS_ESTUDIANTE, rol: 'DOCENTE' }))
+    renderPagina('/panel/asistencia', <AsistenciaPage />)
+
+    expect(screen.queryByRole('tab', { name: 'Hoy' })).not.toBeInTheDocument()
   })
 
   it.each([

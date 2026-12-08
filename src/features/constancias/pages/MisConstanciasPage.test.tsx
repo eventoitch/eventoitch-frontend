@@ -18,10 +18,10 @@ const evento = (idEvento: number, titulo: string, estado = 'FINALIZADO') => ({
   agendas: [],
 })
 
-const constancia = (id: number, eventoId: number, estudianteId = 7) => ({
+const constancia = (id: number, eventoId: number) => ({
   id,
   eventoId,
-  estudianteId,
+  estudianteId: 7,
   folioUnico: `ITCH-2026-0000000${id}`,
   fechaEmision: '2026-11-16T10:00:00',
   plantillaUsada: 'PARTICIPACION',
@@ -41,7 +41,8 @@ const inscripcion = (eventoId: number) => ({
 async function abrir() {
   api.onGet('/eventos/buscar').reply(200, [evento(1, 'Taller de React'), evento(2, 'Congreso')])
   api.onGet('/inscripciones/estudiante/7').reply(200, [inscripcion(1), inscripcion(2)])
-  api.onGet('/constancias').reply(200, [constancia(5, 1), constancia(6, 2, 99)])
+  api.onGet('/constancias/estudiante/7').reply(200, [constancia(5, 1)])
+  api.onGet('/constancias').reply(403)
   renderPagina('/panel/constancias', <MisConstanciasPage />)
   await screen.findByRole('heading', { name: 'Tus constancias' })
   return userEvent.setup()
@@ -60,7 +61,7 @@ describe('MisConstanciasPage', () => {
     const emitida = screen.getByRole('article', { name: 'Taller de React' })
     expect(within(emitida).getByText('Constancia de participación')).toBeInTheDocument()
     expect(within(emitida).getByText('Asistencia 66.7 %')).toBeInTheDocument()
-    expect(screen.queryByText('ITCH-2026-00000006')).not.toBeInTheDocument()
+    expect(api.history.get.map((p) => p.url)).not.toContain('/constancias')
     expect(screen.getByRole('article', { name: 'Congreso' })).toHaveTextContent(
       'Solicitar constancia',
     )
