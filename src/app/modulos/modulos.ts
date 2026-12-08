@@ -154,7 +154,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: FileTextIcon,
     ruta: '/panel/reportes',
     roles: GESTION,
-    pendiente: 'Aquí podrás generar los reportes de tus eventos.',
   },
   {
     id: 'clima',
