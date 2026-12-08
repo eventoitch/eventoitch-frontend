@@ -31,6 +31,10 @@ describe('modulos', () => {
     expect(grupos.flatMap((g) => g.entradas.map((e) => e.titulo))).toContain('Usuarios y roles')
   })
 
+  it('el invitado tambien tiene su codigo QR', () => {
+    expect(esDeSuRol('INVITADO', moduloPorId('mi-qr'))).toBe(true)
+  })
+
   it('nombra los roles en espanol', () => {
     expect(rolesLegibles(['DOCENTE', 'ORGANIZADOR', 'ADMINISTRADOR'])).toBe(
       'Docente, Organizador y Administrador',

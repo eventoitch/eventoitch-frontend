@@ -89,7 +89,7 @@ export const MODULOS: readonly Modulo[] = [
     grupo: 'Mi actividad',
     icono: QrCodeIcon,
     ruta: '/panel/mi-qr',
-    roles: ['ESTUDIANTE'],
+    roles: ['ESTUDIANTE', 'INVITADO'],
   },
   {
     id: 'constancias',

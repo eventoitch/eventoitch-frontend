@@ -123,7 +123,7 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   (`DecisionDialog`, escenario 4): Mantener, Reprogramar o Cancelar sobre esa programacion
   (`PUT /eventos/{id}/decision`, `useDecidirEvento` en la feature `eventos`). "Cambiar ubicacion"
   queda deshabilitado hasta que exista ms-espacios.
-- **Mi codigo QR:** `/panel/mi-qr`, ESTUDIANTE (feature `qr` sobre ms-qr, `/codigos-qr`). Un pase por
+- **Mi codigo QR:** `/panel/mi-qr`, ESTUDIANTE e INVITADO (feature `qr` sobre ms-qr, `/codigos-qr`). Un pase por
   inscripcion INSCRITO de eventos proximos (`clasificarInscripciones` de `inscripciones`). Cada pase
   pide `GET /codigos-qr/inscripciones/{id}` (404 = sin codigo) y genera con `POST /codigos-qr`
   (`{ inscripcionId }`), que invalida el anterior: por eso "Generar uno nuevo" pide confirmar. El

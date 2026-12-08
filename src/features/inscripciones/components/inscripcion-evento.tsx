@@ -38,7 +38,7 @@ const CONFIRMACIONES: Partial<Record<EstadoInscripcion, (titulo: string) => stri
   PENDIENTE: () => 'Tu solicitud quedó pendiente de autorización',
 }
 
-/** Lo que aporta la app sobre el pase de entrada: esta feature no conoce la de QR. */
+/** Lo que aporta la app sobre el pase de entrada, solo a los roles con QR: esta feature no conoce la de QR. */
 interface Pase {
   alConfirmar?: (inscripcionId: number) => void
   rutaQr?: string
@@ -90,14 +90,13 @@ export function InscripcionEvento({
       />
     )
   }
-  const conPase = sesion.rol === 'ESTUDIANTE'
   return (
     <ConSesion
       usuarioId={sesion.usuarioId}
       eventoId={eventoId}
       titulo={titulo}
-      alConfirmar={conPase ? alConfirmar : undefined}
-      rutaQr={conPase ? rutaQr : undefined}
+      alConfirmar={alConfirmar}
+      rutaQr={rutaQr}
     />
   )
 }
