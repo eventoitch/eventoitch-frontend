@@ -17,6 +17,7 @@ import {
   SidebarRail,
 } from '@/shared/ui/sidebar'
 import { entradasDelMenu } from '../modulos/modulos'
+import { EstadoServicios } from './estado-servicios'
 
 /**
  * AppSidebar del bloque sidebar-07: se colapsa a iconos. En el encabezado va la app en lugar del
@@ -55,6 +56,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
           ))}
       </SidebarContent>
       <SidebarFooter>
+        <EstadoServicios />
         <NavUser acciones={acciones} {...cuenta} />
         <PerfilDialog open={perfilAbierto} onOpenChange={setPerfilAbierto} />
       </SidebarFooter>
