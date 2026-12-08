@@ -1,5 +1,6 @@
 import { SearchIcon } from 'lucide-react'
 import { useState } from 'react'
+import { useSesion } from '@/features/auth'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
@@ -7,18 +8,21 @@ import { AsistenciaDeEstudiante } from '../components/asistencia-de-estudiante'
 import { AsistenciaDeEvento } from '../components/asistencia-de-evento'
 import { EventosDeHoy } from '../components/eventos-de-hoy'
 
-/** Asistencia (docente, organizador y administrador): registro del dia y consultas. */
+/** Asistencia: organizador y administrador registran; el docente solo consulta. */
 export function AsistenciaPage() {
+  const registra = useSesion()?.rol !== 'DOCENTE'
   return (
-    <Tabs defaultValue="hoy" className="gap-4">
+    <Tabs defaultValue={registra ? 'hoy' : 'evento'} className="gap-4">
       <TabsList>
-        <TabsTrigger value="hoy">Hoy</TabsTrigger>
+        {registra && <TabsTrigger value="hoy">Hoy</TabsTrigger>}
         <TabsTrigger value="evento">Por evento</TabsTrigger>
         <TabsTrigger value="alumno">Por alumno</TabsTrigger>
       </TabsList>
-      <TabsContent value="hoy">
-        <EventosDeHoy />
-      </TabsContent>
+      {registra && (
+        <TabsContent value="hoy">
+          <EventosDeHoy />
+        </TabsContent>
+      )}
       <TabsContent value="evento">
         <AsistenciaDeEvento />
       </TabsContent>
