@@ -1,4 +1,12 @@
-import { CalendarDaysIcon, MapPinIcon, QrCodeIcon } from 'lucide-react'
+import {
+  CalendarCheckIcon,
+  CalendarClockIcon,
+  CalendarDaysIcon,
+  CloudRainIcon,
+  MapPinIcon,
+  QrCodeIcon,
+  type LucideIcon,
+} from 'lucide-react'
 import { Link } from 'react-router'
 import type { Sesion } from '@/features/auth'
 import {
@@ -44,9 +52,25 @@ export function QueSigue({ sesion }: { sesion: Sesion }) {
     )
     const cifras = (
       <ul className="grid grid-cols-3 gap-3">
-        <Cifra valor={deHoy} texto="Eventos hoy" ruta={moduloPorId('asistencia').ruta} />
-        <Cifra valor={vigentes.length} texto="Por realizarse" ruta={RUTAS_APP.catalogo} />
-        <Cifra valor={enRiesgo} texto="En riesgo por clima" ruta={moduloPorId('clima').ruta} />
+        <Cifra
+          icono={CalendarCheckIcon}
+          valor={deHoy}
+          texto="Eventos hoy"
+          ruta={moduloPorId('asistencia').ruta}
+        />
+        <Cifra
+          icono={CalendarClockIcon}
+          valor={vigentes.length}
+          texto="Por realizarse"
+          ruta={RUTAS_APP.catalogo}
+        />
+        <Cifra
+          icono={CloudRainIcon}
+          alerta={enRiesgo > 0}
+          valor={enRiesgo}
+          texto="En riesgo por clima"
+          ruta={moduloPorId('clima').ruta}
+        />
       </ul>
     )
     return (
@@ -147,14 +171,33 @@ function Destacado(props: { etiqueta: string; titulo: string; children: React.Re
   )
 }
 
-function Cifra({ valor, texto, ruta }: { valor: number; texto: string; ruta: string }) {
+function Cifra({
+  icono: Icono,
+  valor,
+  texto,
+  ruta,
+  alerta = false,
+}: {
+  icono: LucideIcon
+  valor: number
+  texto: string
+  ruta: string
+  alerta?: boolean
+}) {
   return (
     <li>
       <Link
         to={ruta}
-        className="flex h-full flex-col gap-1 rounded-xl border p-4 transition-shadow hover:shadow-md"
+        data-alerta={alerta}
+        className="group flex h-full flex-col gap-2 rounded-xl border bg-linear-to-b from-accent/60 to-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-lg data-[alerta=true]:border-destructive/40 data-[alerta=true]:from-destructive/10"
       >
-        <span className="text-3xl font-semibold text-primary tabular-nums">{valor}</span>
+        <Icono
+          className="size-5 text-primary group-data-[alerta=true]:text-destructive"
+          aria-hidden
+        />
+        <span className="text-4xl font-semibold text-primary tabular-nums group-data-[alerta=true]:text-destructive">
+          {valor}
+        </span>
         <span className="text-sm text-muted-foreground">{texto}</span>
       </Link>
     </li>
