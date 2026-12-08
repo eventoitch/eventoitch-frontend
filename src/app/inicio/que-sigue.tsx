@@ -19,7 +19,12 @@ import {
   type Agenda,
   type Evento,
 } from '@/features/eventos'
-import { clasificarInscripciones, useMisInscripciones } from '@/features/inscripciones'
+import {
+  clasificarInscripciones,
+  useMisInscripciones,
+  type FilaInscripcion,
+} from '@/features/inscripciones'
+import { QrGrande } from '@/features/qr'
 import { EsqueletoCifras } from '@/shared/components/esqueletos'
 import { EstadoBadge } from '@/shared/components/estado-badge'
 import { EstadoError } from '@/shared/components/estado-error'
@@ -106,7 +111,11 @@ export function QueSigue({ sesion }: { sesion: Sesion }) {
         evento={siguiente.evento!}
         agenda={siguiente.proxima!}
         invitado={sesion.rol === 'INVITADO'}
-        conQr={sesion.rol === 'ESTUDIANTE' && siguiente.inscripcion.estado === 'INSCRITO'}
+        pase={
+          sesion.rol === 'ESTUDIANTE' && siguiente.inscripcion.estado === 'INSCRITO'
+            ? siguiente
+            : undefined
+        }
       />
       <ClimaDeEvento evento={siguiente.evento!} />
     </div>
@@ -122,12 +131,12 @@ export function QueSigue({ sesion }: { sesion: Sesion }) {
 function Proximo({
   evento,
   agenda,
-  conQr,
+  pase,
   invitado,
 }: {
   evento: Evento
   agenda: Agenda
-  conQr: boolean
+  pase?: FilaInscripcion
   invitado: boolean
 }) {
   return (
@@ -149,13 +158,13 @@ function Proximo({
         )}
       </p>
       <div className="flex flex-wrap gap-2">
-        {conQr && (
-          <Button variant="secondary" asChild>
-            <Link to={moduloPorId('mi-qr').ruta}>
+        {pase && (
+          <QrGrande fila={pase}>
+            <Button variant="secondary">
               <QrCodeIcon data-icon="inline-start" />
               Mostrar mi QR
-            </Link>
-          </Button>
+            </Button>
+          </QrGrande>
         )}
         <Button variant="secondary" asChild>
           <Link to={rutaEvento(evento.idEvento)}>Ver detalles</Link>
