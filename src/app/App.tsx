@@ -1,9 +1,7 @@
-import { ArrowRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSesion } from '@/features/auth'
 import { UsuariosPorRol } from '@/features/usuarios'
 import { Badge } from '@/shared/ui/badge'
-import { Card, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Saludo } from './inicio/saludo'
 import { QueSigue } from './inicio/que-sigue'
 import { MODULOS, esDeSuRol } from './modulos/modulos'
@@ -28,25 +26,11 @@ export default function App() {
           {modulos.map((modulo) => (
             <li key={modulo.id}>
               <Link to={modulo.ruta} className="group block h-full rounded-xl outline-none">
-                <Card className="h-full transition-all group-hover:-translate-y-0.5 group-hover:ring-primary/40 group-hover:shadow-lg group-focus-visible:ring-2 group-focus-visible:ring-ring/50">
-                  <CardHeader className="gap-3">
-                    <div className="flex items-center justify-between">
-                      <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                        <modulo.icono className="size-5" aria-hidden />
-                      </span>
-                      {modulo.pendiente ? (
-                        <Badge variant="outline">Próximamente</Badge>
-                      ) : (
-                        <ArrowRightIcon
-                          className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                          aria-hidden
-                        />
-                      )}
-                    </div>
-                    <CardTitle>{modulo.titulo}</CardTitle>
-                    <CardDescription>{modulo.descripcion}</CardDescription>
-                  </CardHeader>
-                </Card>
+                <span className="flex h-full items-center gap-3 rounded-xl border bg-card p-3 transition-colors group-hover:bg-muted group-focus-visible:ring-2 group-focus-visible:ring-ring">
+                  <modulo.icono className="size-5 shrink-0 text-primary" aria-hidden />
+                  <span className="flex-1 text-sm font-medium">{modulo.titulo}</span>
+                  {modulo.pendiente && <Badge variant="outline">Próximamente</Badge>}
+                </span>
               </Link>
             </li>
           ))}

@@ -80,7 +80,7 @@ function TarjetaAsistencia({ evento, propia }: { evento: EventoEstudiante; propi
   const porcentaje = Math.round(evento.porcentaje)
   const perdida = !evento.cumple && evento.definitivo
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border bg-card md:flex-row">
+    <article className="flex flex-col overflow-hidden rounded-xl border bg-card md:flex-row">
       <div className="flex items-center gap-4 bg-accent/60 p-5 md:w-56 md:shrink-0 md:flex-col md:justify-center md:text-center">
         <div
           role="progressbar"

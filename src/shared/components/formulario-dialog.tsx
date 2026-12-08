@@ -40,12 +40,10 @@ export function FormularioDialog({
   const id = useId()
   return (
     <Dialog open onOpenChange={(abierto) => !abierto && alCerrar()}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl [&>button]:text-primary-foreground">
-        <DialogHeader className="-mx-4 -mt-4 rounded-t-xl bg-linear-to-br from-primary to-primary/75 p-4 pr-12 text-primary-foreground">
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
+        <DialogHeader className="-mx-4 border-b px-4 pb-3 pr-12">
           <DialogTitle>{titulo}</DialogTitle>
-          <DialogDescription className="text-primary-foreground/90">
-            {descripcion}
-          </DialogDescription>
+          <DialogDescription>{descripcion}</DialogDescription>
         </DialogHeader>
         <form id={id} noValidate onSubmit={alEnviar}>
           <FieldGroup className="gap-4">

@@ -24,7 +24,7 @@ function Pronostico({ evento }: { evento: Evento }) {
       </div>
     )
   return (
-    <p className="flex max-w-xs items-center gap-3 rounded-3xl bg-linear-to-br from-blue-700 to-sky-600 p-5 text-sm text-white">
+    <p className="flex max-w-xs items-center gap-3 rounded-xl bg-linear-to-br from-blue-700 to-sky-600 p-5 text-sm text-white">
       <CloudSunIcon className="size-8 shrink-0" aria-hidden />
       El pronóstico de este evento aún no está disponible.
     </p>

@@ -11,22 +11,20 @@ import type { ConsultaClima } from '../types/consulta-clima'
 function aspecto({ condicionClimatica, probabilidadLluvia }: ConsultaClima) {
   const condicion = condicionClimatica.toLowerCase()
   if (/torment|el[eé]ctric/.test(condicion)) {
-    return { Icono: CloudLightningIcon, fondo: 'from-slate-800 to-indigo-900' }
+    return { Icono: CloudLightningIcon, fondo: 'bg-slate-800' }
   }
   if (/llu|llov/.test(condicion) || probabilidadLluvia >= 60) {
-    return { Icono: CloudRainIcon, fondo: 'from-slate-700 to-blue-800' }
+    return { Icono: CloudRainIcon, fondo: 'bg-slate-700' }
   }
-  if (/nub/.test(condicion)) return { Icono: CloudIcon, fondo: 'from-slate-600 to-sky-700' }
-  return { Icono: SunIcon, fondo: 'from-blue-700 to-sky-600' }
+  if (/nub/.test(condicion)) return { Icono: CloudIcon, fondo: 'bg-slate-600' }
+  return { Icono: SunIcon, fondo: 'bg-primary dark:bg-blue-900' }
 }
 
 /** Pronostico al estilo de los widgets del telefono: temperatura grande sobre un fondo segun el cielo. */
 export function WidgetClima({ consulta, titulo }: { consulta: ConsultaClima; titulo: string }) {
   const { Icono, fondo } = aspecto(consulta)
   return (
-    <div
-      className={`flex w-full flex-col gap-3 rounded-3xl bg-linear-to-br p-5 text-white shadow-lg ${fondo}`}
-    >
+    <div className={`flex w-full flex-col gap-3 rounded-xl p-5 text-white ${fondo}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{titulo}</p>
@@ -35,7 +33,7 @@ export function WidgetClima({ consulta, titulo }: { consulta: ConsultaClima; tit
         <Icono className="size-12 shrink-0" aria-hidden />
       </div>
       <p className="text-sm font-medium">{consulta.condicionClimatica}</p>
-      <div className="grid gap-1 rounded-2xl bg-white/15 p-3 text-sm">
+      <div className="grid gap-1 border-t border-white/25 pt-3 text-sm">
         <span className="flex items-center gap-2">
           <DropletsIcon className="size-4" aria-hidden />
           {consulta.probabilidadLluvia} % de lluvia

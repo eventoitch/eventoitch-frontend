@@ -177,7 +177,7 @@ function Proximo({
 function Destacado(props: { etiqueta: string; titulo: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-3 rounded-xl bg-primary p-5 text-primary-foreground">
-      <p className="text-xs font-medium tracking-wide uppercase">{props.etiqueta}</p>
+      <p className="text-sm opacity-80">{props.etiqueta}</p>
       <h2 className="text-xl font-semibold text-balance">{props.titulo}</h2>
       {props.children}
     </div>
@@ -202,16 +202,15 @@ function Cifra({
       <Link
         to={ruta}
         data-alerta={alerta}
-        className="group flex h-full flex-col gap-2 rounded-xl border bg-linear-to-b from-accent/60 to-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-lg data-[alerta=true]:border-destructive/40 data-[alerta=true]:from-destructive/10"
+        className="group flex h-full flex-col gap-1 rounded-xl border bg-card p-4 transition-colors hover:bg-muted data-[alerta=true]:border-destructive"
       >
-        <Icono
-          className="size-5 text-primary group-data-[alerta=true]:text-destructive"
-          aria-hidden
-        />
-        <span className="text-4xl font-semibold text-primary tabular-nums group-data-[alerta=true]:text-destructive">
+        <span className="text-3xl font-bold tabular-nums group-data-[alerta=true]:text-destructive">
           {valor}
         </span>
-        <span className="text-sm text-muted-foreground">{texto}</span>
+        <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <Icono className="size-4 shrink-0" aria-hidden />
+          {texto}
+        </span>
       </Link>
     </li>
   )

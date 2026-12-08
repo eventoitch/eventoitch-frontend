@@ -23,7 +23,7 @@ export function PaseQr({ fila }: { fila: FilaInscripcion }) {
   return (
     <article
       aria-labelledby={idTitulo}
-      className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm md:flex-row"
+      className="flex h-full flex-col overflow-hidden rounded-xl border bg-card md:flex-row"
     >
       <Boleto
         fila={fila}

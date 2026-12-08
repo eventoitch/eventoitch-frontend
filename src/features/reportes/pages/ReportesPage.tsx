@@ -105,7 +105,7 @@ export function ReportesPage() {
               .map((reporte) => (
                 <li
                   key={reporte.id}
-                  className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none"
+                  className="flex items-center gap-3 rounded-xl border bg-card p-4 transition-all"
                 >
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <FileTextIcon className="size-5" aria-hidden />

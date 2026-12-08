@@ -90,7 +90,7 @@ function Cargando() {
   return (
     <div className="flex flex-col items-center gap-4" aria-busy="true">
       {Array.from({ length: 2 }, (_, i) => (
-        <Skeleton key={i} className="h-96 w-full max-w-xs rounded-2xl md:h-80 md:max-w-2xl" />
+        <Skeleton key={i} className="h-96 w-full max-w-xs rounded-xl md:h-80 md:max-w-2xl" />
       ))}
     </div>
   )

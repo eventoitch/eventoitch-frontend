@@ -33,7 +33,7 @@ export function EventoCard({ item, hoy }: { item: EventoCatalogo; hoy: string })
 
   return (
     <article aria-labelledby={idTitulo} className="h-full">
-      <Card className="relative h-full gap-4 pt-0 transition focus-within:ring-2 focus-within:ring-ring/50 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transform-none">
+      <Card className="relative h-full gap-4 pt-0 transition focus-within:ring-2 focus-within:ring-ring/50">
         <img
           src={imagen.src}
           alt=""

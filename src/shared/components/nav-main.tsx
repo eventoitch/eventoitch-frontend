@@ -36,7 +36,7 @@ export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: En
   return (
     <SidebarGroup>
       {/* Contraido queda invisible sobre el icono anterior: no debe atrapar sus clics. */}
-      <SidebarGroupLabel className="text-[0.7rem] tracking-wider uppercase group-data-[collapsible=icon]:pointer-events-none">
+      <SidebarGroupLabel className="group-data-[collapsible=icon]:pointer-events-none">
         {etiqueta}
       </SidebarGroupLabel>
       <SidebarMenu>

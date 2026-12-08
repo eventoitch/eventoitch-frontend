@@ -54,7 +54,7 @@ export function TarjetaClima({ programacion }: { programacion: Programacion }) {
     <article
       aria-labelledby={idTitulo}
       data-riesgo={consulta?.alertaRiesgo ?? false}
-      className="flex h-full flex-col gap-4 rounded-2xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md data-[riesgo=true]:border-destructive/50"
+      className="flex h-full flex-col gap-4 rounded-xl border bg-card p-4 transition-shadow data-[riesgo=true]:border-destructive/50"
     >
       <div className="flex min-w-0 items-start gap-4">
         <BloqueFecha fecha={fecha} />
@@ -76,7 +76,7 @@ export function TarjetaClima({ programacion }: { programacion: Programacion }) {
       {consulta ? (
         <Pronostico consulta={consulta} />
       ) : (
-        <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-3xl border border-dashed bg-accent/50 p-4 text-center text-sm text-muted-foreground">
+        <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-accent/50 p-4 text-center text-sm text-muted-foreground">
           <CloudSunIcon className="size-10 text-primary" aria-hidden />
           Aún sin pronóstico
         </div>

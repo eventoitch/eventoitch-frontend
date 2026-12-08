@@ -166,7 +166,7 @@ export function GestionEventosPage() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -299,7 +299,7 @@ function Resumen({
           type="button"
           aria-pressed={activo === estado}
           onClick={() => alElegir(estado)}
-          className="flex cursor-pointer items-center gap-3 rounded-xl border bg-card p-3 text-left shadow-sm transition-all outline-none hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-accent"
+          className="flex cursor-pointer items-center gap-3 rounded-xl border bg-card p-3 text-left transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-accent"
         >
           <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Icono className="size-5" aria-hidden />

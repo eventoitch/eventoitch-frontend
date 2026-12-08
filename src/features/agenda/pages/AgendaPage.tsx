@@ -142,7 +142,7 @@ export function AgendaPage() {
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <h2 className="font-semibold first-letter:uppercase">{fechaCompleta(fecha)}</h2>
-                <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+                <div className="overflow-hidden rounded-xl border bg-card">
                   <Table>
                     <TableBody>
                       {reservas.map((reserva) => (

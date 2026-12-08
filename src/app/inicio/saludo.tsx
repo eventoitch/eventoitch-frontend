@@ -11,17 +11,14 @@ export function Saludo({ sesion }: { sesion: Sesion }) {
   const saludo = hora < 12 ? 'Buenos días' : hora < 19 ? 'Buenas tardes' : 'Buenas noches'
 
   return (
-    <header className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary to-primary/75 p-6 text-primary-foreground sm:p-8">
-      <span aria-hidden className="absolute -top-16 -right-10 size-56 rounded-full bg-white/10" />
-      <span aria-hidden className="absolute right-24 -bottom-20 size-40 rounded-full bg-white/10" />
-      <p className="text-sm first-letter:uppercase">{HOY.format(ahora)}</p>
+    <header className="flex flex-col gap-1 border-b pb-4">
       <h1 className="sr-only">Inicio</h1>
-      <p className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+      <p className="text-2xl font-bold tracking-tight text-balance">
         {saludo}
         {nombre && `, ${nombre}`}
       </p>
-      <p className="mt-2 w-fit rounded-full bg-white/15 px-3 py-0.5 text-sm">
-        Cuenta de {tituloRol(sesion.rol)}
+      <p className="text-sm text-muted-foreground first-letter:uppercase">
+        {HOY.format(ahora)} · Cuenta de {tituloRol(sesion.rol)}
       </p>
     </header>
   )

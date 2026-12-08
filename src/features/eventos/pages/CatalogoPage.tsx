@@ -62,7 +62,7 @@ export function CatalogoPage() {
     <div className="flex flex-col gap-6 pb-16 duration-500 animate-in fade-in-0 slide-in-from-bottom-2">
       <div className="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6 in-data-[slot=sidebar-inset]:px-0 sm:in-data-[slot=sidebar-inset]:px-0 in-data-[slot=sidebar-inset]:pt-2">
         {eventos.isPending ? (
-          <Skeleton className="h-80 rounded-2xl" />
+          <Skeleton className="h-80 rounded-xl" />
         ) : (
           <Portada
             destacado={catalogo.find((item) => item.proxima)}
@@ -74,7 +74,7 @@ export function CatalogoPage() {
       </div>
 
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 in-data-[slot=sidebar-inset]:px-0 sm:in-data-[slot=sidebar-inset]:px-0">
-        <div className="rounded-2xl border bg-card p-4 shadow-sm">
+        <div className="rounded-xl border bg-card p-4">
           <div className="flex flex-col gap-3">
             <BarraFiltros filtros={filtros} alCambiar={cambiarFiltros} />
             <ChipsCategoria
