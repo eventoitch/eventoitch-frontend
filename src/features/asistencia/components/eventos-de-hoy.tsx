@@ -1,13 +1,16 @@
+import { EsqueletoLista } from '@/shared/components/esqueletos'
 import { CalendarDaysIcon, UserCheckIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { eventosDelDia, horario, hoyLocal, useEventos, type Evento } from '@/features/eventos'
+import { NombreEstudiante } from '@/features/usuarios'
 import { EstadoError } from '@/shared/components/estado-error'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
+import { Progress } from '@/shared/ui/progress'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useInscritos, useRegistrar } from '../queries/useAsistencia'
 import { RegistroDialog } from './registro-dialog'
@@ -22,7 +25,7 @@ export function EventosDeHoy() {
   if (eventos.isError) {
     return <EstadoError error={eventos.error} alReintentar={() => eventos.refetch()} />
   }
-  if (!eventos.data) return <Skeleton className="h-48 rounded-xl" aria-busy="true" />
+  if (!eventos.data) return <EsqueletoLista filas={2} />
 
   const deHoy = eventosDelDia(eventos.data, hoy)
   if (deHoy.length === 0) {
@@ -52,6 +55,7 @@ export function EventosDeHoy() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
+            <Llegadas eventoId={evento.idEvento} hoy={hoy} />
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => setRegistro(evento)}>Registrar asistencia</Button>
               <Button
@@ -67,6 +71,22 @@ export function EventosDeHoy() {
         </Card>
       ))}
       {registro && <RegistroDialog evento={registro} alCerrar={() => setRegistro(null)} />}
+    </div>
+  )
+}
+
+/** Cuantos inscritos ya tienen registro de hoy. */
+function Llegadas({ eventoId, hoy }: { eventoId: number; hoy: string }) {
+  const { data } = useInscritos(eventoId)
+  if (!data?.length) return null
+  const llegaron = data.filter((i) => i.registros.some((r) => r.fecha === hoy)).length
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-sm">
+        <span className="text-2xl font-semibold text-primary tabular-nums">{llegaron}</span> de{' '}
+        {data.length} llegaron
+      </p>
+      <Progress value={(llegaron / data.length) * 100} aria-label="Llegadas de hoy" />
     </div>
   )
 }
@@ -87,7 +107,7 @@ function InscritosDeHoy({ eventoId, hoy }: { eventoId: number; hoy: string }) {
     <ul className="flex flex-col divide-y border-t">
       {inscritos.data.map((inscrito) => (
         <li key={inscrito.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-          <span className="font-medium">Estudiante #{inscrito.estudianteId}</span>
+          <NombreEstudiante id={inscrito.estudianteId} />
           {inscrito.registros.some((r) => r.fecha === hoy) ? (
             <Badge variant="secondary">
               <UserCheckIcon />

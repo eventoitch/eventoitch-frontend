@@ -13,7 +13,11 @@ export async function obtenerEvento(id: number): Promise<Evento> {
   return eventoSchema.parse(data)
 }
 
-const categoriaSchema = z.object({ id: z.number(), nombre: z.string() })
+const categoriaSchema = z.object({
+  id: z.number(),
+  nombre: z.string(),
+  colorIdentificador: z.string().nullish(),
+})
 
 export type Categoria = z.infer<typeof categoriaSchema>
 

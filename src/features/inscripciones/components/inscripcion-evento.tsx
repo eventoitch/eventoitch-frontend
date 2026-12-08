@@ -1,4 +1,7 @@
-import { useLocation, useNavigate } from 'react-router'
+import { EstadoError } from '@/shared/components/estado-error'
+import { EstadoInscripcionBadge } from './estado-inscripcion-badge'
+import { QrCodeIcon } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { RUTAS_AUTH, useSesion, type Rol } from '@/features/auth'
 import type { DatosInscripcion } from '@/features/eventos'
@@ -15,7 +18,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/shared/ui/alert-dialog'
-import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Spinner } from '@/shared/ui/spinner'
@@ -36,12 +38,24 @@ const CONFIRMACIONES: Partial<Record<EstadoInscripcion, (titulo: string) => stri
   PENDIENTE: () => 'Tu solicitud quedó pendiente de autorización',
 }
 
+/** Lo que aporta la app sobre el pase de entrada: esta feature no conoce la de QR. */
+interface Pase {
+  alConfirmar?: (inscripcionId: number) => void
+  rutaQr?: string
+}
+
 /**
  * Accion de inscripcion del detalle de un evento. Sin sesion manda al login y regresa al evento; con
  * sesion inscribe o muestra el estado y permite cancelar. ms-inscripciones valida cupo, fechas y
  * traslapes: aqui solo se muestra su respuesta.
  */
-export function InscripcionEvento({ eventoId, titulo, abierta }: DatosInscripcion) {
+export function InscripcionEvento({
+  eventoId,
+  titulo,
+  abierta,
+  alConfirmar,
+  rutaQr,
+}: DatosInscripcion & Pase) {
   const sesion = useSesion()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -76,31 +90,51 @@ export function InscripcionEvento({ eventoId, titulo, abierta }: DatosInscripcio
       />
     )
   }
-  return <ConSesion usuarioId={sesion.usuarioId} eventoId={eventoId} titulo={titulo} />
+  const conPase = sesion.rol === 'ESTUDIANTE'
+  return (
+    <ConSesion
+      usuarioId={sesion.usuarioId}
+      eventoId={eventoId}
+      titulo={titulo}
+      alConfirmar={conPase ? alConfirmar : undefined}
+      rutaQr={conPase ? rutaQr : undefined}
+    />
+  )
 }
 
 function ConSesion({
   usuarioId,
   eventoId,
   titulo,
+  alConfirmar,
+  rutaQr,
 }: {
   usuarioId: number
   eventoId: number
   titulo: string
-}) {
+} & Pase) {
   const inscripciones = useMisInscripciones(usuarioId)
   const inscribir = useInscribirse(usuarioId)
 
   if (inscripciones.isPending) return <Skeleton className="h-10 w-full" />
+  if (inscripciones.isError) {
+    return <EstadoError error={inscripciones.error} alReintentar={() => inscripciones.refetch()} />
+  }
   const actual = inscripciones.data?.find(
     (i) => i.eventoId === eventoId && i.estado !== 'CANCELADO',
   )
-  if (actual) return <EstadoActual inscripcion={actual} usuarioId={usuarioId} titulo={titulo} />
+  if (actual) {
+    return (
+      <EstadoActual inscripcion={actual} usuarioId={usuarioId} titulo={titulo} rutaQr={rutaQr} />
+    )
+  }
 
   function inscribirme() {
     inscribir.mutate(eventoId, {
-      onSuccess: ({ estado }) =>
-        toast.success(CONFIRMACIONES[estado]?.(titulo) ?? 'Inscripción registrada'),
+      onSuccess: ({ id, estado }) => {
+        toast.success(CONFIRMACIONES[estado]?.(titulo) ?? 'Inscripción registrada')
+        if (estado === 'INSCRITO') alConfirmar?.(id)
+      },
     })
   }
 
@@ -123,10 +157,12 @@ function EstadoActual({
   inscripcion,
   usuarioId,
   titulo,
+  rutaQr,
 }: {
   inscripcion: Inscripcion
   usuarioId: number
   titulo: string
+  rutaQr?: string
 }) {
   const cancelar = useCancelarInscripcion(usuarioId)
   const estado = ESTADOS[inscripcion.estado]
@@ -135,14 +171,19 @@ function EstadoActual({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
-        <Badge
-          variant={inscripcion.estado === 'INSCRITO' ? 'default' : 'secondary'}
-          className="w-fit"
-        >
-          {estado.etiqueta}
-        </Badge>
+        <span className="w-fit">
+          <EstadoInscripcionBadge estado={inscripcion.estado} />
+        </span>
         <p className="text-sm text-muted-foreground">{estado.detalle}</p>
       </div>
+      {rutaQr && inscripcion.estado === 'INSCRITO' && (
+        <Button size="lg" className="w-full" asChild>
+          <Link to={rutaQr}>
+            <QrCodeIcon data-icon="inline-start" />
+            Ver mi código QR
+          </Link>
+        </Button>
+      )}
       {cancelar.isError && (
         <Alert variant="destructive">
           <AlertDescription>{leerErrorApi(cancelar.error).mensaje}</AlertDescription>

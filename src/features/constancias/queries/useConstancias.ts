@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { constanciasDe, descargarPdf, solicitarConstancia } from '../api/constanciasApi'
-import { guardarArchivo } from '../lib/archivo'
+import { guardarArchivo } from '@/shared/lib/archivo'
 import type { Constancia } from '../types/constancia'
 
 const claveDe = (usuarioId: number | undefined) => ['constancias', 'usuario', usuarioId] as const

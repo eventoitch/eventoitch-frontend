@@ -1,3 +1,5 @@
+import { CalendarDaysIcon, TicketIcon } from 'lucide-react'
+import { SeccionFormulario } from '@/shared/components/seccion-formulario'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, type Control, type FieldValues } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -65,29 +67,33 @@ export function EventoNuevoDialog({ alCerrar }: { alCerrar: () => void }) {
       alEnviar={enviar}
       alCerrar={alCerrar}
     >
-      <CamposDatos control={form.control} />
-      <Controller
-        name="esAlAireLibre"
-        control={form.control}
-        render={({ field }) => (
-          <Field orientation="horizontal">
-            <Switch id={field.name} checked={field.value} onCheckedChange={field.onChange} />
-            <FieldLabel htmlFor={field.name}>Es al aire libre</FieldLabel>
-          </Field>
-        )}
-      />
-      {esAdmin && (
-        <CampoTexto
+      <SeccionFormulario titulo="Datos del evento" icono={TicketIcon}>
+        <CamposDatos control={form.control} />
+        <Controller
+          name="esAlAireLibre"
           control={form.control}
-          name="organizadorId"
-          etiqueta="Id del organizador (opcional)"
-          inputMode="numeric"
-          ayuda="Vacío: el evento queda a tu nombre."
-          opcional
+          render={({ field }) => (
+            <Field orientation="horizontal">
+              <Switch id={field.name} checked={field.value} onCheckedChange={field.onChange} />
+              <FieldLabel htmlFor={field.name}>Es al aire libre</FieldLabel>
+            </Field>
+          )}
         />
-      )}
-      <CampoEspacio control={form.control} />
-      <CamposHorario control={form.control} />
+        {esAdmin && (
+          <CampoTexto
+            control={form.control}
+            name="organizadorId"
+            etiqueta="Id del organizador (opcional)"
+            inputMode="numeric"
+            ayuda="Vacío: el evento queda a tu nombre."
+            opcional
+          />
+        )}
+      </SeccionFormulario>
+      <SeccionFormulario titulo="Fecha y lugar" icono={CalendarDaysIcon}>
+        <CampoEspacio control={form.control} />
+        <CamposHorario control={form.control} />
+      </SeccionFormulario>
       <FieldDescription>{NOTA_OBLIGATORIOS}</FieldDescription>
     </FormularioDialog>
   )

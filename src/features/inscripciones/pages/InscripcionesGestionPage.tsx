@@ -2,6 +2,8 @@ import { MoreHorizontalIcon, UsersIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useEventos, type Evento } from '@/features/eventos'
+import { NombreEstudiante } from '@/features/usuarios'
+import { EsqueletoTabla } from '@/shared/components/esqueletos'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import {
@@ -14,7 +16,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/ui/alert-dialog'
-import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import {
   DropdownMenu,
@@ -25,10 +26,10 @@ import {
 } from '@/shared/ui/dropdown-menu'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
-import { Skeleton } from '@/shared/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
+import { Progress } from '@/shared/ui/progress'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
-import { NombreEstudiante } from '../components/nombre-estudiante'
+import { EstadoInscripcionBadge } from '../components/estado-inscripcion-badge'
 import { ESTADOS } from '../lib/estados'
 import {
   contarPorEstado,
@@ -40,21 +41,17 @@ import {
   useCambiarEstado,
   useCancelarDeEvento,
   useInscripcionesDeEvento,
+  useResolverSolicitud,
 } from '../queries/useInscripcionesEvento'
-import type { EstadoInscripcion, Inscripcion } from '../types/inscripcion'
+import type { Inscripcion } from '../types/inscripcion'
 
 const FILTROS: { valor: FiltroEstado; etiqueta: string }[] = [
   { valor: 'TODOS', etiqueta: 'Todas' },
+  { valor: 'PENDIENTE', etiqueta: 'Pendientes' },
   { valor: 'INSCRITO', etiqueta: 'Inscritos' },
   { valor: 'EN_LISTA_ESPERA', etiqueta: 'Lista de espera' },
   { valor: 'CANCELADO', etiqueta: 'Canceladas' },
 ]
-
-const VARIANTES: Partial<Record<EstadoInscripcion, 'default' | 'secondary' | 'outline'>> = {
-  INSCRITO: 'default',
-  EN_LISTA_ESPERA: 'secondary',
-  PENDIENTE: 'secondary',
-}
 
 /**
  * Inscritos por evento para organizadores y administradores (ms-inscripciones): elegir el evento,
@@ -77,7 +74,7 @@ export function InscripcionesGestionPage() {
       </Alert>
     )
   }
-  if (!eventos.data) return <Skeleton className="h-72 rounded-xl" aria-busy="true" />
+  if (!eventos.data) return <EsqueletoTabla />
 
   const ordenados = [...eventos.data].sort((a, b) => a.titulo.localeCompare(b.titulo, 'es'))
   const evento = ordenados.find((e) => e.idEvento === eventoId)
@@ -117,6 +114,7 @@ function InscritosDelEvento({ evento }: { evento: Evento }) {
   const inscripciones = useInscripcionesDeEvento(evento.idEvento)
   const cambiar = useCambiarEstado(evento.idEvento)
   const cancelar = useCancelarDeEvento(evento.idEvento)
+  const resolver = useResolverSolicitud(evento.idEvento)
   const [filtro, setFiltro] = useState<FiltroEstado>('TODOS')
   const [paraCancelar, setParaCancelar] = useState<Inscripcion | null>(null)
 
@@ -125,6 +123,17 @@ function InscritosDelEvento({ evento }: { evento: Evento }) {
       { id: inscripcion.id, estado },
       {
         onSuccess: () => toast.success(`La inscripción quedó como ${ESTADOS[estado].etiqueta}`),
+        onError: (e) => toast.error(leerErrorApi(e).mensaje),
+      },
+    )
+  }
+
+  function decidir(inscripcion: Inscripcion, decision: 'autorizar' | 'rechazar') {
+    resolver.mutate(
+      { id: inscripcion.id, decision },
+      {
+        onSuccess: () =>
+          toast.success(decision === 'autorizar' ? 'Solicitud autorizada' : 'Solicitud rechazada'),
         onError: (e) => toast.error(leerErrorApi(e).mensaje),
       },
     )
@@ -150,7 +159,7 @@ function InscritosDelEvento({ evento }: { evento: Evento }) {
       </Alert>
     )
   }
-  if (!inscripciones.data) return <Skeleton className="h-72 rounded-xl" aria-busy="true" />
+  if (!inscripciones.data) return <EsqueletoTabla />
 
   const conteo = contarPorEstado(inscripciones.data)
   const visibles = filtrarPorEstado(inscripciones.data, filtro)
@@ -176,6 +185,13 @@ function InscritosDelEvento({ evento }: { evento: Evento }) {
           {conteo.EN_LISTA_ESPERA ?? 0} en lista de espera
         </p>
       </div>
+
+      {evento.cupoMaximo ? (
+        <Progress
+          value={Math.min(100, ((conteo.INSCRITO ?? 0) / evento.cupoMaximo) * 100)}
+          aria-label="Cupo ocupado"
+        />
+      ) : null}
 
       {visibles.length === 0 ? (
         <Empty className="border">
@@ -216,16 +232,34 @@ function InscritosDelEvento({ evento }: { evento: Evento }) {
                     {fechaInscripcion(inscripcion.fechaInscripcion)}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={VARIANTES[inscripcion.estado] ?? 'outline'}>
-                      {ESTADOS[inscripcion.estado].etiqueta}
-                    </Badge>
+                    <EstadoInscripcionBadge estado={inscripcion.estado} />
                   </TableCell>
                   <TableCell>
-                    <Acciones
-                      inscripcion={inscripcion}
-                      alMover={(estado) => moverA(inscripcion, estado)}
-                      alCancelar={() => setParaCancelar(inscripcion)}
-                    />
+                    {inscripcion.estado === 'PENDIENTE' ? (
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          size="sm"
+                          disabled={resolver.isPending}
+                          onClick={() => decidir(inscripcion, 'autorizar')}
+                        >
+                          Autorizar
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={resolver.isPending}
+                          onClick={() => decidir(inscripcion, 'rechazar')}
+                        >
+                          Rechazar
+                        </Button>
+                      </div>
+                    ) : (
+                      <Acciones
+                        inscripcion={inscripcion}
+                        alMover={(estado) => moverA(inscripcion, estado)}
+                        alCancelar={() => setParaCancelar(inscripcion)}
+                      />
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

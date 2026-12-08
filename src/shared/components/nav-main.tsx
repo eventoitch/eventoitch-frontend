@@ -10,6 +10,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from '@/shared/ui/sidebar'
 
 export interface EntradaNav {
@@ -31,9 +32,13 @@ export interface EntradaNav {
  */
 export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: EntradaNav[] }) {
   const { pathname } = useLocation()
+  const { setOpenMobile } = useSidebar()
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>{etiqueta}</SidebarGroupLabel>
+      {/* Contraido queda invisible sobre el icono anterior: no debe atrapar sus clics. */}
+      <SidebarGroupLabel className="group-data-[collapsible=icon]:pointer-events-none">
+        {etiqueta}
+      </SidebarGroupLabel>
       <SidebarMenu>
         {entradas.map((entrada) =>
           entrada.subentradas ? (
@@ -45,9 +50,9 @@ export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: En
                 isActive={pathname === entrada.ruta}
                 tooltip={entrada.ayuda ?? entrada.titulo}
                 data-deOtroRol={entrada.deOtroRol}
-                className="data-[deOtroRol=true]:text-muted-foreground"
+                className="h-9 transition-colors data-active:bg-sidebar-primary data-active:text-sidebar-primary-foreground data-active:shadow-sm data-[deOtroRol=true]:opacity-60"
               >
-                <NavLink to={entrada.ruta} end>
+                <NavLink to={entrada.ruta} end onClick={() => setOpenMobile(false)}>
                   <entrada.icono />
                   <span>{entrada.titulo}</span>
                   {entrada.deOtroRol && (
@@ -67,6 +72,7 @@ export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: En
 }
 
 function Grupo({ entrada, pathname }: { entrada: EntradaNav; pathname: string }) {
+  const { setOpenMobile } = useSidebar()
   const subentradas = entrada.subentradas ?? []
   return (
     <Collapsible
@@ -87,7 +93,7 @@ function Grupo({ entrada, pathname }: { entrada: EntradaNav; pathname: string })
             {subentradas.map((sub) => (
               <SidebarMenuSubItem key={sub.ruta}>
                 <SidebarMenuSubButton asChild isActive={pathname === sub.ruta}>
-                  <NavLink to={sub.ruta} end>
+                  <NavLink to={sub.ruta} end onClick={() => setOpenMobile(false)}>
                     <span>{sub.titulo}</span>
                   </NavLink>
                 </SidebarMenuSubButton>

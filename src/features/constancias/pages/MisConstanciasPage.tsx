@@ -1,3 +1,4 @@
+import { EsqueletoLista } from '@/shared/components/esqueletos'
 import { DownloadIcon, FileBadgeIcon } from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router'
@@ -5,6 +6,7 @@ import { toast } from 'sonner'
 import { useSesion } from '@/features/auth'
 import { useEventos, type Evento } from '@/features/eventos'
 import { useMisInscripciones } from '@/features/inscripciones'
+import { TarjetaBoleto } from '@/shared/components/tarjeta-boleto'
 import { RUTAS_APP } from '@/shared/config/rutas'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -18,7 +20,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/shared/ui/empty'
-import { Skeleton } from '@/shared/ui/skeleton'
 import { Spinner } from '@/shared/ui/spinner'
 import { eventosParaSolicitar, fechaEmision, porcentaje, TIPOS } from '../lib/constancias'
 import {
@@ -76,7 +77,7 @@ export function MisConstanciasPage() {
               Pide tu constancia; se emite si cumples el porcentaje de asistencia del evento.
             </p>
           </div>
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-3 xl:grid-cols-2">
             {porSolicitar.map((evento) => (
               <li key={evento.idEvento}>
                 <PorSolicitar evento={evento} usuarioId={usuarioId} />
@@ -90,7 +91,7 @@ export function MisConstanciasPage() {
           Tus constancias
         </h2>
         {constancias.data.length > 0 ? (
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-3 xl:grid-cols-2">
             {constancias.data.map((constancia) => (
               <li key={constancia.id}>
                 <Emitida
@@ -157,13 +158,10 @@ function Emitida({ constancia, titulo }: { constancia: Constancia; titulo: strin
   }
 
   return (
-    <article
+    <TarjetaBoleto
       aria-labelledby={idTitulo}
-      className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center"
+      talon={<FileBadgeIcon className="size-8 text-primary" aria-hidden />}
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
-        <FileBadgeIcon className="size-5" aria-hidden />
-      </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h3 id={idTitulo} className="truncate font-medium">
           {titulo}
@@ -186,7 +184,7 @@ function Emitida({ constancia, titulo }: { constancia: Constancia; titulo: strin
         )}
         Descargar PDF
       </Button>
-    </article>
+    </TarjetaBoleto>
   )
 }
 
@@ -212,12 +210,5 @@ function SinConstancias() {
 }
 
 function Cargando() {
-  return (
-    <div className="flex flex-col gap-3" aria-busy="true">
-      <Skeleton className="h-7 w-48" />
-      {Array.from({ length: 2 }, (_, i) => (
-        <Skeleton key={i} className="h-20 rounded-xl" />
-      ))}
-    </div>
-  )
+  return <EsqueletoLista filas={2} />
 }

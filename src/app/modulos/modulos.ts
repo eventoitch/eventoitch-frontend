@@ -29,7 +29,7 @@ export interface Modulo {
   grupo: Grupo
   icono: LucideIcon
   ruta: string
-  /** Roles que pueden abrirlo. Los demas lo ven en el menu con candado. */
+  /** Roles que pueden abrirlo; solo ellos lo ven en el menu. */
   roles: readonly Rol[]
   /** Que falta para tener la pantalla; si hay valor, la ruta muestra "En construccion". */
   pendiente?: string
@@ -107,8 +107,7 @@ export const MODULOS: readonly Modulo[] = [
     grupo: 'Mi actividad',
     icono: BellIcon,
     ruta: '/panel/notificaciones',
-    roles: [...PARTICIPANTES, 'ORGANIZADOR'],
-    pendiente: 'Falta el servicio de notificaciones.',
+    roles: [...PARTICIPANTES, 'ORGANIZADOR', 'ADMINISTRADOR'],
   },
   {
     id: 'gestion-eventos',
@@ -154,7 +153,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: FileTextIcon,
     ruta: '/panel/reportes',
     roles: GESTION,
-    pendiente: 'Faltan definir los reportes y el servicio de reportes.',
   },
   {
     id: 'clima',
@@ -182,7 +180,6 @@ export const MODULOS: readonly Modulo[] = [
     icono: DoorOpenIcon,
     ruta: '/panel/lugares',
     roles: ['ADMINISTRADOR'],
-    pendiente: 'Falta el servicio de espacios en el gateway.',
   },
   {
     id: 'categorias',
@@ -211,22 +208,14 @@ export function rolesLegibles(roles: readonly Rol[]) {
   return nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]
 }
 
-/**
- * Menu lateral del rol: todos los modulos, agrupados. Los de otro rol llevan candado y dicen para
- * quien son; se abren igual, con un aviso (el backend sigue validando cada accion).
- */
+/** Menu lateral: solo los modulos del rol, agrupados; los grupos vacios no se muestran. */
 export function entradasDelMenu(rol: Rol): { grupo: Grupo; entradas: EntradaNav[] }[] {
   return GRUPOS.map((grupo) => ({
     grupo,
-    entradas: MODULOS.filter((m) => m.grupo === grupo).map((m) => {
-      const deOtroRol = !esDeSuRol(rol, m)
-      return {
-        titulo: m.titulo,
-        ruta: m.ruta,
-        icono: m.icono,
-        deOtroRol,
-        ayuda: deOtroRol ? `Para ${rolesLegibles(m.roles)}` : undefined,
-      }
-    }),
-  }))
+    entradas: MODULOS.filter((m) => m.grupo === grupo && esDeSuRol(rol, m)).map((m) => ({
+      titulo: m.titulo,
+      ruta: m.ruta,
+      icono: m.icono,
+    })),
+  })).filter((g) => g.entradas.length > 0)
 }

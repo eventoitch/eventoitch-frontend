@@ -40,13 +40,15 @@ interface EventoDetallePageProps {
    * no dependa de inscripciones: inscripciones si usa eventos ("Mis inscripciones").
    */
   accionInscripcion?: (datos: DatosInscripcion) => ReactNode
+  /** Contenido de otra feature bajo la inscripcion, por ejemplo el clima. */
+  complemento?: (evento: Evento) => ReactNode
 }
 
 /**
  * Detalle publico de un evento (/eventos/:id): descripcion, todas sus fechas y lugares, y la tarjeta
  * de inscripcion. Se ve con o sin sesion; inscribirse pide iniciar sesion y regresa aqui.
  */
-export function EventoDetallePage({ accionInscripcion }: EventoDetallePageProps) {
+export function EventoDetallePage({ accionInscripcion, complemento }: EventoDetallePageProps) {
   const id = Number(useParams().id)
   const evento = useEvento(id)
 
@@ -68,10 +70,16 @@ export function EventoDetallePage({ accionInscripcion }: EventoDetallePageProps)
       </div>
     )
   }
-  return <Detalle evento={evento.data} accionInscripcion={accionInscripcion} />
+  return (
+    <Detalle evento={evento.data} accionInscripcion={accionInscripcion} complemento={complemento} />
+  )
 }
 
-function Detalle({ evento, accionInscripcion }: { evento: Evento } & EventoDetallePageProps) {
+function Detalle({
+  evento,
+  accionInscripcion,
+  complemento,
+}: { evento: Evento } & EventoDetallePageProps) {
   const hoy = hoyLocal()
   const [item] = armarCatalogo([evento], hoy)
   const proxima = item?.proxima ?? null
@@ -178,6 +186,7 @@ function Detalle({ evento, accionInscripcion }: { evento: Evento } & EventoDetal
                 )}
               </CardContent>
             </Card>
+            <div className="mt-4">{complemento?.(evento)}</div>
           </section>
         </aside>
       </div>

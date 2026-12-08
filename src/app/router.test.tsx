@@ -118,7 +118,7 @@ describe('router', () => {
     eventos.restore()
   })
 
-  it('con sesion, "/" muestra el catalogo con el acceso al panel', async () => {
+  it('con sesion, "/" muestra el catalogo sin perder el menu', async () => {
     const eventos = new MockAdapter(http)
     eventos.onGet('/eventos/buscar').reply(200, [])
     tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
@@ -127,7 +127,7 @@ describe('router', () => {
     expect(
       await screen.findByRole('heading', { name: 'Encuentra tu próximo evento' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Ir a mi panel' })).toHaveAttribute('href', '/panel')
+    expect(screen.getByRole('navigation', { name: 'breadcrumb' })).toHaveTextContent('Eventos')
     expect(screen.queryByRole('link', { name: 'Iniciar sesión' })).not.toBeInTheDocument()
     eventos.restore()
   })
@@ -150,17 +150,14 @@ describe('router', () => {
     eventos.restore()
   })
 
-  it('el menu muestra todos los modulos y marca con candado los de otro rol', async () => {
+  it('el menu solo muestra los modulos del rol', async () => {
     tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
     abrir('/panel')
 
     expect(await screen.findByText('Mi actividad')).toBeInTheDocument()
-    expect(screen.getByText('Administración')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Agenda, de otro rol' })).toHaveAttribute(
-      'href',
-      '/panel/agenda',
-    )
-    expect(screen.getByRole('link', { name: 'Mis inscripciones' })).toBeInTheDocument()
+    expect(screen.queryByText('Administración')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Agenda/ })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Mis inscripciones' })[0]).toBeInTheDocument()
   })
 
   it('un modulo de otro rol se abre con un aviso de para quien es', async () => {
@@ -180,14 +177,5 @@ describe('router', () => {
       'Usuarios y roles',
     )
     usuarios.restore()
-  })
-
-  it('un modulo permitido que aun no tiene pantalla dice que esta en construccion', async () => {
-    tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
-    abrir('/panel/notificaciones')
-
-    expect(await screen.findByRole('heading', { name: 'Notificaciones' })).toBeInTheDocument()
-    expect(screen.getByText('En construcción')).toBeInTheDocument()
-    expect(screen.getByText('Falta el servicio de notificaciones.')).toBeInTheDocument()
   })
 })

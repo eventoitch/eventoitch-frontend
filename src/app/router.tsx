@@ -13,21 +13,22 @@ import {
 } from '@/features/auth'
 import { CategoriasAdminPage } from '@/features/categorias'
 import { MisConstanciasPage } from '@/features/constancias'
-import { AlertaClimaPage } from '@/features/clima'
+import { LugaresPage } from '@/features/espacios'
+import { AlertaClimaPage, ClimaDeEvento } from '@/features/clima'
 import { CatalogoPage, EventoDetallePage, GestionEventosPage } from '@/features/eventos'
-import {
-  InscripcionEvento,
-  InscripcionesGestionPage,
-  MisInscripcionesPage,
-} from '@/features/inscripciones'
+import { InscripcionesGestionPage, MisInscripcionesPage } from '@/features/inscripciones'
+import { NotificacionesPage } from '@/features/notificaciones'
 import { MiCodigoQrPage } from '@/features/qr'
+import { InscripcionConQr } from './inscripcion-con-qr'
+import { ReportesPage } from '@/features/reportes'
 import { UsuariosAdminPage } from '@/features/usuarios'
 import { RUTAS_APP } from '@/shared/config/rutas'
 import App from './App'
 import { AppLayout, type HandleRuta } from './layout/app-layout'
-import { PublicLayout } from './layout/public-layout'
+import { CatalogoLayout } from './layout/catalogo-layout'
 import { MODULOS } from './modulos/modulos'
 import { PantallaModulo } from './modulos/pantalla-modulo'
+import { PaginaError } from './pagina-error'
 
 /** Pantallas ya construidas de los modulos del panel; las demas muestran "En construccion". */
 const PANTALLAS: Partial<Record<string, ReactNode>> = {
@@ -42,13 +43,20 @@ const PANTALLAS: Partial<Record<string, ReactNode>> = {
   categorias: <CategoriasAdminPage />,
   clima: <AlertaClimaPage />,
   'mi-qr': <MiCodigoQrPage />,
+  reportes: <ReportesPage />,
+  lugares: <LugaresPage />,
+  notificaciones: <NotificacionesPage />,
 }
 
 /** Una ruta por modulo del panel (Inicio y Eventos tienen la suya), con su titulo en el breadcrumb. */
 function rutasDeModulos(): RouteObject[] {
   return MODULOS.filter((m) => m.ruta.startsWith(`${RUTAS_APP.panel}/`)).map((modulo) => ({
     path: modulo.ruta,
-    element: <PantallaModulo modulo={modulo}>{PANTALLAS[modulo.id]}</PantallaModulo>,
+    element: (
+      <PantallaModulo key={modulo.id} modulo={modulo}>
+        {PANTALLAS[modulo.id]}
+      </PantallaModulo>
+    ),
     handle: { titulo: modulo.titulo } satisfies HandleRuta,
   }))
 }
@@ -65,15 +73,24 @@ export const rutas: RouteObject[] = [
       return null
     },
     HydrateFallback: CargandoSesion,
+    errorElement: <PaginaError />,
     children: [
       {
-        element: <PublicLayout />,
+        element: <CatalogoLayout />,
         children: [
-          { path: RUTAS_APP.catalogo, element: <CatalogoPage /> },
+          {
+            path: RUTAS_APP.catalogo,
+            element: <CatalogoPage />,
+            handle: { titulo: 'Eventos' } satisfies HandleRuta,
+          },
           {
             path: RUTAS_APP.evento,
+            handle: { titulo: 'Detalle del evento' } satisfies HandleRuta,
             element: (
-              <EventoDetallePage accionInscripcion={(datos) => <InscripcionEvento {...datos} />} />
+              <EventoDetallePage
+                accionInscripcion={(datos) => <InscripcionConQr {...datos} />}
+                complemento={(evento) => <ClimaDeEvento evento={evento} />}
+              />
             ),
           },
         ],
@@ -81,6 +98,7 @@ export const rutas: RouteObject[] = [
       { path: RUTAS_AUTH.login, element: <LoginPage /> },
       { path: RUTAS_AUTH.registro, element: <RegistroPage /> },
       { path: RUTAS_AUTH.sinPermiso, element: <SinPermisoPage /> },
+      { path: '*', element: <PaginaError /> },
       {
         element: <RutaPrivada />,
         children: [

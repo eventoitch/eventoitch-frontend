@@ -3,6 +3,7 @@ import {
   cambiarEstado,
   cancelarInscripcion,
   inscripcionesDeEvento,
+  resolverSolicitud,
   type EstadoEditable,
 } from '../api/inscripcionesApi'
 
@@ -38,4 +39,13 @@ export function useCambiarEstado(eventoId: number) {
 export function useCancelarDeEvento(eventoId: number) {
   const recargar = useRecargar(eventoId)
   return useMutation({ mutationFn: cancelarInscripcion, onSuccess: recargar })
+}
+
+export function useResolverSolicitud(eventoId: number) {
+  const recargar = useRecargar(eventoId)
+  return useMutation({
+    mutationFn: ({ id, decision }: { id: number; decision: 'autorizar' | 'rechazar' }) =>
+      resolverSolicitud(id, decision),
+    onSuccess: recargar,
+  })
 }

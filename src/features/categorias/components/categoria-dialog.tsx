@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch, type Control } from 'react-hook-form'
 import { toast } from 'sonner'
 import { EtiquetaCampo } from '@/shared/components/etiqueta-campo'
 import { leerErrorApi } from '@/shared/lib/errorApi'
@@ -112,6 +112,24 @@ interface FormularioProps {
   guardar: (datos: CategoriaForm, marcarErrores: (error: unknown) => void) => void
 }
 
+/** Como se vera la etiqueta de la categoria. */
+function VistaPrevia({ control }: { control: Control<CategoriaForm> }) {
+  const { nombre, colorIdentificador } = useWatch({ control })
+  return (
+    <p className="flex items-center gap-2 text-sm text-muted-foreground">
+      Vista previa:
+      <span className="flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-foreground">
+        <span
+          aria-hidden
+          className="size-2.5 rounded-full"
+          style={{ backgroundColor: colorIdentificador }}
+        />
+        {nombre || 'Categoría'}
+      </span>
+    </p>
+  )
+}
+
 function Formulario({ valores, boton, error, enviando, guardar }: FormularioProps) {
   const form = useForm<CategoriaForm>({
     resolver: zodResolver(categoriaFormSchema),
@@ -154,6 +172,7 @@ function Formulario({ valores, boton, error, enviando, guardar }: FormularioProp
               </Field>
             )}
           />
+          <VistaPrevia control={form.control} />
           <Controller
             name="descripcion"
             control={form.control}

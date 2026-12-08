@@ -1,5 +1,5 @@
-import { useUsuario } from '@/features/usuarios'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { useUsuario } from '../queries/useUsuario'
 
 /**
  * Nombre y numero de control de quien se inscribio. ms-inscripciones solo guarda el id; el nombre se

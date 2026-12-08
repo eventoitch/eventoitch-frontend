@@ -1,4 +1,4 @@
-import { DropletsIcon, MapPinIcon, ThermometerIcon, WindIcon } from 'lucide-react'
+import { CloudSunIcon, MapPinIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 import { toast } from 'sonner'
 import { BloqueFecha, horario } from '@/features/eventos'
@@ -6,6 +6,7 @@ import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Spinner } from '@/shared/ui/spinner'
+import { WidgetClima } from './widget-clima'
 import { DecisionDialog } from './decision-dialog'
 import type { Programacion } from '../lib/programaciones'
 import { useConsultarClima, useUltimaConsulta } from '../queries/useClima'
@@ -33,7 +34,9 @@ export function TarjetaClima({ programacion }: { programacion: Programacion }) {
   const consultar = useConsultarClima()
   const consulta = esDe(ultima.data, programacion)
   const [decidiendo, setDecidiendo] = useState(false)
-  const pideDecision = evento.estado === 'EN_RIESGO' || Boolean(consulta?.alertaRiesgo)
+  const pideDecision =
+    evento.estado === 'EN_RIESGO' ||
+    (Boolean(consulta?.alertaRiesgo) && evento.estado !== 'MANTENIDO')
 
   const pedirPronostico = () =>
     consultar.mutate(
@@ -51,12 +54,12 @@ export function TarjetaClima({ programacion }: { programacion: Programacion }) {
     <article
       aria-labelledby={idTitulo}
       data-riesgo={consulta?.alertaRiesgo ?? false}
-      className="flex flex-col gap-4 rounded-xl border bg-card p-4 data-[riesgo=true]:border-destructive/50 sm:flex-row sm:items-start"
+      className="flex h-full flex-col gap-4 rounded-xl border bg-card p-4 transition-shadow data-[riesgo=true]:border-destructive/50"
     >
-      <div className="flex min-w-0 flex-1 items-start gap-4">
+      <div className="flex min-w-0 items-start gap-4">
         <BloqueFecha fecha={fecha} />
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 id={idTitulo} className="truncate font-medium">
+          <h3 id={idTitulo} className="line-clamp-1 font-medium">
             {evento.titulo}
           </h3>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
@@ -68,10 +71,17 @@ export function TarjetaClima({ programacion }: { programacion: Programacion }) {
               </span>
             )}
           </p>
-          {consulta && <Pronostico consulta={consulta} />}
         </div>
       </div>
-      <div className="flex flex-wrap gap-2 self-start">
+      {consulta ? (
+        <Pronostico consulta={consulta} />
+      ) : (
+        <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-accent/50 p-4 text-center text-sm text-muted-foreground">
+          <CloudSunIcon className="size-10 text-primary" aria-hidden />
+          Aún sin pronóstico
+        </div>
+      )}
+      <div className="mt-auto flex flex-wrap justify-end gap-2">
         {pideDecision && (
           <Button size="sm" onClick={() => setDecidiendo(true)}>
             Decidir
@@ -94,24 +104,11 @@ export function TarjetaClima({ programacion }: { programacion: Programacion }) {
 
 function Pronostico({ consulta }: { consulta: ConsultaClima }) {
   return (
-    <div className="mt-2 flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <Badge variant={consulta.alertaRiesgo ? 'destructive' : 'secondary'}>
-          {consulta.alertaRiesgo ? 'En riesgo' : 'Sin riesgo'}
-        </Badge>
-        <span className="flex items-center gap-1">
-          <ThermometerIcon className="size-4 text-muted-foreground" aria-hidden />
-          {consulta.condicionClimatica}, {Math.round(consulta.temperatura)} °C
-        </span>
-        <span className="flex items-center gap-1">
-          <DropletsIcon className="size-4 text-muted-foreground" aria-hidden />
-          {consulta.probabilidadLluvia} % de lluvia
-        </span>
-        <span className="flex items-center gap-1">
-          <WindIcon className="size-4 text-muted-foreground" aria-hidden />
-          Viento de {Math.round(consulta.velocidadViento)} km/h
-        </span>
-      </div>
+    <div className="flex flex-col gap-2">
+      <Badge variant={consulta.alertaRiesgo ? 'destructive' : 'secondary'}>
+        {consulta.alertaRiesgo ? 'En riesgo' : 'Sin riesgo'}
+      </Badge>
+      <WidgetClima consulta={consulta} titulo="Pronóstico" />
       {consulta.motivosRiesgo.length > 0 && (
         <ul className="list-disc pl-5 text-sm text-destructive">
           {consulta.motivosRiesgo.map((motivo) => (
