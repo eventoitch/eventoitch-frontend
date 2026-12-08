@@ -9,7 +9,7 @@ import {
 import { useId } from 'react'
 import { Link } from 'react-router'
 import { useSesion } from '@/features/auth'
-import { BloqueFecha, horario, hoyLocal, useEventos } from '@/features/eventos'
+import { horario, hoyLocal, partesFecha, useEventos } from '@/features/eventos'
 import { RUTAS_APP, rutaEvento } from '@/shared/config/rutas'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -24,7 +24,7 @@ import {
 } from '@/shared/ui/empty'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 import { EstadoBadge } from '@/shared/components/estado-badge'
-import { TarjetaBoleto } from '@/shared/components/tarjeta-boleto'
+import { BoletoFeria } from '../components/boleto-feria'
 import { EstadoInscripcionBadge } from '../components/estado-inscripcion-badge'
 import { ESTADOS } from '../lib/estados'
 import { clasificarInscripciones, type FilaInscripcion } from '../lib/mis-inscripciones'
@@ -110,13 +110,20 @@ function Fila({ fila }: { fila: FilaInscripcion }) {
   const fecha = proxima?.fechaInicio ?? evento?.agendas?.[0]?.fechaInicio
 
   return (
-    <TarjetaBoleto
+    <BoletoFeria
       aria-labelledby={idTitulo}
+      numero={inscripcion.id}
       talon={
         fecha ? (
-          <BloqueFecha fecha={fecha} resaltar={motivo === null} />
+          <>
+            <span className="text-sm font-medium">{partesFecha(fecha).diaSemana}</span>
+            <span className="text-4xl leading-none font-bold tabular-nums">
+              {partesFecha(fecha).dia}
+            </span>
+            <span className="text-sm">{partesFecha(fecha).mes}</span>
+          </>
         ) : (
-          <CalendarClockIcon className="size-6 text-muted-foreground" aria-hidden />
+          <CalendarClockIcon className="size-6" aria-hidden />
         )
       }
     >
@@ -157,7 +164,7 @@ function Fila({ fila }: { fila: FilaInscripcion }) {
           </Button>
         )}
       </div>
-    </TarjetaBoleto>
+    </BoletoFeria>
   )
 }
 

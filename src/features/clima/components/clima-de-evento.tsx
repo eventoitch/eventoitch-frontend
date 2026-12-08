@@ -19,12 +19,12 @@ function Pronostico({ evento }: { evento: Evento }) {
   if (isPending || isError || !fecha) return null
   if (data?.fechaEvento === fecha)
     return (
-      <div className="w-full max-w-xs">
+      <div className="w-full sm:max-w-xs">
         <WidgetClima consulta={data} titulo={evento.titulo} />
       </div>
     )
   return (
-    <p className="flex max-w-xs items-center gap-3 rounded-xl bg-linear-to-br from-blue-700 to-sky-600 p-5 text-sm text-white">
+    <p className="flex items-center gap-3 rounded-xl bg-primary sm:max-w-xs p-5 text-sm text-primary-foreground">
       <CloudSunIcon className="size-8 shrink-0" aria-hidden />
       El pronóstico de este evento aún no está disponible.
     </p>

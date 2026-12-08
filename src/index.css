@@ -214,3 +214,34 @@ html[data-transicion-panel='atras']::view-transition-new(panel-auth) {
 [data-slot='table-row'] {
   transition: background-color 150ms ease;
 }
+
+/* Iconos animados del clima (ver IconoClima). */
+@keyframes flotar {
+  50% {
+    transform: translateX(3px);
+  }
+}
+@keyframes llover {
+  from {
+    transform: translateY(-3px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes destello {
+  0%,
+  45%,
+  55%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}

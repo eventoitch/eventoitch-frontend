@@ -2,14 +2,14 @@ import { EsqueletoTabla } from '@/shared/components/esqueletos'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useSesion } from '@/features/auth'
-import { fechaCompleta, useEventos } from '@/features/eventos'
+import { fechaCompleta, hoyLocal, proximaDe, useEventos, type Evento } from '@/features/eventos'
 import { NombreEstudiante } from '@/features/usuarios'
 import { ConfirmarDialog, type Confirmacion } from '@/shared/components/confirmar-dialog'
 import { EstadoError } from '@/shared/components/estado-error'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { EstadoBadge } from '@/shared/components/estado-badge'
 import { Button } from '@/shared/ui/button'
-import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
+import { Input } from '@/shared/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 import {
   useCorregir,
@@ -20,36 +20,69 @@ import {
 import type { Registro } from '../types/asistencia'
 import { BarraAvance } from './avance'
 
-/** Avance de los inscritos de un evento y sus registros. */
+/** Lista de eventos a un lado y, del elegido, el avance de sus inscritos y sus registros. */
 export function AsistenciaDeEvento() {
   const eventos = useEventos()
-  const [eventoId, setEventoId] = useState(0)
+  const [elegido, setElegido] = useState(0)
+  const [busqueda, setBusqueda] = useState('')
 
   if (eventos.isError) {
     return <EstadoError error={eventos.error} alReintentar={() => eventos.refetch()} />
   }
+  if (!eventos.data) return <EsqueletoTabla filas={3} />
+
+  const hoy = hoyLocal()
+  // Primero lo que esta por realizarse, por fecha; despues lo que ya paso.
+  const orden = (e: Evento) => proximaDe(e, hoy)?.fechaInicio ?? '9999'
+  const ordenados = [...eventos.data].sort((a, b) => orden(a).localeCompare(orden(b)))
+  const actual = ordenados.find((e) => e.idEvento === elegido) ?? ordenados[0]
+  if (!actual) return <p className="text-sm text-muted-foreground">Aún no hay eventos.</p>
+  const visibles = ordenados.filter((e) =>
+    e.titulo.toLowerCase().includes(busqueda.trim().toLowerCase()),
+  )
 
   return (
-    <div className="flex flex-col gap-4">
-      <NativeSelect
-        aria-label="Evento"
-        className="sm:max-w-sm"
-        value={String(eventoId)}
-        onChange={(e) => setEventoId(Number(e.target.value))}
-      >
-        <NativeSelectOption value="0">Elige un evento</NativeSelectOption>
-        {eventos.data?.map((e) => (
-          <NativeSelectOption key={e.idEvento} value={String(e.idEvento)}>
-            {e.titulo}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-      {eventoId > 0 && (
-        <>
-          <Inscritos key={`i${eventoId}`} eventoId={eventoId} />
-          <Registros key={`r${eventoId}`} eventoId={eventoId} />
-        </>
-      )}
+    <div className="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <nav aria-label="Eventos" className="flex flex-col gap-2">
+        <Input
+          type="search"
+          aria-label="Buscar evento"
+          placeholder="Buscar evento"
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+        />
+        <ul className="flex max-h-56 flex-col divide-y overflow-y-auto rounded-xl border lg:max-h-[32rem]">
+          {visibles.map((e) => {
+            const fecha = (proximaDe(e, hoy) ?? e.agendas?.[0])?.fechaInicio
+            return (
+              <li key={e.idEvento}>
+                <button
+                  type="button"
+                  aria-current={e.idEvento === actual.idEvento}
+                  onClick={() => setElegido(e.idEvento)}
+                  className="flex w-full cursor-pointer flex-col gap-0.5 px-3 py-2.5 text-left outline-none hover:bg-muted focus-visible:bg-muted aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground"
+                >
+                  <span className="text-sm font-medium">{e.titulo}</span>
+                  <span className="text-xs opacity-75">
+                    {fecha ? fechaCompleta(fecha) : 'Sin fecha'}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+          {visibles.length === 0 && (
+            <li className="p-3 text-sm text-muted-foreground">Sin coincidencias.</li>
+          )}
+        </ul>
+      </nav>
+      <section aria-labelledby="evento-elegido" className="flex min-w-0 flex-col gap-4">
+        <h2 id="evento-elegido" className="text-lg font-semibold">
+          {actual.titulo}
+        </h2>
+        <Inscritos key={`i${actual.idEvento}`} eventoId={actual.idEvento} />
+        <h3 className="font-medium">Registros por día</h3>
+        <Registros key={`r${actual.idEvento}`} eventoId={actual.idEvento} />
+      </section>
     </div>
   )
 }
@@ -63,32 +96,45 @@ function Inscritos({ eventoId }: { eventoId: number }) {
   if (inscritos.data.length === 0) {
     return <p className="text-sm text-muted-foreground">Este evento no tiene inscritos.</p>
   }
+  const total = inscritos.data.length
   const cumplen = inscritos.data.filter((i) => i.cumple).length
+  const promedio = Math.round(inscritos.data.reduce((suma, i) => suma + i.porcentaje, 0) / total)
   return (
-    <div className="overflow-hidden rounded-xl border">
-      <p className="border-b bg-accent px-3 py-2 font-medium text-accent-foreground">
-        {cumplen} de {inscritos.data.length} cumplen la asistencia mínima
-      </p>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Inscrito</TableHead>
-            <TableHead>Avance</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {inscritos.data.map((i) => (
-            <TableRow key={i.id}>
-              <TableCell>
-                <NombreEstudiante id={i.estudianteId} />
-              </TableCell>
-              <TableCell>
-                <BarraAvance avance={i} nombre={`el estudiante ${i.estudianteId}`} />
-              </TableCell>
+    <div className="flex flex-col gap-3">
+      <dl className="grid grid-cols-3 divide-x rounded-xl border">
+        {[
+          ['Inscritos', total],
+          ['Ya cumplen', cumplen],
+          ['Asistencia promedio', `${promedio}%`],
+        ].map(([nombre, valor]) => (
+          <div key={nombre} className="flex flex-col-reverse justify-end p-3">
+            <dt className="text-xs text-muted-foreground">{nombre}</dt>
+            <dd className="text-2xl font-bold tabular-nums">{valor}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="overflow-hidden rounded-xl border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Inscrito</TableHead>
+              <TableHead>Avance</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {inscritos.data.map((i) => (
+              <TableRow key={i.id}>
+                <TableCell>
+                  <NombreEstudiante id={i.estudianteId} />
+                </TableCell>
+                <TableCell>
+                  <BarraAvance avance={i} nombre={`el estudiante ${i.estudianteId}`} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   )
 }
@@ -141,7 +187,7 @@ function Registros({ eventoId }: { eventoId: number }) {
               <TableRow key={r.idAsistencia}>
                 <TableCell className="whitespace-normal">
                   <NombreEstudiante id={r.estudianteId} />
-                  <span className="text-xs text-muted-foreground">
+                  <span className="block text-xs text-muted-foreground">
                     {fechaCompleta(r.fecha)}
                     {r.metodoValidacion && ` · ${r.metodoValidacion === 'QR' ? 'QR' : 'Manual'}`}
                   </span>

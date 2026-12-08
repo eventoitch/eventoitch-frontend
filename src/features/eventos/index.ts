@@ -16,3 +16,4 @@ export {
   type ValoresProgramacion,
 } from './components/programacion-dialogs'
 export { useDecidirEvento } from './queries/useGestionEventos'
+export { partesFecha } from './lib/formato'
