@@ -1,9 +1,11 @@
 import { Outlet, useMatches } from 'react-router'
+import { AvisoDeEspera } from '@/shared/components/aviso-de-espera'
 import { ModeToggle } from '@/shared/components/mode-toggle'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/shared/ui/breadcrumb'
 import { Separator } from '@/shared/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/shared/ui/sidebar'
 import { AppSidebar } from './app-sidebar'
+import { BarraInferior } from './barra-inferior'
 
 /** Dato que cada ruta privada declara en `handle` para el breadcrumb. */
 export interface HandleRuta {
@@ -19,7 +21,7 @@ export function AppLayout() {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 pr-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 pr-4 backdrop-blur">
           <div className="flex items-center gap-2 px-4">
             <SidebarTrigger className="-ml-1" />
             <Separator
@@ -38,9 +40,11 @@ export function AppLayout() {
             <ModeToggle />
           </div>
         </header>
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+        <div className="flex flex-1 flex-col gap-4 p-4 pb-24 md:pb-4">
           <Outlet />
         </div>
+        <BarraInferior />
+        <AvisoDeEspera />
       </SidebarInset>
     </SidebarProvider>
   )

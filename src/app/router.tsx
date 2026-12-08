@@ -25,7 +25,7 @@ import { UsuariosAdminPage } from '@/features/usuarios'
 import { RUTAS_APP } from '@/shared/config/rutas'
 import App from './App'
 import { AppLayout, type HandleRuta } from './layout/app-layout'
-import { PublicLayout } from './layout/public-layout'
+import { CatalogoLayout } from './layout/catalogo-layout'
 import { MODULOS } from './modulos/modulos'
 import { PantallaModulo } from './modulos/pantalla-modulo'
 
@@ -67,11 +67,16 @@ export const rutas: RouteObject[] = [
     HydrateFallback: CargandoSesion,
     children: [
       {
-        element: <PublicLayout />,
+        element: <CatalogoLayout />,
         children: [
-          { path: RUTAS_APP.catalogo, element: <CatalogoPage /> },
+          {
+            path: RUTAS_APP.catalogo,
+            element: <CatalogoPage />,
+            handle: { titulo: 'Eventos' } satisfies HandleRuta,
+          },
           {
             path: RUTAS_APP.evento,
+            handle: { titulo: 'Detalle del evento' } satisfies HandleRuta,
             element: (
               <EventoDetallePage accionInscripcion={(datos) => <InscripcionEvento {...datos} />} />
             ),

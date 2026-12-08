@@ -48,7 +48,7 @@ export function PantallaModulo({ modulo, children }: PantallaModuloProps) {
       {modulo.pendiente || !children ? (
         <Aviso
           icono={<ConstructionIcon />}
-          titulo="En construcción"
+          titulo="Muy pronto"
           detalle={modulo.pendiente ?? 'Esta pantalla estará disponible pronto.'}
         />
       ) : (

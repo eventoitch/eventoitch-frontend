@@ -1,6 +1,7 @@
 import { Link, Outlet } from 'react-router'
 import { RUTAS_AUTH, useSesion } from '@/features/auth'
 import { RUTAS_APP } from '@/shared/config/rutas'
+import { AvisoDeEspera } from '@/shared/components/aviso-de-espera'
 import { Logo } from '@/shared/components/logo'
 import { ModeToggle } from '@/shared/components/mode-toggle'
 import { Button } from '@/shared/ui/button'
@@ -29,6 +30,7 @@ export function PublicLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
+      <AvisoDeEspera />
     </div>
   )
 }

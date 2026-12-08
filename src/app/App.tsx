@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { tituloRol, useSesion } from '@/features/auth'
 import { Badge } from '@/shared/ui/badge'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
+import { QueSigue } from './inicio/que-sigue'
 import { MODULOS, esDeSuRol } from './modulos/modulos'
 
 /**
@@ -22,6 +23,7 @@ export default function App() {
           Tu cuenta de {tituloRol(sesion.rol)}. Elige por dónde empezar.
         </p>
       </header>
+      <QueSigue sesion={sesion} />
       <section aria-label="Tus módulos">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {modulos.map((modulo) => (
