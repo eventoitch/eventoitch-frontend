@@ -11,6 +11,8 @@ import {
   type Evento,
 } from '@/features/eventos'
 import { clasificarInscripciones, useMisInscripciones } from '@/features/inscripciones'
+import { EsqueletoCifras } from '@/shared/components/esqueletos'
+import { EstadoError } from '@/shared/components/estado-error'
 import { RUTAS_APP, rutaEvento } from '@/shared/config/rutas'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
@@ -21,8 +23,13 @@ export function QueSigue({ sesion }: { sesion: Sesion }) {
   const gestiona = sesion.rol === 'ORGANIZADOR' || sesion.rol === 'ADMINISTRADOR'
   const eventos = useEventos()
   const inscripciones = useMisInscripciones(gestiona ? undefined : sesion.usuarioId)
-  if (eventos.isLoading || inscripciones.isLoading) return <Skeleton className="h-40 rounded-xl" />
-  if (!eventos.data) return null
+  if (eventos.isLoading || inscripciones.isLoading) {
+    return gestiona ? <EsqueletoCifras /> : <Skeleton className="h-40 rounded-xl" />
+  }
+  const fallida = [eventos, inscripciones].find((consulta) => consulta.isError)
+  if (fallida || !eventos.data) {
+    return <EstadoError error={fallida?.error} alReintentar={() => fallida?.refetch()} />
+  }
   const hoy = hoyLocal()
 
   if (gestiona) {

@@ -1,3 +1,5 @@
+import { EstadoError } from '@/shared/components/estado-error'
+import { EstadoInscripcionBadge } from './estado-inscripcion-badge'
 import { useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { RUTAS_AUTH, useSesion, type Rol } from '@/features/auth'
@@ -15,7 +17,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/shared/ui/alert-dialog'
-import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Spinner } from '@/shared/ui/spinner'
@@ -92,6 +93,9 @@ function ConSesion({
   const inscribir = useInscribirse(usuarioId)
 
   if (inscripciones.isPending) return <Skeleton className="h-10 w-full" />
+  if (inscripciones.isError) {
+    return <EstadoError error={inscripciones.error} alReintentar={() => inscripciones.refetch()} />
+  }
   const actual = inscripciones.data?.find(
     (i) => i.eventoId === eventoId && i.estado !== 'CANCELADO',
   )
@@ -135,12 +139,9 @@ function EstadoActual({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
-        <Badge
-          variant={inscripcion.estado === 'INSCRITO' ? 'default' : 'secondary'}
-          className="w-fit"
-        >
-          {estado.etiqueta}
-        </Badge>
+        <span className="w-fit">
+          <EstadoInscripcionBadge estado={inscripcion.estado} />
+        </span>
         <p className="text-sm text-muted-foreground">{estado.detalle}</p>
       </div>
       {cancelar.isError && (

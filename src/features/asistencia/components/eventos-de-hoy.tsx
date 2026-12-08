@@ -1,7 +1,9 @@
+import { EsqueletoLista } from '@/shared/components/esqueletos'
 import { CalendarDaysIcon, UserCheckIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { eventosDelDia, horario, hoyLocal, useEventos, type Evento } from '@/features/eventos'
+import { NombreEstudiante } from '@/features/usuarios'
 import { EstadoError } from '@/shared/components/estado-error'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Badge } from '@/shared/ui/badge'
@@ -22,7 +24,7 @@ export function EventosDeHoy() {
   if (eventos.isError) {
     return <EstadoError error={eventos.error} alReintentar={() => eventos.refetch()} />
   }
-  if (!eventos.data) return <Skeleton className="h-48 rounded-xl" aria-busy="true" />
+  if (!eventos.data) return <EsqueletoLista filas={2} />
 
   const deHoy = eventosDelDia(eventos.data, hoy)
   if (deHoy.length === 0) {
@@ -87,7 +89,7 @@ function InscritosDeHoy({ eventoId, hoy }: { eventoId: number; hoy: string }) {
     <ul className="flex flex-col divide-y border-t">
       {inscritos.data.map((inscrito) => (
         <li key={inscrito.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-          <span className="font-medium">Estudiante #{inscrito.estudianteId}</span>
+          <NombreEstudiante id={inscrito.estudianteId} />
           {inscrito.registros.some((r) => r.fecha === hoy) ? (
             <Badge variant="secondary">
               <UserCheckIcon />

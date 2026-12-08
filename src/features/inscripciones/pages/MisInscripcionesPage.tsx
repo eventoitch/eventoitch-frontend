@@ -1,3 +1,4 @@
+import { EsqueletoLista } from '@/shared/components/esqueletos'
 import { CalendarClockIcon, ClipboardListIcon, MapPinIcon } from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router'
@@ -16,7 +17,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/shared/ui/empty'
-import { Skeleton } from '@/shared/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 import { ESTADOS } from '../lib/estados'
 import { clasificarInscripciones, type FilaInscripcion } from '../lib/mis-inscripciones'
@@ -176,12 +176,5 @@ function SinInscripciones({ conHistorial }: { conHistorial: boolean }) {
 }
 
 function Cargando() {
-  return (
-    <div className="flex flex-col gap-3" aria-busy="true">
-      <Skeleton className="h-8 w-56" />
-      {Array.from({ length: 3 }, (_, i) => (
-        <Skeleton key={i} className="h-20 rounded-xl" />
-      ))}
-    </div>
-  )
+  return <EsqueletoLista />
 }

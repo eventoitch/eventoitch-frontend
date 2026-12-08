@@ -1,3 +1,4 @@
+import { EsqueletoLista } from '@/shared/components/esqueletos'
 import { DownloadIcon, FileBadgeIcon } from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router'
@@ -18,7 +19,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/shared/ui/empty'
-import { Skeleton } from '@/shared/ui/skeleton'
 import { Spinner } from '@/shared/ui/spinner'
 import { eventosParaSolicitar, fechaEmision, porcentaje, TIPOS } from '../lib/constancias'
 import {
@@ -212,12 +212,5 @@ function SinConstancias() {
 }
 
 function Cargando() {
-  return (
-    <div className="flex flex-col gap-3" aria-busy="true">
-      <Skeleton className="h-7 w-48" />
-      {Array.from({ length: 2 }, (_, i) => (
-        <Skeleton key={i} className="h-20 rounded-xl" />
-      ))}
-    </div>
-  )
+  return <EsqueletoLista filas={2} />
 }

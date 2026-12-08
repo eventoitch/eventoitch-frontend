@@ -33,7 +33,9 @@ export function TarjetaClima({ programacion }: { programacion: Programacion }) {
   const consultar = useConsultarClima()
   const consulta = esDe(ultima.data, programacion)
   const [decidiendo, setDecidiendo] = useState(false)
-  const pideDecision = evento.estado === 'EN_RIESGO' || Boolean(consulta?.alertaRiesgo)
+  const pideDecision =
+    evento.estado === 'EN_RIESGO' ||
+    (Boolean(consulta?.alertaRiesgo) && evento.estado !== 'MANTENIDO')
 
   const pedirPronostico = () =>
     consultar.mutate(

@@ -1,14 +1,15 @@
+import { EsqueletoTabla } from '@/shared/components/esqueletos'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useSesion } from '@/features/auth'
 import { fechaCompleta, useEventos } from '@/features/eventos'
+import { NombreEstudiante } from '@/features/usuarios'
 import { ConfirmarDialog, type Confirmacion } from '@/shared/components/confirmar-dialog'
 import { EstadoError } from '@/shared/components/estado-error'
 import { leerErrorApi } from '@/shared/lib/errorApi'
-import { Badge } from '@/shared/ui/badge'
+import { EstadoBadge } from '@/shared/components/estado-badge'
 import { Button } from '@/shared/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
-import { Skeleton } from '@/shared/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 import {
   useCorregir,
@@ -58,7 +59,7 @@ function Inscritos({ eventoId }: { eventoId: number }) {
   if (inscritos.isError) {
     return <EstadoError error={inscritos.error} alReintentar={() => inscritos.refetch()} />
   }
-  if (!inscritos.data) return <Skeleton className="h-32 rounded-xl" aria-busy="true" />
+  if (!inscritos.data) return <EsqueletoTabla filas={3} />
   if (inscritos.data.length === 0) {
     return <p className="text-sm text-muted-foreground">Este evento no tiene inscritos.</p>
   }
@@ -74,7 +75,9 @@ function Inscritos({ eventoId }: { eventoId: number }) {
         <TableBody>
           {inscritos.data.map((i) => (
             <TableRow key={i.id}>
-              <TableCell className="font-medium">Estudiante #{i.estudianteId}</TableCell>
+              <TableCell>
+                <NombreEstudiante id={i.estudianteId} />
+              </TableCell>
               <TableCell>
                 <BarraAvance avance={i} nombre={`el estudiante ${i.estudianteId}`} />
               </TableCell>
@@ -98,7 +101,7 @@ function Registros({ eventoId }: { eventoId: number }) {
   if (registros.isError) {
     return <EstadoError error={registros.error} alReintentar={() => registros.refetch()} />
   }
-  if (!registros.data) return <Skeleton className="h-32 rounded-xl" aria-busy="true" />
+  if (!registros.data) return <EsqueletoTabla filas={3} />
   if (registros.data.length === 0) {
     return <p className="text-sm text-muted-foreground">Aún no hay registros de asistencia.</p>
   }
@@ -133,16 +136,16 @@ function Registros({ eventoId }: { eventoId: number }) {
             return (
               <TableRow key={r.idAsistencia}>
                 <TableCell className="whitespace-normal">
-                  <span className="block font-medium">Estudiante #{r.estudianteId}</span>
+                  <NombreEstudiante id={r.estudianteId} />
                   <span className="text-xs text-muted-foreground">
                     {fechaCompleta(r.fecha)}
                     {r.metodoValidacion && ` · ${r.metodoValidacion === 'QR' ? 'QR' : 'Manual'}`}
                   </span>
                 </TableCell>
                 <TableCell>
-                  <Badge variant={asistio ? 'secondary' : 'destructive'}>
+                  <EstadoBadge tono={asistio ? 'bien' : 'riesgo'}>
                     {asistio ? 'Presente' : 'Falta'}
-                  </Badge>
+                  </EstadoBadge>
                 </TableCell>
                 {gestiona && (
                   <TableCell className="text-right">

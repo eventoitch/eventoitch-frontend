@@ -90,7 +90,9 @@ describe('MiCodigoQrPage', () => {
     const taller = await pase('Taller de React')
     const imagen = await within(taller).findByRole('img', { name: 'Código QR de Taller de React' })
     expect(imagen).toHaveAttribute('src', 'data:image/png;base64,iVBORw0KGgo=')
-    expect(within(taller).getByText(/Vale hasta el 14 de marzo de 2099, 12:00/)).toBeInTheDocument()
+    expect(
+      within(taller).getByText(/Vale hasta el 14 de marzo de 2099(,| a las) 12:00/),
+    ).toBeInTheDocument()
     expect(within(taller).getByRole('link', { name: 'Descargar' })).toHaveAttribute(
       'download',
       'qr-taller-de-react.png',

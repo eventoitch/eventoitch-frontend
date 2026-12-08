@@ -10,6 +10,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from '@/shared/ui/sidebar'
 
 export interface EntradaNav {
@@ -31,6 +32,7 @@ export interface EntradaNav {
  */
 export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: EntradaNav[] }) {
   const { pathname } = useLocation()
+  const { setOpenMobile } = useSidebar()
   return (
     <SidebarGroup>
       {/* Contraido queda invisible sobre el icono anterior: no debe atrapar sus clics. */}
@@ -50,7 +52,7 @@ export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: En
                 data-deOtroRol={entrada.deOtroRol}
                 className="data-[deOtroRol=true]:text-muted-foreground"
               >
-                <NavLink to={entrada.ruta} end>
+                <NavLink to={entrada.ruta} end onClick={() => setOpenMobile(false)}>
                   <entrada.icono />
                   <span>{entrada.titulo}</span>
                   {entrada.deOtroRol && (
@@ -70,6 +72,7 @@ export function NavMain({ etiqueta, entradas }: { etiqueta: string; entradas: En
 }
 
 function Grupo({ entrada, pathname }: { entrada: EntradaNav; pathname: string }) {
+  const { setOpenMobile } = useSidebar()
   const subentradas = entrada.subentradas ?? []
   return (
     <Collapsible
@@ -90,7 +93,7 @@ function Grupo({ entrada, pathname }: { entrada: EntradaNav; pathname: string })
             {subentradas.map((sub) => (
               <SidebarMenuSubItem key={sub.ruta}>
                 <SidebarMenuSubButton asChild isActive={pathname === sub.ruta}>
-                  <NavLink to={sub.ruta} end>
+                  <NavLink to={sub.ruta} end onClick={() => setOpenMobile(false)}>
                     <span>{sub.titulo}</span>
                   </NavLink>
                 </SidebarMenuSubButton>

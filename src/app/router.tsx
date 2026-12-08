@@ -29,6 +29,7 @@ import { AppLayout, type HandleRuta } from './layout/app-layout'
 import { CatalogoLayout } from './layout/catalogo-layout'
 import { MODULOS } from './modulos/modulos'
 import { PantallaModulo } from './modulos/pantalla-modulo'
+import { PaginaError } from './pagina-error'
 
 /** Pantallas ya construidas de los modulos del panel; las demas muestran "En construccion". */
 const PANTALLAS: Partial<Record<string, ReactNode>> = {
@@ -67,6 +68,7 @@ export const rutas: RouteObject[] = [
       return null
     },
     HydrateFallback: CargandoSesion,
+    errorElement: <PaginaError />,
     children: [
       {
         element: <CatalogoLayout />,
@@ -88,6 +90,7 @@ export const rutas: RouteObject[] = [
       { path: RUTAS_AUTH.login, element: <LoginPage /> },
       { path: RUTAS_AUTH.registro, element: <RegistroPage /> },
       { path: RUTAS_AUTH.sinPermiso, element: <SinPermisoPage /> },
+      { path: '*', element: <PaginaError /> },
       {
         element: <RutaPrivada />,
         children: [

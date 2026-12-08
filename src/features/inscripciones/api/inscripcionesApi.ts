@@ -28,3 +28,8 @@ export async function cambiarEstado(id: number, estado: EstadoEditable): Promise
   const { data } = await http.put(`/inscripciones/${id}`, { estado })
   return inscripcionSchema.parse(data)
 }
+
+/** Resuelve una solicitud PENDIENTE (docentes e invitados); PUT con estado no la acepta. */
+export async function resolverSolicitud(id: number, decision: 'autorizar' | 'rechazar') {
+  await http.put(`/inscripciones/${id}/${decision}`)
+}

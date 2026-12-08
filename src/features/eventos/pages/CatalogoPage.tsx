@@ -1,3 +1,4 @@
+import { EsqueletoTarjetas } from '@/shared/components/esqueletos'
 import { CalendarXIcon, SearchXIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { leerErrorApi } from '@/shared/lib/errorApi'
@@ -144,13 +145,7 @@ export function CatalogoPage() {
 }
 
 function Cargando() {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-      {Array.from({ length: 6 }, (_, i) => (
-        <Skeleton key={i} className="h-48 rounded-xl" />
-      ))}
-    </div>
-  )
+  return <EsqueletoTarjetas />
 }
 
 function SinResultados({ conFiltros, alLimpiar }: { conFiltros: boolean; alLimpiar: () => void }) {

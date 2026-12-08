@@ -1,3 +1,4 @@
+import { EsqueletoTabla } from '@/shared/components/esqueletos'
 import { MoreHorizontalIcon, PlusIcon, SearchIcon, TicketIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -5,7 +6,7 @@ import { toast } from 'sonner'
 import { ConfirmarDialog, type Confirmacion } from '@/shared/components/confirmar-dialog'
 import { EstadoError } from '@/shared/components/estado-error'
 import { leerErrorApi } from '@/shared/lib/errorApi'
-import { Badge } from '@/shared/ui/badge'
+import { EstadoBadge, type Tono } from '@/shared/components/estado-badge'
 import { Button } from '@/shared/ui/button'
 import {
   DropdownMenu,
@@ -17,7 +18,6 @@ import {
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/ui/input-group'
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
-import { Skeleton } from '@/shared/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 import { EventoEditarDialog, EventoNuevoDialog } from '../components/evento-dialog'
 import { ProgramacionDialog } from '../components/programacion-dialogs'
@@ -135,7 +135,7 @@ export function GestionEventosPage() {
       {eventos.isError ? (
         <EstadoError error={eventos.error} alReintentar={() => eventos.refetch()} />
       ) : !filtrados ? (
-        <Skeleton className="h-72 rounded-xl" aria-busy="true" />
+        <EsqueletoTabla />
       ) : filtrados.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
@@ -203,9 +203,7 @@ function Fila({
         {proxima ? fechaCompleta(proxima.fechaInicio) : 'Sin fecha próxima'}
       </TableCell>
       <TableCell>
-        <Badge variant={evento.estado === 'CANCELADO' ? 'destructive' : 'secondary'}>
-          {nombreEstado(evento.estado)}
-        </Badge>
+        <EstadoBadge tono={tonoEstado(evento.estado)}>{nombreEstado(evento.estado)}</EstadoBadge>
       </TableCell>
       <TableCell>
         <DropdownMenu>
@@ -241,4 +239,12 @@ function Fila({
       </TableCell>
     </TableRow>
   )
+}
+
+/** Color de la etiqueta segun lo que el estado le pide al organizador. */
+function tonoEstado(estado: string): Tono {
+  if (estado === 'CANCELADO' || estado === 'EN_RIESGO') return 'riesgo'
+  if (estado === 'FINALIZADO') return 'neutro'
+  if (estado === 'REPROGRAMADO') return 'espera'
+  return 'bien'
 }

@@ -1,10 +1,10 @@
+import { EsqueletoLista } from '@/shared/components/esqueletos'
 import { CloudSunIcon } from 'lucide-react'
 import { fechaCompleta, hoyLocal, useEventos } from '@/features/eventos'
 import { leerErrorApi } from '@/shared/lib/errorApi'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
-import { Skeleton } from '@/shared/ui/skeleton'
 import { TarjetaClima } from '../components/tarjeta-clima'
 import { DIAS_PRONOSTICO, programacionesAlAireLibre } from '../lib/programaciones'
 
@@ -69,11 +69,5 @@ export function AlertaClimaPage() {
 }
 
 function Cargando() {
-  return (
-    <div className="flex flex-col gap-3" aria-busy="true">
-      {Array.from({ length: 3 }, (_, i) => (
-        <Skeleton key={i} className="h-24 rounded-xl" />
-      ))}
-    </div>
-  )
+  return <EsqueletoLista />
 }

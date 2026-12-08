@@ -1,3 +1,4 @@
+import { EsqueletoTabla } from '@/shared/components/esqueletos'
 import { CalendarDaysIcon, MoreHorizontalIcon, PlusIcon, SearchIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -26,7 +27,6 @@ import {
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
 import { Input } from '@/shared/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/ui/input-group'
-import { Skeleton } from '@/shared/ui/skeleton'
 import { Spinner } from '@/shared/ui/spinner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 import type { Reserva } from '../api/agendaApi'
@@ -114,7 +114,7 @@ export function AgendaPage() {
       {agendas.isError ? (
         <EstadoError error={agendas.error} alReintentar={() => agendas.refetch()} />
       ) : !ordenadas ? (
-        <Skeleton className="h-72 rounded-xl" aria-busy="true" />
+        <EsqueletoTabla />
       ) : ordenadas.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
