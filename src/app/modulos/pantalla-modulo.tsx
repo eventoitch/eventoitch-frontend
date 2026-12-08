@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { tituloRol, useSesion } from '@/features/auth'
 import { RUTAS_APP } from '@/shared/config/rutas'
-import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import {
   Empty,
@@ -22,8 +21,9 @@ interface PantallaModuloProps {
 }
 
 /**
- * Pagina de un modulo del panel: titulo, descripcion y la pantalla (o "En construccion"). Si el
- * modulo es de otro rol se abre igual, con un aviso: quien valida cada accion es el backend.
+ * Pagina de un modulo del panel: titulo, descripcion y la pantalla (o "En construccion"). El menu
+ * solo muestra los modulos del rol; si se abre uno ajeno por URL, no se monta su pantalla (el
+ * backend valida igual cada accion).
  */
 export function PantallaModulo({ modulo, children }: PantallaModuloProps) {
   const sesion = useSesion()
@@ -35,17 +35,13 @@ export function PantallaModulo({ modulo, children }: PantallaModuloProps) {
         <h1 className="text-2xl font-semibold tracking-tight">{modulo.titulo}</h1>
         <p className="text-muted-foreground">{modulo.descripcion}</p>
       </header>
-      {deOtroRol && (
-        <Alert>
-          <LockIcon />
-          <AlertDescription>
-            Este módulo es para {rolesLegibles(modulo.roles)}. Tu cuenta es de{' '}
-            {tituloRol(sesion.rol)}: puedes verlo, pero el servidor rechazará las acciones que no te
-            corresponden.
-          </AlertDescription>
-        </Alert>
-      )}
-      {modulo.pendiente || !children ? (
+      {deOtroRol ? (
+        <Aviso
+          icono={<LockIcon />}
+          titulo="No tienes acceso a este módulo"
+          detalle={`Es para ${rolesLegibles(modulo.roles)}. Tu cuenta es de ${tituloRol(sesion.rol)}.`}
+        />
+      ) : modulo.pendiente || !children ? (
         <Aviso
           icono={<ConstructionIcon />}
           titulo="En construcción"

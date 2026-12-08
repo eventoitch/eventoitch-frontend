@@ -82,9 +82,9 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   manda al login con `state.desde`; solo ESTUDIANTE, INVITADO y DOCENTE se inscriben; el servicio valida
   cupo, fechas y traslapes y el front muestra su respuesta (toast segun el estado).
 - **Menu por rol:** `src/app/modulos/modulos.ts` es la matriz de modulos (de la propuesta de roles del
-  equipo). El menu lateral muestra los 15 a todos los roles, agrupados; los de otro rol llevan
-  candado (tooltip "Para X") y se abren igual: `PantallaModulo` muestra arriba un aviso de para quien
-  es el modulo, porque el backend rechaza las acciones que no le tocan al rol. Los que no tienen pantalla
+  equipo). El menu lateral muestra solo los modulos del rol, agrupados y sin grupos vacios. Si se abre
+  uno ajeno por URL, `PantallaModulo` no monta su pantalla y muestra "No tienes acceso a este modulo"
+  con el rol al que corresponde; el backend valida igual cada accion. Los que no tienen pantalla
   (`pendiente`) muestran "En construccion". Las rutas del panel se generan de la matriz; las pantallas
   hechas se registran en `PANTALLAS` de `router.tsx`. El inicio (`App.tsx`) muestra accesos a los
   modulos del rol. Para cambiar un permiso se edita una linea de la matriz; el backend valida igual.

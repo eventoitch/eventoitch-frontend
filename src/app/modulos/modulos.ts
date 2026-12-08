@@ -208,22 +208,14 @@ export function rolesLegibles(roles: readonly Rol[]) {
   return nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]
 }
 
-/**
- * Menu lateral del rol: todos los modulos, agrupados. Los de otro rol llevan candado y dicen para
- * quien son; se abren igual, con un aviso (el backend sigue validando cada accion).
- */
+/** Menu lateral del rol: solo sus modulos, agrupados y sin grupos vacios. */
 export function entradasDelMenu(rol: Rol): { grupo: Grupo; entradas: EntradaNav[] }[] {
   return GRUPOS.map((grupo) => ({
     grupo,
-    entradas: MODULOS.filter((m) => m.grupo === grupo).map((m) => {
-      const deOtroRol = !esDeSuRol(rol, m)
-      return {
-        titulo: m.titulo,
-        ruta: m.ruta,
-        icono: m.icono,
-        deOtroRol,
-        ayuda: deOtroRol ? `Para ${rolesLegibles(m.roles)}` : undefined,
-      }
-    }),
-  }))
+    entradas: MODULOS.filter((m) => m.grupo === grupo && esDeSuRol(rol, m)).map((m) => ({
+      titulo: m.titulo,
+      ruta: m.ruta,
+      icono: m.icono,
+    })),
+  })).filter(({ entradas }) => entradas.length > 0)
 }

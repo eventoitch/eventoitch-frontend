@@ -15,22 +15,20 @@ describe('modulos', () => {
     expect(esDeSuRol('ADMINISTRADOR', moduloPorId('usuarios'))).toBe(true)
   })
 
-  it('el menu muestra todos los modulos a todos, con candado en los ajenos', () => {
+  it('el menu muestra solo los modulos del rol, sin grupos vacios', () => {
     const grupos = entradasDelMenu('ESTUDIANTE')
-    const entradas = grupos.flatMap((g) => g.entradas)
+    const titulos = grupos.flatMap((g) => g.entradas.map((e) => e.titulo))
 
-    expect(grupos.map((g) => g.grupo)).toEqual([
-      'Principal',
-      'Mi actividad',
-      'Gestión',
-      'Administración',
-    ])
-    expect(entradas).toHaveLength(MODULOS.length)
-    expect(entradas.find((e) => e.titulo === 'Agenda')).toMatchObject({
-      deOtroRol: true,
-      ayuda: 'Para Organizador y Administrador',
-    })
-    expect(entradas.find((e) => e.titulo === 'Mis inscripciones')?.deOtroRol).toBe(false)
+    expect(grupos.map((g) => g.grupo)).toEqual(['Principal', 'Mi actividad'])
+    expect(titulos).toContain('Mis inscripciones')
+    expect(titulos).not.toContain('Agenda')
+    expect(titulos).not.toContain('Usuarios y roles')
+  })
+
+  it('el administrador ve los modulos de administracion', () => {
+    const grupos = entradasDelMenu('ADMINISTRADOR')
+    expect(grupos.map((g) => g.grupo)).toContain('Administración')
+    expect(grupos.flatMap((g) => g.entradas.map((e) => e.titulo))).toContain('Usuarios y roles')
   })
 
   it('nombra los roles en espanol', () => {

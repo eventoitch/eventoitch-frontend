@@ -150,35 +150,27 @@ describe('router', () => {
     eventos.restore()
   })
 
-  it('el menu muestra todos los modulos y marca con candado los de otro rol', async () => {
+  it('el menu muestra solo los modulos del rol', async () => {
     tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
     abrir('/panel')
 
     expect(await screen.findByText('Mi actividad')).toBeInTheDocument()
-    expect(screen.getByText('Administración')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Agenda, de otro rol' })).toHaveAttribute(
-      'href',
-      '/panel/agenda',
-    )
     expect(screen.getByRole('link', { name: 'Mis inscripciones' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Agenda/ })).not.toBeInTheDocument()
+    expect(screen.queryByText('Administración')).not.toBeInTheDocument()
   })
 
-  it('un modulo de otro rol se abre con un aviso de para quien es', async () => {
+  it('un modulo de otro rol abierto por URL no muestra su pantalla', async () => {
     const usuarios = new MockAdapter(http)
-    usuarios.onGet('/usuarios').reply(403, { mensaje: 'Acceso denegado' })
     tokenStore.set(jwtDePrueba(CLAIMS_ESTUDIANTE))
     abrir('/panel/usuarios')
 
-    expect(await screen.findByRole('heading', { name: 'Usuarios y roles' })).toBeInTheDocument()
+    expect(await screen.findByText('No tienes acceso a este módulo')).toBeInTheDocument()
     expect(
-      screen.getByText(
-        'Este módulo es para Administrador. Tu cuenta es de Estudiante: puedes verlo, pero el servidor rechazará las acciones que no te corresponden.',
-      ),
+      screen.getByText('Es para Administrador. Tu cuenta es de Estudiante.'),
     ).toBeInTheDocument()
-    expect(screen.getByRole('searchbox', { name: 'Buscar usuarios' })).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'breadcrumb' })).toHaveTextContent(
-      'Usuarios y roles',
-    )
+    expect(screen.queryByRole('searchbox', { name: 'Buscar usuarios' })).not.toBeInTheDocument()
+    expect(usuarios.history.get.map((p) => p.url)).not.toContain('/usuarios')
     usuarios.restore()
   })
 })
