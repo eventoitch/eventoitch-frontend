@@ -1,18 +1,23 @@
-import { DoorOpenIcon, MapPinIcon, SunIcon, UsersIcon } from 'lucide-react'
+import { DoorOpenIcon, MapPinIcon, PencilIcon, PlusIcon, SunIcon, UsersIcon } from 'lucide-react'
 import { useState } from 'react'
 import { EsqueletoTarjetas } from '@/shared/components/esqueletos'
 import { EstadoBadge } from '@/shared/components/estado-badge'
 import { EstadoError } from '@/shared/components/estado-error'
 import { Badge } from '@/shared/ui/badge'
+import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
 import { Input } from '@/shared/ui/input'
+import type { Espacio } from '../api/espaciosApi'
+import { EspacioDialog } from '../components/espacio-dialog'
 import { useEspacios } from '../queries/useEspacios'
 
 /** Catalogo de lugares de ms-espacios, con busqueda. */
 export function LugaresPage() {
   const espacios = useEspacios()
   const [texto, setTexto] = useState('')
+  // null: cerrado; 'nuevo': alta; un lugar: su edicion.
+  const [abierto, setAbierto] = useState<Espacio | 'nuevo' | null>(null)
 
   if (espacios.isError) {
     return <EstadoError error={espacios.error} alReintentar={() => espacios.refetch()} />
@@ -26,14 +31,27 @@ export function LugaresPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Input
-        type="search"
-        aria-label="Buscar lugar"
-        placeholder="Buscar por nombre, tipo o ubicación"
-        className="sm:max-w-sm"
-        value={texto}
-        onChange={(e) => setTexto(e.target.value)}
-      />
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-between">
+        <Input
+          type="search"
+          aria-label="Buscar lugar"
+          placeholder="Buscar por nombre, tipo o ubicación"
+          className="sm:max-w-sm"
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+        />
+        <Button onClick={() => setAbierto('nuevo')}>
+          <PlusIcon data-icon="inline-start" />
+          Nuevo lugar
+        </Button>
+      </div>
+      {abierto && (
+        <EspacioDialog
+          espacios={espacios.data}
+          espacio={abierto === 'nuevo' ? undefined : abierto}
+          alCerrar={() => setAbierto(null)}
+        />
+      )}
       {visibles.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
@@ -77,6 +95,16 @@ export function LugaresPage() {
                       {e.capacidad} personas
                     </p>
                   )}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-fit"
+                    aria-label={`Editar ${e.nombre}`}
+                    onClick={() => setAbierto(e)}
+                  >
+                    <PencilIcon data-icon="inline-start" />
+                    Editar
+                  </Button>
                 </CardContent>
               </Card>
             </li>
