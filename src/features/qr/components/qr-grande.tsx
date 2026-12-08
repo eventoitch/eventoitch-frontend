@@ -24,7 +24,7 @@ export function QrGrande({ fila, children }: { fila: FilaInscripcion; children: 
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-x-hidden overflow-y-auto p-0 sm:max-w-sm [&>button]:text-primary-foreground">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-x-hidden overflow-y-auto p-0 sm:max-w-sm md:max-w-2xl md:flex-row md:overflow-hidden max-md:[&>button]:text-primary-foreground">
         <Boleto
           fila={fila}
           titulo={<DialogTitle className="pr-8 text-xl leading-tight">{titulo}</DialogTitle>}
@@ -70,7 +70,7 @@ function CodigoGrande({ inscripcionId, titulo }: { inscripcionId: number; titulo
       <img
         src={`data:image/png;base64,${codigo.data!.qrImagenBase64}`}
         alt={`Código QR ampliado de ${titulo}`}
-        className="aspect-square w-full rounded-xl bg-white p-3 [image-rendering:pixelated]"
+        className="aspect-square w-full max-w-[min(100%,55dvh)] rounded-xl bg-white p-3 [image-rendering:pixelated]"
       />
       <DialogDescription className="text-center">Sube el brillo de tu pantalla.</DialogDescription>
     </>

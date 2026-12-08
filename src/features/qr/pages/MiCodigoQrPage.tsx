@@ -53,9 +53,9 @@ export function MiCodigoQrPage() {
         Muestra el código en la entrada del evento. Sirve una sola vez y vence al terminar la fecha
         del evento.
       </p>
-      <ul className="flex flex-wrap justify-center gap-4">
+      <ul className="flex flex-col items-center gap-4">
         {confirmadas.map((fila) => (
-          <li key={fila.inscripcion.id} className="w-full max-w-xs">
+          <li key={fila.inscripcion.id} className="w-full max-w-xs md:max-w-2xl">
             <PaseQr fila={fila} />
           </li>
         ))}
@@ -88,9 +88,9 @@ function SinPases() {
 
 function Cargando() {
   return (
-    <div className="flex flex-wrap justify-center gap-4" aria-busy="true">
+    <div className="flex flex-col items-center gap-4" aria-busy="true">
       {Array.from({ length: 2 }, (_, i) => (
-        <Skeleton key={i} className="h-96 w-full max-w-xs rounded-2xl" />
+        <Skeleton key={i} className="h-96 w-full max-w-xs rounded-2xl md:h-80 md:max-w-2xl" />
       ))}
     </div>
   )

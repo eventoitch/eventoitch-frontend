@@ -23,7 +23,7 @@ export function PaseQr({ fila }: { fila: FilaInscripcion }) {
   return (
     <article
       aria-labelledby={idTitulo}
-      className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm"
+      className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm md:flex-row"
     >
       <Boleto
         fila={fila}
@@ -90,7 +90,7 @@ function Talon({ fila, titulo }: { fila: FilaInscripcion; titulo: string }) {
             Vale hasta el {fechaHora(actual.fechaExpiracion)}
           </p>
           <QrGrande fila={fila}>
-            <Button className="w-full">
+            <Button className="w-full max-w-72">
               <MaximizeIcon data-icon="inline-start" />
               Mostrar en la entrada
             </Button>

@@ -16,7 +16,7 @@ export function Boleto({
   const { proxima } = fila
   return (
     <>
-      <div className="flex flex-col gap-2 bg-primary p-5 text-primary-foreground">
+      <div className="flex flex-col justify-center gap-2 bg-primary p-5 text-primary-foreground md:w-72 md:shrink-0 md:p-7">
         <p className="text-xs font-medium tracking-wide uppercase opacity-80">Pase de entrada</p>
         {titulo}
         {proxima && (
@@ -38,11 +38,13 @@ export function Boleto({
           </ul>
         )}
       </div>
-      <div className="relative border-t-2 border-dashed" aria-hidden>
+      <div className="relative border-t-2 border-dashed md:border-t-0 md:border-l-2" aria-hidden>
         <span className="absolute -top-3 -left-3 size-6 rounded-full bg-background" />
-        <span className="absolute -top-3 -right-3 size-6 rounded-full bg-background" />
+        <span className="absolute -top-3 -right-3 size-6 rounded-full bg-background md:top-auto md:right-auto md:-bottom-3 md:-left-3" />
       </div>
-      <div className="flex flex-1 flex-col items-center gap-3 p-5">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 p-5">
+        {children}
+      </div>
     </>
   )
 }
