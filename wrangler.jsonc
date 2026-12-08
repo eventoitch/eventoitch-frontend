@@ -1,0 +1,18 @@
+// Despliegue en Cloudflare Workers (static assets). Sirve dist como SPA y manda /api/* al Worker,
+// que lo reenvia al gateway desde el mismo dominio (ADR-0002). El nombre debe coincidir con el
+// del Worker en el panel de Cloudflare.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eventoitch-frontend",
+  "compatibility_date": "2026-12-07",
+  "main": "./worker/index.ts",
+  "assets": {
+    "directory": "./dist/",
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+  },
+  "vars": {
+    "GATEWAY_URL": "https://eventoitch-gateway-production.up.railway.app",
+  },
+}

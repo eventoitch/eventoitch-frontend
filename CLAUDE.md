@@ -129,6 +129,11 @@ Antes de usar un componente, leer su pagina (`/docs/components/<nombre>.md`).
   (`{ inscripcionId }`), que invalida el anterior: por eso "Generar uno nuevo" pide confirmar. El
   codigo vence al terminar su programacion (se puede pedir otro) y, ya usado, ms-qr no da otro. La
   imagen va sobre fondo blanco en ambos temas para que el lector la lea.
+- **Despliegue (Cloudflare Workers):** `wrangler.jsonc` sirve `dist` como SPA y manda `/api/*` a
+  `worker/index.ts`, que lo reenvia al gateway (`GATEWAY_URL`) desde el mismo dominio por la cookie del
+  refresh (ADR-0002). Quita el header `Origin`: con el, el gateway trata la peticion como CORS y responde
+  403. Node 22 por `.node-version`. Conectado desde la organizacion de GitHub (Workers Builds:
+  `npm run build` y `npx wrangler deploy`); el nombre del Worker debe ser `eventoitch-frontend`.
 - **`src/shared/hooks/` tambien es codigo generado** (`use-mobile`): fuera de Prettier y con
   override de ESLint, igual que `src/shared/ui/`.
 - **Logo:** `shared/components/logo.tsx` (gafete con patron de QR, `currentColor`, mascara con
