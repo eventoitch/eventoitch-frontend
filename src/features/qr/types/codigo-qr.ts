@@ -14,3 +14,13 @@ export const codigoQrSchema = z.object({
 })
 
 export type CodigoQr = z.infer<typeof codigoQrSchema>
+
+/** A quien pertenece un codigo leido (POST /codigos-qr/consultas); `fechaUso` es null si no se ha usado. */
+export const consultaCodigoSchema = z.object({
+  codigoQrId: z.number(),
+  inscripcionId: z.number(),
+  estudianteId: z.number(),
+  fechaUso: z.iso.datetime({ offset: true }).nullish(),
+})
+
+export type ConsultaCodigo = z.infer<typeof consultaCodigoSchema>

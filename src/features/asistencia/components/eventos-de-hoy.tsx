@@ -1,4 +1,4 @@
-import { CalendarDaysIcon, UserCheckIcon } from 'lucide-react'
+import { CalendarDaysIcon, ScanQrCodeIcon, UserCheckIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { eventosDelDia, horario, hoyLocal, useEventos, type Evento } from '@/features/eventos'
@@ -11,13 +11,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useInscritos, useRegistrar } from '../queries/useAsistencia'
-import { RegistroDialog } from './registro-dialog'
+import { EscaneoDialog } from './escaneo-dialog'
 
 /** Eventos que se realizan hoy; de cada uno se registra la asistencia. */
 export function EventosDeHoy() {
   const eventos = useEventos()
   const [abierto, setAbierto] = useState<number | null>(null)
-  const [registro, setRegistro] = useState<Evento | null>(null)
+  const [escaneo, setEscaneo] = useState<Evento | null>(null)
   const hoy = hoyLocal()
 
   if (eventos.isError) {
@@ -54,7 +54,10 @@ export function EventosDeHoy() {
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => setRegistro(evento)}>Registrar asistencia</Button>
+              <Button onClick={() => setEscaneo(evento)}>
+                <ScanQrCodeIcon data-icon="inline-start" />
+                Escanear entradas
+              </Button>
               <Button
                 variant="outline"
                 aria-expanded={abierto === evento.idEvento}
@@ -67,7 +70,7 @@ export function EventosDeHoy() {
           </CardContent>
         </Card>
       ))}
-      {registro && <RegistroDialog evento={registro} alCerrar={() => setRegistro(null)} />}
+      {escaneo && <EscaneoDialog evento={escaneo} alCerrar={() => setEscaneo(null)} />}
     </div>
   )
 }

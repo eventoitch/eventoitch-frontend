@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import MockAdapter from 'axios-mock-adapter'
 import { hoyLocal } from '@/features/eventos'
@@ -8,6 +8,20 @@ import { renderPagina } from '@/test/render'
 import { AsistenciaPage } from './AsistenciaPage'
 
 const api = new MockAdapter(http)
+
+/** La camara no existe en jsdom: el lector simulado entrega lo que la prueba "pone frente" a ella. */
+const camara = vi.hoisted(() => ({ leer: (texto: string) => void texto }))
+vi.mock('qr-scanner', () => ({
+  default: class {
+    static listCameras = () => Promise.resolve([])
+    constructor(_video: unknown, alDecodificar: (r: { data: string }) => void) {
+      camara.leer = (texto) => alDecodificar({ data: texto })
+    }
+    start = () => Promise.resolve()
+    hasFlash = () => Promise.resolve(false)
+    destroy = () => {}
+  },
+}))
 
 const evento = {
   idEvento: 5,
@@ -90,5 +104,64 @@ describe('AsistenciaPage', () => {
     await screen.findByText('Presente')
 
     expect(screen.queryByRole('button', { name: 'Marcar falta' }) !== null).toBe(puede)
+  })
+
+  describe('escanear entradas', () => {
+    const consulta = (inscripcionId: number) => ({
+      codigoQrId: 1,
+      inscripcionId,
+      estudianteId: 7,
+      fechaUso: null,
+    })
+
+    async function abrirEscaner() {
+      tokenStore.set(jwtDePrueba({ ...CLAIMS_ESTUDIANTE, rol: 'ORGANIZADOR' }))
+      api
+        .onGet('/asistencias/evento/5/inscritos')
+        .reply(200, [{ ...avance, id: 31, estudianteId: 7, registros: [] }])
+      renderPagina('/panel/asistencia', <AsistenciaPage />)
+      await userEvent
+        .setup()
+        .click(await screen.findByRole('button', { name: 'Escanear entradas' }))
+      expect(await screen.findByText('0')).toBeInTheDocument()
+    }
+
+    it('registra la entrada con solo leer el QR', async () => {
+      api.onPost('/codigos-qr/consultas').reply(200, consulta(31))
+      api.onPost('/asistencias/registrar').reply(201, {})
+      await abrirEscaner()
+
+      act(() => camara.leer('abc'))
+
+      expect(await screen.findByText('Entrada registrada')).toBeInTheDocument()
+      expect(JSON.parse(api.history.post[1].data)).toEqual({
+        inscripcionId: 31,
+        metodoValidacion: 'QR',
+        codigoHash: 'abc',
+      })
+    })
+
+    it('no gasta el QR de un inscrito de otro evento', async () => {
+      api.onPost('/codigos-qr/consultas').reply(200, consulta(99))
+      await abrirEscaner()
+
+      act(() => camara.leer('abc'))
+
+      expect(await screen.findAllByText('Este QR es de otro evento')).not.toHaveLength(0)
+      expect(api.history.post).toHaveLength(1)
+    })
+
+    it('explica por que no se registro un codigo invalido', async () => {
+      api
+        .onPost('/codigos-qr/consultas')
+        .reply(404, { status: 404, mensaje: 'El código QR no es válido' })
+      await abrirEscaner()
+
+      act(() => camara.leer('xyz'))
+
+      expect(await screen.findByText('El código QR no es válido')).toBeInTheDocument()
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Escanear siguiente' }))
+      expect(screen.getByText('Apunta al código QR del alumno')).toBeInTheDocument()
+    })
   })
 })
