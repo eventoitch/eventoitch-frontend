@@ -10,7 +10,7 @@ import { AsistenciaPage } from './AsistenciaPage'
 const api = new MockAdapter(http)
 
 /** La camara no existe en jsdom: el lector simulado entrega lo que la prueba "pone frente" a ella. */
-const camara = vi.hoisted(() => ({ leer: (texto: string) => void texto }))
+const camara = vi.hoisted(() => ({ leer: (() => {}) as (texto: string) => void }))
 vi.mock('qr-scanner', () => ({
   default: class {
     static listCameras = () => Promise.resolve([])
